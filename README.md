@@ -8,7 +8,7 @@ A simple tasks/ project management application for practice.
 
 - **Language**: .net8.0 / Typescript
 - **Framework**: ASP.NET / React 19
-- **Tools**: Vite
+- **Tools**: Vite, Oxlint
 - **Database**: SQLite
 
 ## 📦 Installation
