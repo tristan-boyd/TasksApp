@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using TasksApi.Models;
 
 namespace TasksApi.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public DbSet<Models.Task> Tasks => Set<Models.Task>();
+        public DbSet<TaskItem> TaskItems => Set<TaskItem>();
 
     }
 }

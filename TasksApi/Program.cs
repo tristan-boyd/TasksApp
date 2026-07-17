@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TasksApi.Data;
+using TasksApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,8 @@ builder.Services.AddSwaggerGen();
 // Todo: Update to use secrets.json for local and environment variables for prod
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<TaskService>();
 
 var app = builder.Build();
 

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TasksApi.Models;
 
-public class Task
+public class TaskItem
 {
     [Key]
     public Guid Id { get; set; } = new Guid();
