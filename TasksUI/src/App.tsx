@@ -1,11 +1,27 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useEffect } from "react";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "./assets/vite.svg";
+import heroImg from "./assets/hero.png";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
+
+  const apiUrl = import.meta.env.VITE_API_URL;
+
+  const [response, setResponse] = useState<Response | undefined>(undefined);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setResponse(await fetch(`${apiUrl}/health`));
+      } catch (error) {
+        console.error("Error fetching health endpoint:", error);
+      }
+    };
+
+    fetchData();
+  }, [apiUrl]);
 
   return (
     <>
@@ -17,6 +33,7 @@ function App() {
         </div>
         <div>
           <h1>Get started</h1>
+          <h2>Health response: {response ? "Healthy" : "Unhealthy"}</h2>
           <p>
             Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
           </p>
@@ -116,7 +133,7 @@ function App() {
       <div className="ticks"></div>
       <section id="spacer"></section>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
