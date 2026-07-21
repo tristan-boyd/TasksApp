@@ -15,8 +15,9 @@ function App() {
     const fetchData = async () => {
       try {
         setResponse(await fetch(`${apiUrl}/health`));
-      } catch (error) {
-        console.error("Error fetching health endpoint:", error);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Error fetching health endpoint:", message);
       }
     };
 
