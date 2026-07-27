@@ -53,6 +53,6 @@ describe("fetchTasks", () => {
 
     await fetchTasks();
 
-    expect(fetch).toHaveBeenCalledWith("http://localhost:5000/Task");
+    expect(fetch).toHaveBeenCalledWith("http://localhost:5000/task");
   });
 });

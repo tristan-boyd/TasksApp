@@ -1,5 +1,5 @@
 import { createBrowserRouter } from "react-router";
-import TaskPage from "./features/task/TaskPage";
+import TaskPage from "./features/task/TasksPage";
 import App from "./App";
 import NavBar from "./components/NavBar";
 

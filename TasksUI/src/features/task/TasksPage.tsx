@@ -1,6 +1,6 @@
 import { useTasks } from "./useTasks";
 
-function TaskPage() {
+function TasksPage() {
   const { data, isPending, isError, error } = useTasks();
   console.log(
     "isPending:",
@@ -13,7 +13,7 @@ function TaskPage() {
 
   return (
     <>
-      <h1>Task Page</h1>
+      <h1>Tasks Page</h1>
       {!isPending && !isError && data ? (
         <ul>
           {data.map((task) => (
@@ -32,4 +32,4 @@ function TaskPage() {
   );
 }
 
-export default TaskPage;
+export default TasksPage;
