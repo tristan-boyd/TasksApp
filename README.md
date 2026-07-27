@@ -39,6 +39,11 @@ dotnet run
 pnpm run dev
 ```
 
+## Todo (unsorted)
+
+- UI: Add error boundary to react app
+- API: Add update to task post to handle duplicate key
+
 ## 📬 Contact
 
 Your Name - Tristan Boyd

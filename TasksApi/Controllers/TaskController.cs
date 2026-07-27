@@ -14,8 +14,8 @@ public class TaskController(TaskService taskService) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetTasks()
     {
-        var tasks = await taskService.GetAllTasksAsync();
-        return Ok(tasks);
+        var taskList = await taskService.GetAllTasksAsync();
+        return Ok(taskList);
     }
 
     [HttpPost]
