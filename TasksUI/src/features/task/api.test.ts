@@ -44,8 +44,7 @@ describe("fetchTasks", () => {
     await expect(fetchTasks()).rejects.toThrow("Failed to fetch tasks: 500");
   });
 
-  // TODO: Fix; fails, returns "undefined/Task", not "http://localhost:5000/Task"
-  /*   it("calls the correct URL", async () => {
+  it("calls the correct URL", async () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,
@@ -55,5 +54,5 @@ describe("fetchTasks", () => {
     await fetchTasks();
 
     expect(fetch).toHaveBeenCalledWith("http://localhost:5000/Task");
-  }); */
+  });
 });
