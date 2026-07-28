@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HttpResponse, http } from "msw";
@@ -17,7 +18,7 @@ const mockTasks: TaskItem[] = [
 ];
 
 const server = setupServer(
-  http.get("*/tasks", () => HttpResponse.json(mockTasks)),
+  http.get("*/task", () => HttpResponse.json(mockTasks)),
 );
 
 beforeAll(() => server.listen());
