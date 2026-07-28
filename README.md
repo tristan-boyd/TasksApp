@@ -43,6 +43,11 @@ pnpm run dev
 
 - UI: Add error boundary to react app
 - API: Add update to task post to handle duplicate key
+- ALL: Add Test coverage
+
+## Todo to check
+
+- Main proj doesn't need xunit ref does it?
 
 ## 📬 Contact
 
