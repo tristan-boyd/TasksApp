@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using TasksApi.Data;
 using TasksApi.Controllers;
 using Moq;
 using TasksApi.Services;
