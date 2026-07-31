@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TasksApi.Data;
 using TasksApi.Services;
 
-namespace TasksApi.Tests;
+namespace TasksApi.Tests.Services;
 
 public class TaskServiceTests
 {
@@ -38,7 +38,10 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
         var taskName = "Test Task";
-        await taskService.AddTaskAsync(new Models.TaskItem());
+        await taskService.AddTaskAsync(new Models.TaskItem()
+        {
+            Name = taskName
+        });
         var taskFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == taskName);
 
         Assert.NotNull(taskFromDb);

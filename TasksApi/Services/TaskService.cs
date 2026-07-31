@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace TasksApi.Services;
 
-public class TaskService(AppDbContext context)
+public class TaskService(AppDbContext context) : ITaskService
 {
     private readonly AppDbContext _context = context;
 

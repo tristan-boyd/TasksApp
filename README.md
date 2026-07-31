@@ -44,6 +44,8 @@ pnpm run dev
 - UI: Add error boundary to react app
 - API: Add update to task post to handle duplicate key
 - ALL: Add Test coverage
+- ALL: logging
+- ALL: exception handling + propagation
 
 ## Todo to check
 
