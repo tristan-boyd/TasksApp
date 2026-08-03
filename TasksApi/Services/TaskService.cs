@@ -10,7 +10,7 @@ public class TaskService(AppDbContext context) : ITaskService
 
     public async Task<List<TaskItem>> GetAllTasksAsync()
     {
-        return await _context.TaskItems.ToListAsync();
+        return await _context.TaskItems.Include(t => t.Project).ToListAsync();
     }
 
     public async Task AddTaskAsync(TaskItem task)

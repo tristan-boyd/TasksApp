@@ -6,8 +6,10 @@ public class TaskItem
 {
     [Key]
     public Guid Id { get; set; } = new Guid();
-    public string? Name { get; set; }
-    public string? Description { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
     public bool IsComplete { get; set; }
     public DateTime CreatedAt { get; set; }
+    public Guid ProjectId { get; set; }
+    public Project Project { get; set; } = null!;
 }
