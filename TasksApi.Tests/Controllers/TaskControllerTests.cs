@@ -13,7 +13,9 @@ public class TaskControllerTests
         var _taskService = new Mock<ITaskService>();
         _taskService.Setup(service => service.GetAllTasksAsync()).ReturnsAsync([]);
         var controller = new TaskController(_taskService.Object);
+
         var result = await controller.GetTasks();
+
         var okResult = Assert.IsType<OkObjectResult>(result);
         var taskList = Assert.IsType<List<Models.TaskItem>>(okResult.Value);
         Assert.Empty(taskList);
@@ -27,7 +29,9 @@ public class TaskControllerTests
         var taskItems = new List<Models.TaskItem>() { new() { Id = taskItemId } };
         _taskService.Setup(service => service.GetAllTasksAsync()).ReturnsAsync(taskItems);
         var controller = new TaskController(_taskService.Object);
+
         var result = await controller.GetTasks();
+
         var okResult = Assert.IsType<OkObjectResult>(result);
         var taskList = Assert.IsType<List<Models.TaskItem>>(okResult.Value);
         Assert.Single(taskList);
@@ -39,9 +43,10 @@ public class TaskControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         _taskService.Setup(service => service.GetAllTasksAsync()).ThrowsAsync(new Exception());
-        var controller = new TaskController(_taskService.Object);
-        await Assert.ThrowsAsync<Exception>(controller.GetTasks);
 
+        var controller = new TaskController(_taskService.Object);
+
+        await Assert.ThrowsAsync<Exception>(controller.GetTasks);
     }
 
     [Fact]
@@ -49,7 +54,9 @@ public class TaskControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         var controller = new TaskController(_taskService.Object);
+
         var response = await controller.AddTask(new Models.TaskItem());
+
         _taskService.Verify(service => service.AddTaskAsync(It.IsAny<Models.TaskItem>()), Times.Once);
         Assert.IsType<OkResult>(response);
     }
