@@ -41,6 +41,18 @@ public class TaskServiceTests
     }
 
     [Fact]
+    public async Task GetAllTasks_TwoTasks_ReturnsTwoTasks()
+    {
+        var taskService = new TaskService(_context);
+
+        await taskService.AddTaskAsync(CreateTestTask("Project 1"));
+        await taskService.AddTaskAsync(CreateTestTask("Project 2"));
+        var result = await taskService.GetAllTasksAsync();
+
+        Assert.Equal(2, result.Count);
+    }
+
+    [Fact]
     public async Task AddTask_HasProject_ShouldPersistToDatabase()
     {
         var taskService = new TaskService(_context);
@@ -61,17 +73,5 @@ public class TaskServiceTests
         await Assert.ThrowsAsync<ArgumentException>(async () => await taskService.AddTaskAsync(task));
         var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
         Assert.Null(taskItemsFromDb);
-    }
-
-    [Fact]
-    public async Task GetAllTasks_TwoTasks_ReturnsTwoTasks()
-    {
-        var taskService = new TaskService(_context);
-
-        await taskService.AddTaskAsync(CreateTestTask("Project 1"));
-        await taskService.AddTaskAsync(CreateTestTask("Project 2"));
-        var result = await taskService.GetAllTasksAsync();
-
-        Assert.Equal(2, result.Count);
     }
 }
