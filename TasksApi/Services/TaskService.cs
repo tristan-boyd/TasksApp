@@ -15,6 +15,10 @@ public class TaskService(AppDbContext context) : ITaskService
 
     public async Task AddTaskAsync(TaskItem task)
     {
+        if (task.ProjectId == Guid.Empty || task.Project == null)
+        {
+            throw new ArgumentException("Task must have a valid ProjectId and associated Project.");
+        }
         _context.TaskItems.Add(task);
         await _context.SaveChangesAsync();
     }

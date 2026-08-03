@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TasksApi.Data;
 using TasksApi.Services;
+using TasksApi.Models;
 
 namespace TasksApi.Tests.Services;
 
@@ -10,7 +11,6 @@ public class TaskServiceTests
 
     public TaskServiceTests()
     {
-        // Guid ensures a completely isolated database per test method
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
@@ -19,40 +19,59 @@ public class TaskServiceTests
         _context.Database.EnsureCreated();
     }
 
-    private void Dispose()
+    private const string defaultTaskName = "Default test task name";
+    private static TaskItem CreateTestTask(string name = defaultTaskName)
     {
-        _context.Database.EnsureDeleted();
-        _context.Dispose();
+        return new TaskItem
+        {
+            Name = name,
+            ProjectId = Guid.NewGuid(),
+            Project = new Project()
+        };
     }
 
     [Fact]
     public async Task GetAllTasks_NoTasks_ReturnsEmptyList()
     {
         var taskService = new TaskService(_context);
+
         var result = await taskService.GetAllTasksAsync();
+
         Assert.Empty(result);
     }
 
     [Fact]
-    public async Task AddTask_ShouldPersistToDatabase()
+    public async Task AddTask_HasProject_ShouldPersistToDatabase()
     {
         var taskService = new TaskService(_context);
-        var taskName = "Test Task";
-        await taskService.AddTaskAsync(new Models.TaskItem()
-        {
-            Name = taskName
-        });
-        var taskFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == taskName);
 
-        Assert.NotNull(taskFromDb);
+        await taskService.AddTaskAsync(CreateTestTask());
+        var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
+
+        Assert.NotNull(taskItemsFromDb);
+        Assert.Equal(defaultTaskName, taskItemsFromDb.Name);
     }
 
     [Fact]
-    public async Task GetAllTasks_OneTask_ReturnsTask()
+    public async Task AddTask_NoProject_ShouldThrowArgumentException()
     {
         var taskService = new TaskService(_context);
-        await taskService.AddTaskAsync(new Models.TaskItem());
+        var task = new TaskItem();
+
+        await Assert.ThrowsAsync<ArgumentException>(async () => await taskService.AddTaskAsync(task));
+        var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
+        Assert.Null(taskItemsFromDb);
+    }
+
+    [Fact]
+    public async Task GetAllTasks_TwoTasks_ReturnsTwoTasks()
+    {
+        var taskService = new TaskService(_context);
+
+        await taskService.AddTaskAsync(CreateTestTask("Task 1"));
+        await taskService.AddTaskAsync(CreateTestTask("Task 2"));
         var result = await taskService.GetAllTasksAsync();
-        Assert.Single(result);
+
+        Assert.Equal(2, result.Count);
     }
 }
