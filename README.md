@@ -29,13 +29,24 @@ dotnet dev-certs https --trust
 
 ## 💻 Usage
 
-```.NET
-# Start the API server
+```MakeFile from root directory
+# run API server
+make run
+# run API tests
+make test
+# run UI
+make runui
+# run UI tests
+make testui
+```
+
+```Directly with .NET
+# Start the API server from TasksApi/TasksApi/
 dotnet run
 ```
 
-```React
-# Start the UI
+```Direclty with React
+# Start the UI from TasksUi/
 pnpm run dev
 ```
 
