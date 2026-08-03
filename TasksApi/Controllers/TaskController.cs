@@ -6,7 +6,7 @@ namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class TaskController(ITaskService _taskService) : ControllerBase
+public class TaskController(ITaskService taskService, IProjectService projectService) : ControllerBase
 {
 
 
@@ -14,14 +14,20 @@ public class TaskController(ITaskService _taskService) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetTasks()
     {
-        var taskList = await _taskService.GetAllTasksAsync();
+        var taskList = await taskService.GetAllTasksAsync();
         return Ok(taskList);
     }
 
     [HttpPost]
     public async Task<IActionResult> AddTask(TaskItem task)
     {
-        await _taskService.AddTaskAsync(task);
+        var project = await projectService.GetProjectByIdAsync(task.ProjectId);
+        if (project == null)
+        {
+            return BadRequest("Invalid project ID.");
+        }
+        task.Project = project;
+        await taskService.AddTaskAsync(task);
         return Ok();
     }
 }
