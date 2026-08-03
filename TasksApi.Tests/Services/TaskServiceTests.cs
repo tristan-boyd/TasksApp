@@ -68,8 +68,8 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
 
-        await taskService.AddTaskAsync(CreateTestTask("Task 1"));
-        await taskService.AddTaskAsync(CreateTestTask("Task 2"));
+        await taskService.AddTaskAsync(CreateTestTask("Project 1"));
+        await taskService.AddTaskAsync(CreateTestTask("Project 2"));
         var result = await taskService.GetAllTasksAsync();
 
         Assert.Equal(2, result.Count);
