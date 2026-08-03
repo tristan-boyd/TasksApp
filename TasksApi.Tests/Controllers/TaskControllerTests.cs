@@ -2,6 +2,7 @@ using TasksApi.Controllers;
 using Moq;
 using TasksApi.Services;
 using Microsoft.AspNetCore.Mvc;
+using TasksApi.Models;
 
 namespace TasksApi.Tests.Controllers;
 
@@ -18,7 +19,7 @@ public class TaskControllerTests
         var result = await controller.GetTasks();
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var taskList = Assert.IsType<List<Models.TaskItem>>(okResult.Value);
+        var taskList = Assert.IsType<List<TaskItem>>(okResult.Value);
         Assert.Empty(taskList);
     }
 
@@ -28,14 +29,14 @@ public class TaskControllerTests
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
         var taskItemId = Guid.NewGuid();
-        var taskItems = new List<Models.TaskItem>() { new() { Id = taskItemId } };
+        var taskItems = new List<TaskItem>() { new() { Id = taskItemId } };
         _taskService.Setup(service => service.GetAllTasksAsync()).ReturnsAsync(taskItems);
         var controller = new TaskController(_taskService.Object, _projectService.Object);
 
         var result = await controller.GetTasks();
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var taskList = Assert.IsType<List<Models.TaskItem>>(okResult.Value);
+        var taskList = Assert.IsType<List<TaskItem>>(okResult.Value);
         Assert.Single(taskList);
         Assert.Equal(taskItemId, taskList[0].Id);
     }
@@ -57,12 +58,12 @@ public class TaskControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
-        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new Models.Project());
+        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new Project());
         var controller = new TaskController(_taskService.Object, _projectService.Object);
 
-        var response = await controller.AddTask(new Models.TaskItem());
+        var response = await controller.AddTask(new TaskItem());
 
-        _taskService.Verify(service => service.AddTaskAsync(It.IsAny<Models.TaskItem>()), Times.Once);
+        _taskService.Verify(service => service.AddTaskAsync(It.IsAny<TaskItem>()), Times.Once);
         Assert.IsType<OkResult>(response);
     }
 
@@ -71,10 +72,10 @@ public class TaskControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
-        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync((Models.Project?)null);
+        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync((Project?)null);
         var controller = new TaskController(_taskService.Object, _projectService.Object);
 
-        var response = await controller.AddTask(new Models.TaskItem());
+        var response = await controller.AddTask(new TaskItem());
 
         Assert.IsType<BadRequestObjectResult>(response);
     }

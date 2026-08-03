@@ -10,14 +10,14 @@ public class TaskService(AppDbContext context) : ITaskService
 
     public async Task<List<TaskItem>> GetAllTasksAsync()
     {
-        return await _context.TaskItems.Include(t => t.Project).ToListAsync();
+        return await _context.TaskItems.ToListAsync();
     }
 
     public async Task AddTaskAsync(TaskItem task)
     {
-        if (task.ProjectId == Guid.Empty || task.Project == null)
+        if (task.ProjectId == Guid.Empty)
         {
-            throw new ArgumentException("New tasks must have a valid ProjectId and associated Project.");
+            throw new ArgumentException("New tasks must include a valid Project ID");
         }
         _context.TaskItems.Add(task);
         await _context.SaveChangesAsync();

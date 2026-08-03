@@ -11,5 +11,4 @@ public class TaskItem
     public bool IsComplete { get; set; }
     public DateTime CreatedAt { get; set; }
     public Guid ProjectId { get; set; }
-    public Project Project { get; set; } = null!;
 }

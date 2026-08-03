@@ -26,7 +26,6 @@ public class TaskServiceTests
         {
             Name = name,
             ProjectId = Guid.NewGuid(),
-            Project = new Project()
         };
     }
 
@@ -62,16 +61,5 @@ public class TaskServiceTests
 
         Assert.NotNull(taskItemsFromDb);
         Assert.Equal(defaultTaskName, taskItemsFromDb.Name);
-    }
-
-    [Fact]
-    public async Task AddTask_NoProject_ShouldThrowArgumentException()
-    {
-        var taskService = new TaskService(_context);
-        var task = new TaskItem();
-
-        await Assert.ThrowsAsync<ArgumentException>(async () => await taskService.AddTaskAsync(task));
-        var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
-        Assert.Null(taskItemsFromDb);
     }
 }

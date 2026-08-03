@@ -26,7 +26,6 @@ public class TaskController(ITaskService taskService, IProjectService projectSer
         {
             return BadRequest("Invalid project ID.");
         }
-        task.Project = project;
         await taskService.AddTaskAsync(task);
         return Ok();
     }
