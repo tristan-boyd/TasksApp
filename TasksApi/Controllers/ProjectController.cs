@@ -18,6 +18,17 @@ public class ProjectController(IProjectService projectService) : ControllerBase
         return Ok(projectList);
     }
 
+    [HttpGet("{projectId}")]
+    public async Task<IActionResult> GetProjectById(Guid projectId)
+    {
+        var project = await projectService.GetProjectByIdAsync(projectId);
+        if (project == null)
+        {
+            return NotFound();
+        }
+        return Ok(project);
+    }
+
     [HttpPost]
     public async Task<IActionResult> AddProject(Project project)
     {

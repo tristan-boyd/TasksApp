@@ -13,6 +13,11 @@ namespace TasksApi.Services
             return await _context.Projects.ToListAsync();
         }
 
+        public async Task<Project?> GetProjectByIdAsync(Guid projectId)
+        {
+            return await _context.Projects.FindAsync(projectId);
+        }
+
         public async Task AddProjectAsync(Project project)
         {
             _context.Projects.Add(project);

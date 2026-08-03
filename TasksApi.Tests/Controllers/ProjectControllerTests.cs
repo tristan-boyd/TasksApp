@@ -31,6 +31,33 @@ namespace TasksApi.Tests.Controllers
         }
 
         [Fact]
+        public async Task GetProjectById_ExistingProject_ReturnsOkResult()
+        {
+            var mockProjectService = new Mock<IProjectService>();
+            var controller = new ProjectController(mockProjectService.Object);
+            var projectId = Guid.NewGuid();
+            var project = new Project { Id = projectId };
+            mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync(project);
+
+            var result = await controller.GetProjectById(projectId);
+
+            Assert.IsType<OkObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task GetProjectById_NonExistingProject_ReturnsNotFound()
+        {
+            var mockProjectService = new Mock<IProjectService>();
+            var controller = new ProjectController(mockProjectService.Object);
+            var projectId = Guid.NewGuid();
+            mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync((Project?)null);
+
+            var result = await controller.GetProjectById(projectId);
+
+            Assert.IsType<NotFoundResult>(result);
+        }
+
+        [Fact]
         public async Task AddProject_ReturnsOkResult()
         {
             var mockProjectService = new Mock<IProjectService>();

@@ -30,14 +30,13 @@ public class ProjectServiceTests
     }
 
     [Fact]
-    public async Task AddProject_ShouldPersistToDatabase()
+    public async Task GetAllProjects_NoProjects_ReturnsEmptyList()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProject());
-        var projectItemsFromDb = await _context.Projects.FirstOrDefaultAsync(p => p.Name == defaultProjectName);
 
-        Assert.NotNull(projectItemsFromDb);
-        Assert.Equal(defaultProjectName, projectItemsFromDb.Name);
+        var result = await projectService.GetAllProjectsAsync();
+
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -52,13 +51,39 @@ public class ProjectServiceTests
     }
 
     [Fact]
-    public async Task GetAllProjects_NoProjects_ReturnsEmptyList()
+    public async Task GetProjectById_ExistingProject_ReturnsProject()
     {
         var projectService = new ProjectService(_context);
+        var project = CreateTestProject();
 
-        var result = await projectService.GetAllProjectsAsync();
+        await projectService.AddProjectAsync(project);
+        var result = await projectService.GetProjectByIdAsync(project.Id);
 
-        Assert.Empty(result);
+        Assert.NotNull(result);
+        Assert.Equal(project.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task GetProjectById_NonExistingProject_ReturnsNull()
+    {
+        var projectService = new ProjectService(_context);
+        var nonExistingProjectId = Guid.NewGuid();
+
+        var result = await projectService.GetProjectByIdAsync(nonExistingProjectId);
+
+        Assert.Null(result);
+    }
+
+
+    [Fact]
+    public async Task AddProject_ShouldPersistToDatabase()
+    {
+        var projectService = new ProjectService(_context);
+        await projectService.AddProjectAsync(CreateTestProject());
+        var projectItemsFromDb = await _context.Projects.FirstOrDefaultAsync(p => p.Name == defaultProjectName);
+
+        Assert.NotNull(projectItemsFromDb);
+        Assert.Equal(defaultProjectName, projectItemsFromDb.Name);
     }
 
 }
