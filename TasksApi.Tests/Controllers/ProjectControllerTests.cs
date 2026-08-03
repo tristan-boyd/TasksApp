@@ -1,6 +1,7 @@
 using TasksApi.Controllers;
 using Moq;
 using Microsoft.AspNetCore.Mvc;
+using TasksApi.Services;
 
 namespace TasksApi.Tests.Controllers
 {
@@ -9,14 +10,13 @@ namespace TasksApi.Tests.Controllers
         [Fact]
         public async Task GetProjects_ReturnsOkResult()
         {
-            // Arrange
-            var controller = new ProjectController();
+            var mockProjectService = new Mock<IProjectService>();
+            var controller = new ProjectController(mockProjectService.Object);
+            mockProjectService.Setup(service => service.GetAllProjectsAsync()).ReturnsAsync([]);
 
-            // Act
             var result = await controller.GetProjects();
 
-            // Assert
-            Assert.IsType<OkResult>(result);
+            Assert.IsType<OkObjectResult>(result);
         }
     }
 }
