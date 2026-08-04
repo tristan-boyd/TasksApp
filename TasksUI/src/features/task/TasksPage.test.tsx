@@ -14,6 +14,8 @@ const mockTasks: TaskItem[] = [
     description: "Description 1",
     isComplete: false,
     createdAt: new Date(),
+    projectId: "randomUuid",
+    status: "Backlog",
   },
 ];
 
@@ -34,7 +36,6 @@ function renderWithClient(ui: React.ReactElement) {
   );
 }
 
-// TODO: Fix; currently failing as it fails to call the tasks properly.
 describe("TasksPage", () => {
   it("renders tasks when data is fetched successfully", async () => {
     renderWithClient(<TasksPage />);

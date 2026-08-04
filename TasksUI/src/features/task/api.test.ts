@@ -9,6 +9,8 @@ const mockTasks: TaskItem[] = [
     description: "Description 1",
     isComplete: false,
     createdAt: new Date(),
+    projectId: "randomUuid",
+    status: "Backlog",
   },
 ];
 

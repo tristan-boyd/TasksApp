@@ -1,7 +1,7 @@
-import { useTasks } from "./useTasks";
+import { useGetTasks } from "./useQueryTasks";
 
 function TasksPage() {
-  const { data, isPending, isError, error } = useTasks();
+  const { data, isPending, isError, error } = useGetTasks();
   console.log(
     "isPending:",
     isPending,
