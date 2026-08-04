@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TasksApi.TasksApi.Models;
 
 namespace TasksApi.Models;
 
@@ -11,4 +12,5 @@ public class TaskItem
     public bool IsComplete { get; set; }
     public DateTime CreatedAt { get; set; }
     public Guid ProjectId { get; set; }
+    public TaskItemStatus Status { get; set; } = TaskItemStatus.Backlog;
 }

@@ -1,3 +1,5 @@
+# Makefile commands for ease of development
+
 apiDir = TasksApi/TasksApi/
 testDir = TasksApi/
 uiDir = TasksUi/

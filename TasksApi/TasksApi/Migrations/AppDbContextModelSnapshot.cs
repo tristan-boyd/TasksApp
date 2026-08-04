@@ -62,6 +62,9 @@ namespace TasksApi.Migrations
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId");
@@ -71,13 +74,11 @@ namespace TasksApi.Migrations
 
             modelBuilder.Entity("TasksApi.Models.TaskItem", b =>
                 {
-                    b.HasOne("TasksApi.Models.Project", "Project")
+                    b.HasOne("TasksApi.Models.Project", null)
                         .WithMany("TaskItems")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Project");
                 });
 
             modelBuilder.Entity("TasksApi.Models.Project", b =>
