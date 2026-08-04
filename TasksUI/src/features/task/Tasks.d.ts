@@ -4,4 +4,8 @@ export interface TaskItem {
   description: string;
   isComplete: boolean;
   createdAt: Date;
+  projectId: string;
+  status: TaskStatus;
 }
+
+export type TaskStatus = "Backlog" | "InProgress" | "Completed";

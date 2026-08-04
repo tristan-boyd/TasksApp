@@ -1,4 +1,4 @@
-namespace TasksApi.TasksApi.Models;
+namespace TasksApi.Models;
 
 public enum TaskItemStatus
 {

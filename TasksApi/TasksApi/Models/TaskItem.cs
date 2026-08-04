@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using TasksApi.TasksApi.Models;
+using TasksApi.Models;
 
 namespace TasksApi.Models;
 
