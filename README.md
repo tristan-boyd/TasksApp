@@ -4,6 +4,13 @@ A simple tasks/ project management application for practice.
 
 ## 🚀 Features
 
+An app for basic project management. Create projects, and within the projects create tasks which can be progressed along statuses.
+
+This is fundamentally designed as a practice app to experiement with current technologies and explore current best practices.
+
+Frontend built in React with Vite.
+Backend built in ASP.NET following the BFF pattern.
+
 ## 🛠️ Tech Stack
 
 - **Language**: .net8.0 / Typescript
