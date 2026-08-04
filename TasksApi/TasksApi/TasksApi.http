@@ -1,6 +1,44 @@
 @TasksApi_HostAddress = http://localhost:5021
 
-GET {{TasksApi_HostAddress}}/weatherforecast/
+GET {{TasksApi_HostAddress}}/health/
 Accept: application/json
+
+###
+
+GET {{TasksApi_HostAddress}}/project/
+Accept: application/json
+
+###
+
+GET {{TasksApi_HostAddress}}/project/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+###
+
+POST {{TasksApi_HostAddress}}/project/
+content-type: application/json
+
+{
+  "name": "My test project from the .http tester",
+  "description": "this is a description",
+  "taskItems": []
+}
+
+###
+
+GET {{TasksApi_HostAddress}}/task/
+Accept: application/json
+
+###
+
+POST {{TasksApi_HostAddress}}/task/
+content-type: application/json
+
+{
+  "name": "Test task from the .http tester",
+  "description": "this is a description",
+  "isComplete": false,
+  "projectId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
 
 ###
