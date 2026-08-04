@@ -6,5 +6,5 @@ public interface ITaskService
 {
 
     Task<List<TaskItem>> GetAllTasksAsync();
-    Task AddTaskAsync(TaskItem task);
+    Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task);
 }

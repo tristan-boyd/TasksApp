@@ -13,13 +13,22 @@ public class TaskService(AppDbContext context) : ITaskService
         return await _context.TaskItems.ToListAsync();
     }
 
-    public async Task AddTaskAsync(TaskItem task)
+    public async Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task)
     {
         if (task.ProjectId == Guid.Empty)
         {
             throw new ArgumentException("New tasks must include a valid Project ID");
         }
-        _context.TaskItems.Add(task);
+        var taskItem = new TaskItem
+        {
+            Id = Guid.NewGuid(),
+            Name = task.Name,
+            Description = task.Description,
+            ProjectId = task.ProjectId,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.TaskItems.Add(taskItem);
         await _context.SaveChangesAsync();
+        return taskItem;
     }
 }

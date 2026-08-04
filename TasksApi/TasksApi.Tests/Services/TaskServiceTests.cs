@@ -20,11 +20,12 @@ public class TaskServiceTests
     }
 
     private const string defaultTaskName = "Default test task name";
-    private static TaskItem CreateTestTask(string name = defaultTaskName)
+    private static CreateTaskItemRequest CreateTestCreateTaskRequest(string name = defaultTaskName)
     {
-        return new TaskItem
+        return new CreateTaskItemRequest
         {
             Name = name,
+            Description = "Default test task description",
             ProjectId = Guid.NewGuid(),
         };
     }
@@ -44,8 +45,8 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
 
-        await taskService.AddTaskAsync(CreateTestTask("Project 1"));
-        await taskService.AddTaskAsync(CreateTestTask("Project 2"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Project 1"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Project 2"));
         var result = await taskService.GetAllTasksAsync();
 
         Assert.Equal(2, result.Count);
@@ -56,10 +57,37 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
 
-        await taskService.AddTaskAsync(CreateTestTask());
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest());
         var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
 
         Assert.NotNull(taskItemsFromDb);
         Assert.Equal(defaultTaskName, taskItemsFromDb.Name);
+    }
+
+    [Fact]
+    public async Task AddTask_HasProject_ShouldReturnCreatedTask()
+    {
+        var taskService = new TaskService(_context);
+
+        var createdTask = await taskService.AddTaskAsync(CreateTestCreateTaskRequest());
+
+        Assert.NotNull(createdTask);
+        Assert.Equal(defaultTaskName, createdTask.Name);
+        Assert.NotEqual(Guid.Empty, createdTask.Id);
+        Assert.NotEqual(default, createdTask.CreatedAt);
+    }
+
+    [Fact]
+    public async Task AddTask_NoProject_ShouldThrowArgumentException()
+    {
+        var taskService = new TaskService(_context);
+        var taskWithoutProject = new CreateTaskItemRequest
+        {
+            Name = "Task without project",
+            Description = "This task has no associated project",
+            ProjectId = Guid.Empty
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => taskService.AddTaskAsync(taskWithoutProject));
     }
 }

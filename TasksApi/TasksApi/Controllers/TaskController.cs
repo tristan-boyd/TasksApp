@@ -19,14 +19,14 @@ public class TaskController(ITaskService taskService, IProjectService projectSer
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddTask(TaskItem task)
+    public async Task<IActionResult> AddTask(CreateTaskItemRequest task)
     {
         var project = await projectService.GetProjectByIdAsync(task.ProjectId);
         if (project == null)
         {
             return BadRequest("Invalid project ID.");
         }
-        await taskService.AddTaskAsync(task);
-        return Ok();
+        var createdTask = await taskService.AddTaskAsync(task);
+        return Ok(createdTask);
     }
 }

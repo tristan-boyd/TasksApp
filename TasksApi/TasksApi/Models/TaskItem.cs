@@ -1,6 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using TasksApi.Models;
-
 namespace TasksApi.Models;
 
 public class TaskItem

@@ -61,10 +61,10 @@ public class TaskControllerTests
         _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new Project());
         var controller = new TaskController(_taskService.Object, _projectService.Object);
 
-        var response = await controller.AddTask(new TaskItem());
+        var response = await controller.AddTask(new CreateTaskItemRequest());
 
-        _taskService.Verify(service => service.AddTaskAsync(It.IsAny<TaskItem>()), Times.Once);
-        Assert.IsType<OkResult>(response);
+        _taskService.Verify(service => service.AddTaskAsync(It.IsAny<CreateTaskItemRequest>()), Times.Once);
+        Assert.IsType<OkObjectResult>(response);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class TaskControllerTests
         _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync((Project?)null);
         var controller = new TaskController(_taskService.Object, _projectService.Object);
 
-        var response = await controller.AddTask(new TaskItem());
+        var response = await controller.AddTask(new CreateTaskItemRequest());
 
         Assert.IsType<BadRequestObjectResult>(response);
     }
