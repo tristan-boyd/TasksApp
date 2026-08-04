@@ -6,5 +6,5 @@ public interface IProjectService
 {
     Task<List<Project>> GetAllProjectsAsync();
     Task<Project?> GetProjectByIdAsync(Guid projectId);
-    Task AddProjectAsync(Project project);
+    Task<Project> AddProjectAsync(CreateProjectRequest createProjectRequest);
 }

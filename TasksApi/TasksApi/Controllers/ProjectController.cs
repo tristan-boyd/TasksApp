@@ -30,9 +30,9 @@ public class ProjectController(IProjectService projectService) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddProject(Project project)
+    public async Task<IActionResult> AddProject(CreateProjectRequest project)
     {
-        await projectService.AddProjectAsync(project);
-        return Ok();
+        var createdProject = await projectService.AddProjectAsync(project);
+        return Ok(createdProject);
     }
 }

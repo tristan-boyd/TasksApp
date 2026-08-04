@@ -21,11 +21,12 @@ public class ProjectServiceTests
     }
 
     private const string defaultProjectName = "Default test project name";
-    private static Project CreateTestProject(string name = defaultProjectName)
+    private static CreateProjectRequest CreateTestProjectRequest(string name = defaultProjectName)
     {
-        return new Project
+        return new CreateProjectRequest
         {
             Name = name,
+            Description = "Default test project description"
         };
     }
 
@@ -43,8 +44,8 @@ public class ProjectServiceTests
     public async Task GetAllProjects_TwoProjects_ReturnsTwoProjects()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProject("Project 1"));
-        await projectService.AddProjectAsync(CreateTestProject("Project 2"));
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"));
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"));
         var result = await projectService.GetAllProjectsAsync();
 
         Assert.Equal(2, result.Count);
@@ -54,13 +55,13 @@ public class ProjectServiceTests
     public async Task GetProjectById_ExistingProject_ReturnsProject()
     {
         var projectService = new ProjectService(_context);
-        var project = CreateTestProject();
+        var createProjectRequest = CreateTestProjectRequest();
 
-        await projectService.AddProjectAsync(project);
-        var result = await projectService.GetProjectByIdAsync(project.Id);
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest);
+        var result = await projectService.GetProjectByIdAsync(createdProject.Id);
 
         Assert.NotNull(result);
-        Assert.Equal(project.Id, result.Id);
+        Assert.Equal(createdProject.Id, result.Id);
     }
 
     [Fact]
@@ -74,16 +75,28 @@ public class ProjectServiceTests
         Assert.Null(result);
     }
 
-
     [Fact]
     public async Task AddProject_ShouldPersistToDatabase()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProject());
+        await projectService.AddProjectAsync(CreateTestProjectRequest());
         var projectItemsFromDb = await _context.Projects.FirstOrDefaultAsync(p => p.Name == defaultProjectName);
 
         Assert.NotNull(projectItemsFromDb);
         Assert.Equal(defaultProjectName, projectItemsFromDb.Name);
     }
 
+    [Fact]
+    public async Task AddProject_ShouldReturnCreatedProject()
+    {
+        var projectService = new ProjectService(_context);
+        var createProjectRequest = CreateTestProjectRequest();
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest);
+
+        Assert.NotNull(createdProject);
+        Assert.Equal(createProjectRequest.Name, createdProject.Name);
+        Assert.Equal(createProjectRequest.Description, createdProject.Description);
+        Assert.NotEqual(Guid.Empty, createdProject.Id);
+        Assert.NotEqual(default, createdProject.CreatedAt);
+    }
 }

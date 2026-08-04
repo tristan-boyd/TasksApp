@@ -18,9 +18,17 @@ public class ProjectService(AppDbContext context) : IProjectService
         return await _context.Projects.FindAsync(projectId);
     }
 
-    public async Task AddProjectAsync(Project project)
+    public async Task<Project> AddProjectAsync(CreateProjectRequest createProjectRequest)
     {
+        var project = new Project
+        {
+            Name = createProjectRequest.Name,
+            Description = createProjectRequest.Description,
+            Id = Guid.NewGuid(),
+            CreatedAt = DateTime.UtcNow
+        };
         _context.Projects.Add(project);
         await _context.SaveChangesAsync();
+        return project;
     }
 }
