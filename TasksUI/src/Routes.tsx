@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import TaskPage from "./features/task/TasksPage";
 import App from "./App";
 import NavBar from "./components/NavBar";
+import ProjectsPage from "./features/project/ProjectsPage";
 
 export const router = createBrowserRouter([
   {
@@ -10,6 +11,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: App },
       { path: "/tasks", Component: TaskPage },
+      { path: "/projects", Component: ProjectsPage },
     ],
   },
 ]);
