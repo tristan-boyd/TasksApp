@@ -8,7 +8,7 @@ namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ProjectController(IProjectService projectService) : ControllerBase
+public class ProjectController(IProjectService projectService, ITaskService taskService) : ControllerBase
 {
 
     [HttpGet]
@@ -27,6 +27,12 @@ public class ProjectController(IProjectService projectService) : ControllerBase
             return NotFound();
         }
         return Ok(project);
+    }
+    [HttpGet("{projectId}/tasks")]
+    public async Task<IActionResult> GetTasksByProjectId(Guid projectId)
+    {
+        var tasks = await taskService.GetTasksByProjectIdAsync(projectId);
+        return Ok(tasks);
     }
 
     [HttpPost]

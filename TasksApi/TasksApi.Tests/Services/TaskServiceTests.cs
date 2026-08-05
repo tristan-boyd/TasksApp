@@ -20,13 +20,13 @@ public class TaskServiceTests
     }
 
     private const string defaultTaskName = "Default test task name";
-    private static CreateTaskItemRequest CreateTestCreateTaskRequest(string name = defaultTaskName)
+    private static CreateTaskItemRequest CreateTestCreateTaskRequest(string name = defaultTaskName, Guid? projectId = null)
     {
         return new CreateTaskItemRequest
         {
             Name = name,
             Description = "Default test task description",
-            ProjectId = Guid.NewGuid(),
+            ProjectId = projectId ?? Guid.NewGuid(),
         };
     }
 
@@ -45,9 +45,23 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
 
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Project 1"));
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Project 2"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 1"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 2"));
         var result = await taskService.GetAllTasksAsync();
+
+        Assert.Equal(2, result.Count);
+    }
+
+    [Fact]
+    public async Task GetTasksByProjectId_ValidProjectId_ReturnsTasks()
+    {
+        var taskService = new TaskService(_context);
+        var projectId = Guid.NewGuid();
+
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 1", projectId));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 2", projectId));
+
+        var result = await taskService.GetTasksByProjectIdAsync(projectId);
 
         Assert.Equal(2, result.Count);
     }

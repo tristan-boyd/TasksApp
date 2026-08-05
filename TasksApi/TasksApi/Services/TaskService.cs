@@ -13,6 +13,11 @@ public class TaskService(AppDbContext context) : ITaskService
         return await _context.TaskItems.ToListAsync();
     }
 
+    public async Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId)
+    {
+        return await _context.TaskItems.Where(t => t.ProjectId == projectId).ToListAsync();
+    }
+
     public async Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task)
     {
         if (task.ProjectId == Guid.Empty)

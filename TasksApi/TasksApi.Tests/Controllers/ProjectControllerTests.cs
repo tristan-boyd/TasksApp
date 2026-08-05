@@ -12,7 +12,8 @@ public class ProjectControllerTests
     public async Task GetProjects_ReturnsOkResult()
     {
         var mockProjectService = new Mock<IProjectService>();
-        var controller = new ProjectController(mockProjectService.Object);
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.GetAllProjectsAsync()).ReturnsAsync([]);
 
         var result = await controller.GetProjects();
@@ -21,11 +22,13 @@ public class ProjectControllerTests
     }
 
     [Fact]
-    public async Task GetProjects_TaskServiceThrowsException_ThrowsException()
+    public async Task GetProjects_ProjectServiceThrowsException_ThrowsException()
     {
-        var _projectService = new Mock<IProjectService>();
-        _projectService.Setup(service => service.GetAllProjectsAsync()).ThrowsAsync(new Exception());
-        var controller = new ProjectController(_projectService.Object);
+
+        var mockProjectService = new Mock<IProjectService>();
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        mockProjectService.Setup(service => service.GetAllProjectsAsync()).ThrowsAsync(new Exception());
 
         await Assert.ThrowsAsync<Exception>(controller.GetProjects);
     }
@@ -34,7 +37,8 @@ public class ProjectControllerTests
     public async Task GetProjectById_ExistingProject_ReturnsOkResult()
     {
         var mockProjectService = new Mock<IProjectService>();
-        var controller = new ProjectController(mockProjectService.Object);
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
         var project = new Project { Id = projectId };
         mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync(project);
@@ -48,7 +52,8 @@ public class ProjectControllerTests
     public async Task GetProjectById_NonExistingProject_ReturnsNotFound()
     {
         var mockProjectService = new Mock<IProjectService>();
-        var controller = new ProjectController(mockProjectService.Object);
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
         mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync((Project?)null);
 
@@ -58,10 +63,26 @@ public class ProjectControllerTests
     }
 
     [Fact]
+    public async Task GetTasksByProjectId_ExistingProject_ReturnsOkResult()
+    {
+        var mockProjectService = new Mock<IProjectService>();
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var projectId = Guid.NewGuid();
+        var tasks = new List<TaskItem> { new() { Id = Guid.NewGuid(), ProjectId = projectId } };
+        mockTaskService.Setup(service => service.GetTasksByProjectIdAsync(projectId)).ReturnsAsync(tasks);
+
+        var result = await controller.GetTasksByProjectId(projectId);
+
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
     public async Task AddProject_ReturnsOkObjectResultWithProject()
     {
         var mockProjectService = new Mock<IProjectService>();
-        var controller = new ProjectController(mockProjectService.Object);
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>())).ReturnsAsync(new Project());
 
         var result = await controller.AddProject(new CreateProjectRequest());
