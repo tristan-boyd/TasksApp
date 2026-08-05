@@ -5,21 +5,21 @@ slnDir = TasksApi/TasksApi.slnx
 testDir = TasksApi/
 uiDir = TasksUi/
 
-run:
+runapi:
 	dotnet run --project $(apiDir)
-build:
+buildapi:
 	dotnet build --project $(apiDir)
-clean:
+cleanapi:
 	dotnet clean --project $(apiDir)
-restore:
+restoreapi:
 	dotnet restore --project $(apiDir)
-watch:
+watchapi:
 	dotnet watch --project $(apiDir)
-format:
+formatapi:
 	dotnet format $(slnDir) --verbosity d
-formatcheck:
+formatapicheck:
 	dotnet format $(slnDir) --verify-no-changes --verbosity diagnostic
-test:
+testapi:
 	dotnet test $(testDir)
 runui: 
 	pnpm -C $(uiDir) run dev 
