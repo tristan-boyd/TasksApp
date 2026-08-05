@@ -1,5 +1,9 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
-import { fetchProject, fetchProjects } from "./projectApi";
+import {
+  fetchProject,
+  fetchProjects,
+  fetchTasksByProjectId,
+} from "./projectApi";
 import type { Project } from "./Project";
 
 const mockProjects: Project[] = [
@@ -64,6 +68,61 @@ describe("fetchProject", () => {
 
     expect(fetch).toHaveBeenCalledWith(
       `http://localhost:5000/project/${projectId}`,
+    );
+  });
+});
+
+describe("fetchTasksByProjectId", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL", "http://localhost:5000");
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("on a successful response returns parsed tasks", async () => {
+    const mockTasks = [
+      { id: "1", title: "Task 1", completed: false },
+      { id: "2", title: "Task 2", completed: true },
+    ];
+
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(mockTasks),
+    } as Response);
+
+    const result = await fetchTasksByProjectId("1");
+
+    expect(result).toEqual(mockTasks);
+  });
+
+  it("on a failed response throws an error", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 500,
+    } as Response);
+
+    await expect(fetchTasksByProjectId("1")).rejects.toThrow(
+      "Failed to fetch tasks for project 1: 500",
+    );
+  });
+
+  it("calls the correct URL", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve([]),
+    } as Response);
+
+    const projectId = "test-project-id";
+    await fetchTasksByProjectId(projectId);
+
+    expect(fetch).toHaveBeenCalledWith(
+      `http://localhost:5000/project/${projectId}/tasks`,
     );
   });
 });

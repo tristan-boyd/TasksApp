@@ -1,18 +1,16 @@
 import { useParams } from "react-router";
-import { useGetProject } from "./useQueryProjects";
+import { useGetProject, useGetTasksByProjectId } from "./useQueryProjects";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
 
   const { data, isPending, isError, error } = useGetProject(projectId);
-  console.log(
-    "isPending:",
-    isPending,
-    "isError:",
-    isError,
-    "Fetched projects:",
-    data,
-  );
+  const {
+    data: tasksData,
+    isPending: tasksPending,
+    isError: tasksError,
+    error: tasksErrorObj,
+  } = useGetTasksByProjectId(projectId);
 
   return (
     <>
@@ -23,11 +21,28 @@ function ProjectPage() {
           <p>Description: {data.description ?? "No description"}</p>
         </>
       ) : isPending ? (
-        <p>Loading tasks...</p>
+        <p>Loading project...</p>
       ) : isError ? (
         <p>
-          Error fetching tasks:{" "}
+          Error fetching project:{" "}
           {error instanceof Error ? error.message : String(error)}
+        </p>
+      ) : null}
+      <h2>Tasks</h2>
+      {!tasksPending && !tasksError && tasksData ? (
+        <ul>
+          {tasksData.map((task) => (
+            <li key={task.id}>{task.name}</li>
+          ))}
+        </ul>
+      ) : tasksPending ? (
+        <p>Loading tasks...</p>
+      ) : tasksError ? (
+        <p>
+          Error fetching tasks:{" "}
+          {tasksErrorObj instanceof Error
+            ? tasksErrorObj.message
+            : String(tasksErrorObj)}
         </p>
       ) : null}
     </>
