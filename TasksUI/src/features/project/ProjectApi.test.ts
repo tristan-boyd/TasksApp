@@ -1,5 +1,5 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
-import { fetchProjects } from "./projectApi";
+import { fetchProject, fetchProjects } from "./projectApi";
 import type { Project } from "./Project";
 
 const mockProjects: Project[] = [
@@ -11,8 +11,7 @@ const mockProjects: Project[] = [
     tasks: [],
   },
 ];
-
-describe("fetchTasks", () => {
+describe("fetchProject", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_API_URL", "http://localhost:5000");
     vi.stubGlobal("fetch", vi.fn());
@@ -23,7 +22,64 @@ describe("fetchTasks", () => {
     vi.unstubAllEnvs();
   });
 
-  it("on a successful response returns parsed tasks", async () => {
+  it("on a successful response returns parsed project", async () => {
+    const mockProject: Project = {
+      id: "1",
+      name: "Project 1",
+      description: "Description 1",
+      createdAt: new Date(),
+      tasks: [],
+    };
+
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(mockProject),
+    } as Response);
+
+    const result = await fetchProject("1");
+
+    expect(result).toEqual(mockProject);
+  });
+  it("on a failed response throws an error", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as Response);
+
+    await expect(fetchProject("1")).rejects.toThrow(
+      "Failed to fetch project 1: 404",
+    );
+  });
+
+  it("calls the correct URL", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({}),
+    } as Response);
+    const projectId = "test-project-id";
+
+    await fetchProject(projectId);
+
+    expect(fetch).toHaveBeenCalledWith(
+      `http://localhost:5000/project/${projectId}`,
+    );
+  });
+});
+
+describe("fetchProjects", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL", "http://localhost:5000");
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("on a successful response returns parsed projects", async () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,

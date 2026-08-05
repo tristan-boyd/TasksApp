@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useGetProjects } from "./useQueryProjects";
 
 function ProjectsPage() {
@@ -17,7 +18,10 @@ function ProjectsPage() {
       {!isPending && !isError && data ? (
         <ul>
           {data.map((project) => (
-            <li key={project.id}>{project.name ?? "Unnamed Project"}</li>
+            <li key={project.id}>
+              <>{project.name ?? "Unnamed Project"}</>
+              <Link to={`/project/${project.id}`}>View Project</Link>
+            </li>
           ))}
         </ul>
       ) : isPending ? (
