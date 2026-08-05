@@ -1,5 +1,5 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
-import { fetchTasks } from "./api";
+import { fetchTasks } from "./taskApi";
 import type { TaskItem } from "./Tasks";
 
 const mockTasks: TaskItem[] = [

@@ -1,4 +1,4 @@
-import type { TaskItem } from "./Tasks.d.ts";
+import type { TaskItem } from "./Tasks";
 
 export async function fetchTasks(): Promise<TaskItem[]> {
   const apiUrl = import.meta.env.VITE_API_URL;

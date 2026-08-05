@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchTasks } from "./api";
+import { fetchTasks } from "./taskApi";
 
 export function useGetTasks() {
   return useQuery({
