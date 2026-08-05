@@ -1,4 +1,4 @@
-import type { Project } from "./Project.d.ts";
+import type { Project } from "./Project";
 
 export async function fetchProjects(): Promise<Project[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
