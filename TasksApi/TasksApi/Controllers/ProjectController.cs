@@ -38,6 +38,10 @@ public class ProjectController(IProjectService projectService, ITaskService task
     [HttpPost]
     public async Task<IActionResult> AddProject(CreateProjectRequest project)
     {
+        if (string.IsNullOrWhiteSpace(project.Name))
+        {
+            return BadRequest("Project name is required.");
+        }
         var createdProject = await projectService.AddProjectAsync(project);
         return Ok(createdProject);
     }

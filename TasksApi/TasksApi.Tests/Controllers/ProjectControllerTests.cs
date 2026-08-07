@@ -78,16 +78,28 @@ public class ProjectControllerTests
     }
 
     [Fact]
-    public async Task AddProject_ReturnsOkObjectResultWithProject()
+    public async Task AddProject_GoodRequest_ReturnsOkObjectResultWithProject()
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
         var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>())).ReturnsAsync(new Project());
 
-        var result = await controller.AddProject(new CreateProjectRequest());
+        var result = await controller.AddProject(new CreateProjectRequest() { Name = "Test Project" });
 
         Assert.IsType<OkObjectResult>(result);
         Assert.IsType<Project>(((OkObjectResult)result).Value);
+    }
+
+    [Fact]
+    public async Task AddProject_MissingProjectName_ReturnsBadRequest()
+    {
+        var mockProjectService = new Mock<IProjectService>();
+        var mockTaskService = new Mock<ITaskService>();
+        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+
+        var result = await controller.AddProject(new CreateProjectRequest());
+
+        Assert.IsType<BadRequestObjectResult>(result);
     }
 }

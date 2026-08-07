@@ -60,6 +60,8 @@ pnpm run dev
 ## Todo (unsorted)
 
 - UI: Add error boundary to react app
+- UI: Display returned error text
+- ALL: on error return BFF returns error code, UI looks up error message and shows
 - API: Add update to task post to handle duplicate key
 - ALL: Add Test coverage
 - ALL: logging
@@ -71,6 +73,6 @@ pnpm run dev
 
 ## 📬 Contact
 
-Your Name - Tristan Boyd
+Tristan Boyd
 
 Project Link: [https://github.com/tristan-boyd/TasksApp](https://github.com/tristan-boyd/TasksApp)
