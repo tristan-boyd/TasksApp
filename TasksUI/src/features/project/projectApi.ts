@@ -1,5 +1,5 @@
 import type { TaskItem } from "../task/Tasks";
-import type { Project } from "./Project";
+import type { CreateProjectRequest, Project } from "./Project";
 
 export async function fetchProjects(): Promise<Project[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -28,6 +28,23 @@ export async function fetchTasksByProjectId(
     throw new Error(
       `Failed to fetch tasks for project ${projectId}: ${response.status}`,
     );
+  }
+  return response.json();
+}
+
+export async function createProject(
+  createProjectRequest: CreateProjectRequest,
+): Promise<Project> {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${apiUrl}/project`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(createProjectRequest),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to create project: ${response.status}`);
   }
   return response.json();
 }

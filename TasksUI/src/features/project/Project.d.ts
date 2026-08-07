@@ -5,3 +5,8 @@ export interface Project {
   tasks: TaskItem[];
   createdAt: Date;
 }
+
+export interface CreateProjectRequest {
+  name: string;
+  description: string;
+}
