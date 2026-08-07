@@ -20,9 +20,11 @@ Backend built in ASP.NET following the BFF pattern.
 
 ## 📦 Installation
 
-# Clone the repository
+### Clone the repository
 
 git clone https://github.com/tristan-boyd/TasksApp.git
+
+### set up dotnet develepment certs
 
 ```.NET
 
@@ -36,7 +38,9 @@ dotnet dev-certs https --trust
 
 ## 💻 Usage
 
-```MakeFile from root directory
+### MakeFile from root directory
+
+```
 # run API server
 make run
 # run API tests
@@ -47,12 +51,16 @@ make runui
 make testui
 ```
 
-```Directly with .NET
+### Directly with .NET
+
+```.NET
 # Start the API server from TasksApi/TasksApi/
 dotnet run
 ```
 
-```Direclty with React
+### Direclty with React
+
+```React
 # Start the UI from TasksUi/
 pnpm run dev
 ```
