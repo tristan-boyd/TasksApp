@@ -1,10 +1,11 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
 import {
+  useCreateProject,
   useFetchProject,
   useFetchProjects,
   useFetchTasksByProjectId,
 } from "./projectApi";
-import type { Project } from "./Project";
+import type { CreateProjectRequest, Project } from "./Project";
 
 const mockProjects: Project[] = [
   {
@@ -15,6 +16,18 @@ const mockProjects: Project[] = [
     tasks: [],
   },
 ];
+const mockProject: Project = {
+  id: "1",
+  name: "Project 1",
+  description: "Description 1",
+  createdAt: new Date(),
+  tasks: [],
+};
+const mockCreateProjectRequest: CreateProjectRequest = {
+  name: "test project name",
+  description: "test project description",
+};
+
 describe("fetchProject", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_API_URL", "http://localhost:5000");
@@ -27,14 +40,6 @@ describe("fetchProject", () => {
   });
 
   it("on a successful response returns parsed project", async () => {
-    const mockProject: Project = {
-      id: "1",
-      name: "Project 1",
-      description: "Description 1",
-      createdAt: new Date(),
-      tasks: [],
-    };
-
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,
@@ -171,5 +176,53 @@ describe("fetchProjects", () => {
     await useFetchProjects();
 
     expect(fetch).toHaveBeenCalledWith("http://localhost:5000/project");
+  });
+});
+
+describe("createProject", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL", "http://localhost:5000");
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("calls the correct URL", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({}),
+    } as Response);
+
+    await useCreateProject(mockCreateProjectRequest);
+    expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:5000/project",
+      expect.anything(),
+    );
+  });
+  it("on a successful request returns project", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(mockProject),
+    } as Response);
+
+    const result = await useCreateProject(mockCreateProjectRequest);
+
+    expect(result).toEqual(mockProject);
+  });
+
+  it("on a failed response throws an error", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 500,
+    } as Response);
+
+    await expect(useCreateProject(mockCreateProjectRequest)).rejects.toThrow(
+      "Failed to create project: 500",
+    );
   });
 });
