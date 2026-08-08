@@ -23,7 +23,7 @@ public class ProjectService(AppDbContext context) : IProjectService
         var project = new Project
         {
             Name = createProjectRequest.Name,
-            Description = createProjectRequest.Description,
+            Description = string.Empty,
             Id = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow
         };

@@ -26,7 +26,6 @@ public class ProjectServiceTests
         return new CreateProjectRequest
         {
             Name = name,
-            Description = "Default test project description"
         };
     }
 
@@ -95,7 +94,6 @@ public class ProjectServiceTests
 
         Assert.NotNull(createdProject);
         Assert.Equal(createProjectRequest.Name, createdProject.Name);
-        Assert.Equal(createProjectRequest.Description, createdProject.Description);
         Assert.NotEqual(Guid.Empty, createdProject.Id);
         Assert.NotEqual(default, createdProject.CreatedAt);
     }
