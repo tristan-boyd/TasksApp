@@ -25,7 +25,6 @@ const mockProject: Project = {
 };
 const mockCreateProjectRequest: CreateProjectRequest = {
   name: "test project name",
-  description: "test project description",
 };
 
 describe("fetchProject", () => {

@@ -26,7 +26,6 @@ function ProjectsPage() {
     }
     var project = await useCreateProject({
       name: newProjectName,
-      description: "",
     });
     navigate(`/project/${project.id}`);
   };
