@@ -1,6 +1,6 @@
 import type { TaskItem } from "./Tasks";
 
-export async function fetchTasks(): Promise<TaskItem[]> {
+export async function useFetchTasks(): Promise<TaskItem[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
   const response = await fetch(`${apiUrl}/task`);
   if (!response.ok) {

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { createProject } from "./projectApi";
+import { useCreateProject } from "./projectApi";
 import type { CreateProjectRequest } from "./Project";
 
 export async function useCreateProject(
@@ -7,6 +7,6 @@ export async function useCreateProject(
 ) {
   return useMutation({
     mutationKey: ["createProject"],
-    mutationFn: () => createProject(createProjectRequest),
+    mutationFn: () => useCreateProject(createProjectRequest),
   });
 }

@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/button";
 import { useState } from "react";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Plus } from "lucide-react";
-import { createProject } from "./projectApi";
+import { useCreateProject } from "./projectApi";
 import { useNavigate } from "react-router";
 
 function ProjectsPage() {
@@ -24,7 +24,7 @@ function ProjectsPage() {
       );
       return;
     }
-    var project = await createProject({
+    var project = await useCreateProject({
       name: newProjectName,
       description: "",
     });

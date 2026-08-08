@@ -1,7 +1,7 @@
 import type { TaskItem } from "../task/Tasks";
 import type { CreateProjectRequest, Project } from "./Project";
 
-export async function fetchProjects(): Promise<Project[]> {
+export async function useFetchProjects(): Promise<Project[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
   const response = await fetch(`${apiUrl}/project`);
   if (!response.ok) {
@@ -10,7 +10,7 @@ export async function fetchProjects(): Promise<Project[]> {
   return response.json();
 }
 
-export async function fetchProject(id: string): Promise<Project> {
+export async function useFetchProject(id: string): Promise<Project> {
   const apiUrl = import.meta.env.VITE_API_URL;
   const response = await fetch(`${apiUrl}/project/${id}`);
   if (!response.ok) {
@@ -19,7 +19,7 @@ export async function fetchProject(id: string): Promise<Project> {
   return response.json();
 }
 
-export async function fetchTasksByProjectId(
+export async function useFetchTasksByProjectId(
   projectId: string,
 ): Promise<TaskItem[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -32,7 +32,7 @@ export async function fetchTasksByProjectId(
   return response.json();
 }
 
-export async function createProject(
+export async function useCreateProject(
   createProjectRequest: CreateProjectRequest,
 ): Promise<Project> {
   const apiUrl = import.meta.env.VITE_API_URL;

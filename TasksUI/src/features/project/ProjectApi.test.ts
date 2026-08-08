@@ -1,8 +1,8 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
 import {
-  fetchProject,
-  fetchProjects,
-  fetchTasksByProjectId,
+  useFetchProject,
+  useFetchProjects,
+  useFetchTasksByProjectId,
 } from "./projectApi";
 import type { Project } from "./Project";
 
@@ -41,7 +41,7 @@ describe("fetchProject", () => {
       json: () => Promise.resolve(mockProject),
     } as Response);
 
-    const result = await fetchProject("1");
+    const result = await useFetchProject("1");
 
     expect(result).toEqual(mockProject);
   });
@@ -51,7 +51,7 @@ describe("fetchProject", () => {
       status: 404,
     } as Response);
 
-    await expect(fetchProject("1")).rejects.toThrow(
+    await expect(useFetchProject("1")).rejects.toThrow(
       "Failed to fetch project 1: 404",
     );
   });
@@ -64,7 +64,7 @@ describe("fetchProject", () => {
     } as Response);
     const projectId = "test-project-id";
 
-    await fetchProject(projectId);
+    await useFetchProject(projectId);
 
     expect(fetch).toHaveBeenCalledWith(
       `http://localhost:5000/project/${projectId}`,
@@ -95,7 +95,7 @@ describe("fetchTasksByProjectId", () => {
       json: () => Promise.resolve(mockTasks),
     } as Response);
 
-    const result = await fetchTasksByProjectId("1");
+    const result = await useFetchTasksByProjectId("1");
 
     expect(result).toEqual(mockTasks);
   });
@@ -106,7 +106,7 @@ describe("fetchTasksByProjectId", () => {
       status: 500,
     } as Response);
 
-    await expect(fetchTasksByProjectId("1")).rejects.toThrow(
+    await expect(useFetchTasksByProjectId("1")).rejects.toThrow(
       "Failed to fetch tasks for project 1: 500",
     );
   });
@@ -119,7 +119,7 @@ describe("fetchTasksByProjectId", () => {
     } as Response);
 
     const projectId = "test-project-id";
-    await fetchTasksByProjectId(projectId);
+    await useFetchTasksByProjectId(projectId);
 
     expect(fetch).toHaveBeenCalledWith(
       `http://localhost:5000/project/${projectId}/tasks`,
@@ -145,7 +145,7 @@ describe("fetchProjects", () => {
       json: () => Promise.resolve(mockProjects),
     } as Response);
 
-    const result = await fetchProjects();
+    const result = await useFetchProjects();
 
     expect(result).toEqual(mockProjects);
   });
@@ -156,7 +156,7 @@ describe("fetchProjects", () => {
       status: 500,
     } as Response);
 
-    await expect(fetchProjects()).rejects.toThrow(
+    await expect(useFetchProjects()).rejects.toThrow(
       "Failed to fetch projects: 500",
     );
   });
@@ -168,7 +168,7 @@ describe("fetchProjects", () => {
       json: () => Promise.resolve([]),
     } as Response);
 
-    await fetchProjects();
+    await useFetchProjects();
 
     expect(fetch).toHaveBeenCalledWith("http://localhost:5000/project");
   });
