@@ -1,14 +1,9 @@
 import { useParams } from "react-router";
 import { useGetProject, useGetTasksByProjectId } from "./useQueryProjects";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { useState } from "react";
-import CreateNewTaskForm from "./createNewTaskForm";
+import AddNewComponent from "./AddNewComponent";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
-  const [showCreateNewTask, setShowCreateNewTask] = useState(false);
-
   const { data, isPending, isError, error } = useGetProject(projectId);
   const {
     data: tasksData,
@@ -16,6 +11,10 @@ function ProjectPage() {
     isError: tasksError,
     error: tasksErrorObj,
   } = useGetTasksByProjectId(projectId);
+
+  const handleAddNewtask = (newTaskName: string) => {
+    console.log(`Trying to create new task with name ${newTaskName}`);
+  };
 
   return (
     <>
@@ -50,14 +49,10 @@ function ProjectPage() {
             : String(tasksErrorObj)}
         </p>
       ) : null}
-      {showCreateNewTask ? (
-        <CreateNewTaskForm />
-      ) : (
-        <Button variant="outline" onClick={() => setShowCreateNewTask(true)}>
-          <Plus data-icon="inline-start" />
-          Add new task
-        </Button>
-      )}
+      <AddNewComponent
+        addNewDisplayName="Task"
+        handleAddNew={handleAddNewtask}
+      />
     </>
   );
 }

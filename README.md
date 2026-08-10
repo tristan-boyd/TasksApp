@@ -15,8 +15,9 @@ Backend built in ASP.NET following the BFF pattern.
 
 - **Language**: .net8.0 / Typescript
 - **Framework**: ASP.NET / React 19
-- **Tools**: Vite, Oxlint
-- **Database**: SQLite
+- **Tools for UI**: Vite for React build tools, Oxlint for UI linting, Shadcn for components, React Hook Form (RHF) for form states, Zod for form validation,
+- **Tools for API** Fluent Validation for controller validation
+- **Database**: SQLite for development, TBD for cloud
 
 ## 📦 Installation
 
