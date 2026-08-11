@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { useGetProjects } from "./useQueryProjects";
-import { useCreateProject } from "./projectApi";
+import { useCreateProject } from "./useMutateProjects";
 import { useNavigate } from "react-router";
 import AddNewComponent from "./AddNewComponent";
 
 function ProjectsPage() {
   const navigate = useNavigate();
   const { data, isPending, isError, error } = useGetProjects();
+  const createProject = useCreateProject();
   const handleCreateProject = async (newName: string) => {
     if (!newName.trim()) {
       console.warn(
@@ -14,10 +15,17 @@ function ProjectsPage() {
       );
       return;
     }
-    var project = await useCreateProject({
-      name: newName,
-    });
-    navigate(`/project/${project.id}`);
+
+    // var project = await useCreateProject({
+    //   name: newName,
+    // });
+    createProject.mutate(
+      { name: newName },
+      {
+        onSuccess: (newProject) => navigate(`/projects/${newProject.id}`),
+      },
+    );
+    // navigate(`/project/${project.id}`);
   };
 
   return (
