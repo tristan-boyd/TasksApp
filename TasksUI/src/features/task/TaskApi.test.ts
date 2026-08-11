@@ -1,5 +1,5 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
-import { useFetchTasks } from "./taskApi";
+import { fetchTasks } from "./taskApi";
 import type { TaskItem } from "./Tasks";
 
 const mockTasks: TaskItem[] = [
@@ -32,7 +32,7 @@ describe("fetchTasks", () => {
       json: () => Promise.resolve(mockTasks),
     } as Response);
 
-    const result = await useFetchTasks();
+    const result = await fetchTasks();
 
     expect(result).toEqual(mockTasks);
   });
@@ -43,7 +43,7 @@ describe("fetchTasks", () => {
       status: 500,
     } as Response);
 
-    await expect(useFetchTasks()).rejects.toThrow("Failed to fetch tasks: 500");
+    await expect(fetchTasks()).rejects.toThrow("Failed to fetch tasks: 500");
   });
 
   it("calls the correct URL", async () => {
@@ -53,7 +53,7 @@ describe("fetchTasks", () => {
       json: () => Promise.resolve([]),
     } as Response);
 
-    await useFetchTasks();
+    await fetchTasks();
 
     expect(fetch).toHaveBeenCalledWith("http://localhost:5000/task");
   });

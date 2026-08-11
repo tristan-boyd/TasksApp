@@ -9,3 +9,7 @@ export interface TaskItem {
 }
 
 export type TaskStatus = "Backlog" | "InProgress" | "Completed";
+
+export interface CreateTaskRequest {
+  name: string;
+}

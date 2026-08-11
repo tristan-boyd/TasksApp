@@ -1,10 +1,27 @@
-import type { TaskItem } from "./Tasks";
+import type { CreateTaskRequest, TaskItem } from "./Tasks";
 
-export async function useFetchTasks(): Promise<TaskItem[]> {
+export async function fetchTasks(): Promise<TaskItem[]> {
   const apiUrl = import.meta.env.VITE_API_URL;
   const response = await fetch(`${apiUrl}/task`);
   if (!response.ok) {
     throw new Error(`Failed to fetch tasks: ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function createTask(
+  createTaskRequest: CreateTaskRequest,
+): Promise<TaskItem> {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${apiUrl}/task`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(createTaskRequest),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to create task: ${response.status}`);
   }
   return response.json();
 }
