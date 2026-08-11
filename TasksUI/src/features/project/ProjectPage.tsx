@@ -50,7 +50,7 @@ function ProjectPage() {
         </p>
       ) : null}
       <AddNewComponent
-        addNewDisplayName="Task"
+        addNewDisplayName="task"
         handleAddNew={handleAddNewtask}
       />
     </>

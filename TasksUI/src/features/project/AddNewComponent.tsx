@@ -31,7 +31,7 @@ function AddNewComponent({ addNewDisplayName, handleAddNew }: Props) {
           </InputGroup>
           <div>
             <Button variant="outline" onClick={() => handleAddNew(newName)}>
-              Create project
+              Create {addNewDisplayName}
             </Button>
             <Button variant="ghost" onClick={() => setShowAddNewInput(false)}>
               X

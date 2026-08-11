@@ -16,16 +16,12 @@ function ProjectsPage() {
       return;
     }
 
-    // var project = await useCreateProject({
-    //   name: newName,
-    // });
     createProject.mutate(
       { name: newName },
       {
-        onSuccess: (newProject) => navigate(`/projects/${newProject.id}`),
+        onSuccess: (newProject) => navigate(`/project/${newProject.id}`),
       },
     );
-    // navigate(`/project/${project.id}`);
   };
 
   return (
@@ -49,7 +45,7 @@ function ProjectsPage() {
         </p>
       ) : null}
       <AddNewComponent
-        addNewDisplayName="Project"
+        addNewDisplayName="project"
         handleAddNew={handleCreateProject}
       />
     </>
