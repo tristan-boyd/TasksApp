@@ -1,50 +1,15 @@
 import type { TaskItem } from "../task/Tasks";
 import type { CreateProjectRequest, Project } from "./Project";
+import { apiFetch } from "@/lib/api-client";
 
-export async function fetchProjects(): Promise<Project[]> {
-  const apiUrl = import.meta.env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/project`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch projects: ${response.status}`);
-  }
-  return response.json();
-}
-
-export async function fetchProject(id: string): Promise<Project> {
-  const apiUrl = import.meta.env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/project/${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch project ${id}: ${response.status}`);
-  }
-  return response.json();
-}
-
-export async function fetchTasksByProjectId(
-  projectId: string,
-): Promise<TaskItem[]> {
-  const apiUrl = import.meta.env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/project/${projectId}/tasks`);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch tasks for project ${projectId}: ${response.status}`,
-    );
-  }
-  return response.json();
-}
-
-export async function createProject(
-  createProjectRequest: CreateProjectRequest,
-): Promise<Project> {
-  const apiUrl = import.meta.env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/project`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(createProjectRequest),
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to create project: ${response.status}`);
-  }
-  return response.json();
-}
+export const projectsApi = {
+  getAll: () => apiFetch<Project[]>(`/project`),
+  getById: (id: string) => apiFetch<Project>(`/project/${id}`),
+  getTasksByProjectId: (id: string) =>
+    apiFetch<TaskItem[]>(`/project/${id}/tasks`),
+  create: (data: CreateProjectRequest) =>
+    apiFetch<Project>("/project", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};

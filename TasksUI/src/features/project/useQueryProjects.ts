@@ -1,21 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  fetchProject,
-  fetchProjects,
-  fetchTasksByProjectId,
-} from "./projectApi";
+import { projectsApi } from "./projectApi";
 
 export function useGetProjects() {
   return useQuery({
     queryKey: ["projects"],
-    queryFn: fetchProjects,
+    queryFn: projectsApi.getAll,
   });
 }
 
 export function useGetProject(projectId?: string) {
   return useQuery({
     queryKey: ["project", projectId],
-    queryFn: () => fetchProject(projectId!),
+    queryFn: () => projectsApi.getById(projectId!),
     enabled: !!projectId,
   });
 }
@@ -23,7 +19,7 @@ export function useGetProject(projectId?: string) {
 export function useGetTasksByProjectId(projectId?: string) {
   return useQuery({
     queryKey: ["tasks", projectId],
-    queryFn: () => fetchTasksByProjectId(projectId!),
+    queryFn: () => projectsApi.getTasksByProjectId(projectId!),
     enabled: !!projectId,
   });
 }

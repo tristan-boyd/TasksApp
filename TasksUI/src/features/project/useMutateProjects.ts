@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createProject } from "./projectApi";
+import { projectsApi } from "./projectApi";
 import type { CreateProjectRequest } from "./Project";
 import { projectKeys } from "./projectQueryKeys";
 
@@ -8,7 +8,7 @@ export function useCreateProject() {
 
   return useMutation({
     mutationFn: (createProjectRequest: CreateProjectRequest) =>
-      createProject(createProjectRequest),
+      projectsApi.create(createProjectRequest),
     onSuccess: (newProject) => {
       queryClient.invalidateQueries({ queryKey: projectKeys.all });
       queryClient.setQueryData(projectKeys.detail(newProject.id), newProject);

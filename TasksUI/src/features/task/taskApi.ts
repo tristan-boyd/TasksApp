@@ -1,4 +1,14 @@
+import { apiFetch } from "@/lib/api-client";
 import type { CreateTaskRequest, TaskItem } from "./Tasks";
+
+export const tasksApi = {
+  getAll: () => apiFetch<TaskItem[]>(`/task`),
+  create: (data: CreateTaskRequest) =>
+    apiFetch<TaskItem>("/project", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
 
 export async function fetchTasks(): Promise<TaskItem[]> {
   const apiUrl = import.meta.env.VITE_API_URL;

@@ -1,0 +1,53 @@
+import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
+import { apiFetch } from "./api-client";
+
+const apiUrl = "http://localhost:5000";
+
+describe("api fetch ", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL", apiUrl);
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("on a successful request with 200 return response", async () => {
+    const response = "test response";
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(response),
+    } as Response);
+
+    const result = await apiFetch("apiPath");
+
+    expect(result).toEqual(response);
+  });
+
+  it("on a successful request with 204 return undefined", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 204,
+      json: () => Promise.resolve("response"),
+    } as Response);
+
+    const result = await apiFetch("apiPath");
+
+    expect(result).toBeUndefined();
+  });
+
+  it("on a failed response throws an error", async () => {
+    const status = 500;
+    vi.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: status,
+    } as Response);
+
+    await expect(apiFetch("apiPath")).rejects.toThrow(
+      `Request failed: ${status}`,
+    );
+  });
+});
