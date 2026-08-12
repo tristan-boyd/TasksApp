@@ -74,9 +74,10 @@ dist-ssr
 # MacOS
 .DS_Store
 
-# SQLite temporary files
+# SQLite temporary files and database
 *.db-shm
 *.db-wal
+app.db
 
 # Editor directories and files
 .vscode/*
