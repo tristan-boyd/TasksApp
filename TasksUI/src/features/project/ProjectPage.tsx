@@ -2,10 +2,12 @@ import { useParams } from "react-router";
 import { useGetProject, useGetTasksByProjectId } from "./useQueryProjects";
 import AddNewComponent from "./AddNewComponent";
 import { useCreateTask } from "../task/useMutateTasks";
+import { useState } from "react";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const { data, isPending, isError, error } = useGetProject(projectId);
+  const [isAddNewOpen, setIsAddNewOpen] = useState(false);
   const {
     data: tasksData,
     isPending: tasksPending,
@@ -21,7 +23,10 @@ function ProjectPage() {
         "Failed to create task for project because of missing project ID",
       );
     }
-    createTask.mutate({ name: newTaskName, projectId: projectId });
+    createTask.mutate(
+      { name: newTaskName, projectId: projectId },
+      { onSuccess: () => setIsAddNewOpen(false) },
+    );
   };
 
   return (
@@ -60,6 +65,8 @@ function ProjectPage() {
       <AddNewComponent
         addNewDisplayName="task"
         handleAddNew={handleAddNewtask}
+        isOpen={isAddNewOpen}
+        setIsOpen={setIsAddNewOpen}
       />
     </>
   );

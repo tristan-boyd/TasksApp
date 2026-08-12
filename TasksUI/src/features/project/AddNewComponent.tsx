@@ -6,10 +6,16 @@ import { useState } from "react";
 interface Props {
   addNewDisplayName: string;
   handleAddNew: (newName: string) => void;
+  isOpen: boolean;
+  setIsOpen: (newState: boolean) => void;
 }
 
-function AddNewComponent({ addNewDisplayName, handleAddNew }: Props) {
-  const [showAddNewInput, setShowAddNewInput] = useState(false);
+function AddNewComponent({
+  addNewDisplayName,
+  handleAddNew,
+  isOpen,
+  setIsOpen,
+}: Props) {
   const [newName, setNewName] = useState("");
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -20,7 +26,7 @@ function AddNewComponent({ addNewDisplayName, handleAddNew }: Props) {
 
   return (
     <>
-      {showAddNewInput ? (
+      {isOpen ? (
         <>
           <InputGroup className="max-w-xs">
             <InputGroupInput
@@ -33,13 +39,13 @@ function AddNewComponent({ addNewDisplayName, handleAddNew }: Props) {
             <Button variant="outline" onClick={() => handleAddNew(newName)}>
               Create {addNewDisplayName}
             </Button>
-            <Button variant="ghost" onClick={() => setShowAddNewInput(false)}>
+            <Button variant="ghost" onClick={() => setIsOpen(false)}>
               X
             </Button>
           </div>
         </>
       ) : (
-        <Button variant="outline" onClick={() => setShowAddNewInput(true)}>
+        <Button variant="outline" onClick={() => setIsOpen(true)}>
           <Plus data-icon="inline-start" />
           Add new {addNewDisplayName}
         </Button>

@@ -3,10 +3,12 @@ import { useGetProjects } from "./useQueryProjects";
 import { useCreateProject } from "./useMutateProjects";
 import { useNavigate } from "react-router";
 import AddNewComponent from "./AddNewComponent";
+import { useState } from "react";
 
 function ProjectsPage() {
   const navigate = useNavigate();
   const { data, isPending, isError, error } = useGetProjects();
+  const [isAddNewOpen, setIsAddNewOpen] = useState(false);
   const createProject = useCreateProject();
   const handleCreateProject = async (newName: string) => {
     if (!newName.trim()) {
@@ -47,6 +49,8 @@ function ProjectsPage() {
       <AddNewComponent
         addNewDisplayName="project"
         handleAddNew={handleCreateProject}
+        isOpen={isAddNewOpen}
+        setIsOpen={setIsAddNewOpen}
       />
     </>
   );
