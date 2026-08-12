@@ -12,7 +12,7 @@ export function useCreateTask() {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
       queryClient.setQueryData(taskKeys.detail(newTask.id), newTask);
       queryClient.setQueryData<TaskItem[]>(
-        taskKeys.byProject(newTask.projectId),
+        taskKeys.list({ projectId: newTask.projectId }),
         (existingTasks) =>
           existingTasks ? [...existingTasks, newTask] : [newTask],
       );

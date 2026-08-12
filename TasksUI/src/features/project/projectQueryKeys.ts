@@ -1,4 +1,4 @@
 export const projectKeys = {
-  all: ["projects", "project"] as const,
+  all: ["projects"] as const,
   detail: (id: string) => [...projectKeys.all, id] as const,
 };
