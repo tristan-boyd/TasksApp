@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { projectsApi } from "./projectApi";
+import { taskKeys } from "../task/taskQueryKeys";
 
 export function useGetProjects() {
   return useQuery({
@@ -18,7 +19,7 @@ export function useGetProject(projectId?: string) {
 
 export function useGetTasksByProjectId(projectId?: string) {
   return useQuery({
-    queryKey: ["tasks", projectId],
+    queryKey: taskKeys.byProject(projectId!),
     queryFn: () => projectsApi.getTasksByProjectId(projectId!),
     enabled: !!projectId,
   });

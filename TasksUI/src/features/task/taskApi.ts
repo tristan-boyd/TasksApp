@@ -4,7 +4,7 @@ import type { CreateTaskRequest, TaskItem } from "./Tasks";
 export const tasksApi = {
   getAll: () => apiFetch<TaskItem[]>(`/task`),
   create: (data: CreateTaskRequest) =>
-    apiFetch<TaskItem>("/project", {
+    apiFetch<TaskItem>("/task", {
       method: "POST",
       body: JSON.stringify(data),
     }),

@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { useGetProject, useGetTasksByProjectId } from "./useQueryProjects";
 import AddNewComponent from "./AddNewComponent";
+import { useCreateTask } from "../task/useMutateTasks";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -11,9 +12,16 @@ function ProjectPage() {
     isError: tasksError,
     error: tasksErrorObj,
   } = useGetTasksByProjectId(projectId);
+  const createTask = useCreateTask();
 
   const handleAddNewtask = (newTaskName: string) => {
-    console.log(`Trying to create new task with name ${newTaskName}`);
+    if (!projectId) {
+      // TODO: consider how to best handle missing project ID.
+      throw Error(
+        "Failed to create task for project because of missing project ID",
+      );
+    }
+    createTask.mutate({ name: newTaskName, projectId: projectId });
   };
 
   return (

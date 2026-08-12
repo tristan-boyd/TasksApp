@@ -5,7 +5,6 @@ import { projectKeys } from "./projectQueryKeys";
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (createProjectRequest: CreateProjectRequest) =>
       projectsApi.create(createProjectRequest),
