@@ -8,7 +8,7 @@ namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ProjectController(IProjectService projectService, ITaskService taskService) : ControllerBase
+public class ProjectsController(IProjectService projectService, ITaskService taskService) : ControllerBase
 {
 
     [HttpGet]

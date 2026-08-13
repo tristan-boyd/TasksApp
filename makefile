@@ -12,7 +12,7 @@ buildapi:
 cleanapi:
 	dotnet clean --project $(apiDir)
 restoreapi:
-	dotnet restore --project $(apiDir)
+	dotnet restore $(apiDir)
 watchapi:
 	dotnet watch --project $(apiDir)
 formatapi:

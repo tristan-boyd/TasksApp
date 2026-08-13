@@ -3,12 +3,12 @@ import type { CreateProjectRequest, Project } from "./Project";
 import { apiFetch } from "@/lib/api-client";
 
 export const projectsApi = {
-  getAll: () => apiFetch<Project[]>(`/project`),
-  getById: (id: string) => apiFetch<Project>(`/project/${id}`),
+  getAll: () => apiFetch<Project[]>(`/projects`),
+  getById: (id: string) => apiFetch<Project>(`/projects/${id}`),
   getTasksByProjectId: (id: string) =>
-    apiFetch<TaskItem[]>(`/project/${id}/tasks`),
+    apiFetch<TaskItem[]>(`/projects/${id}/tasks`),
   create: (data: CreateProjectRequest) =>
-    apiFetch<Project>("/project", {
+    apiFetch<Project>("/projects", {
       method: "POST",
       body: JSON.stringify(data),
     }),

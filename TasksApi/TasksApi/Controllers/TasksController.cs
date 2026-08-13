@@ -6,7 +6,7 @@ namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class TaskController(ITaskService taskService, IProjectService projectService) : ControllerBase
+public class TasksController(ITaskService taskService, IProjectService projectService) : ControllerBase
 {
 
 

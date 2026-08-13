@@ -5,17 +5,17 @@ Accept: application/json
 
 ###
 
-GET {{TasksApi_HostAddress}}/project/
+GET {{TasksApi_HostAddress}}/projects/
 Accept: application/json
 
 ###
 
-GET {{TasksApi_HostAddress}}/project/3fa85f64-5717-4562-b3fc-2c963f66afa6
+GET {{TasksApi_HostAddress}}/projects/3fa85f64-5717-4562-b3fc-2c963f66afa6
 Accept: application/json
 
 ###
 
-POST {{TasksApi_HostAddress}}/project/
+POST {{TasksApi_HostAddress}}/projects/
 content-type: application/json
 
 {
@@ -26,12 +26,12 @@ content-type: application/json
 
 ###
 
-GET {{TasksApi_HostAddress}}/task/
+GET {{TasksApi_HostAddress}}/tasks/
 Accept: application/json
 
 ###
 
-POST {{TasksApi_HostAddress}}/task/
+POST {{TasksApi_HostAddress}}/tasks/
 content-type: application/json
 
 {

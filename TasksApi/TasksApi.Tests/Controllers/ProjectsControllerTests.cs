@@ -6,14 +6,14 @@ using TasksApi.Models;
 
 namespace TasksApi.Tests.Controllers;
 
-public class ProjectControllerTests
+public class ProjectsControllerTests
 {
     [Fact]
     public async Task GetProjects_ReturnsOkResult()
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.GetAllProjectsAsync()).ReturnsAsync([]);
 
         var result = await controller.GetProjects();
@@ -27,7 +27,7 @@ public class ProjectControllerTests
 
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.GetAllProjectsAsync()).ThrowsAsync(new Exception());
 
         await Assert.ThrowsAsync<Exception>(controller.GetProjects);
@@ -38,7 +38,7 @@ public class ProjectControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
         var project = new Project { Id = projectId };
         mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync(project);
@@ -53,7 +53,7 @@ public class ProjectControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
         mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId)).ReturnsAsync((Project?)null);
 
@@ -67,7 +67,7 @@ public class ProjectControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
         var tasks = new List<TaskItem> { new() { Id = Guid.NewGuid(), ProjectId = projectId } };
         mockTaskService.Setup(service => service.GetTasksByProjectIdAsync(projectId)).ReturnsAsync(tasks);
@@ -82,7 +82,7 @@ public class ProjectControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
         mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>())).ReturnsAsync(new Project());
 
         var result = await controller.AddProject(new CreateProjectRequest() { Name = "Test Project" });
@@ -96,7 +96,7 @@ public class ProjectControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
 
         var result = await controller.AddProject(new CreateProjectRequest());
 
