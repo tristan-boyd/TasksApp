@@ -1,10 +1,21 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TasksApi.Infrastructure.Authentication;
 using TasksApi.Models;
 
 namespace TasksApi.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUserContext<ApplicationUser, Guid>(options)
 {
     public DbSet<TaskItem> TaskItems => Set<TaskItem>();
     public DbSet<Project> Projects => Set<Project>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<TaskItem>()
+            .Property(t => t.Status)
+            .HasConversion<string>();
+    }
 }
