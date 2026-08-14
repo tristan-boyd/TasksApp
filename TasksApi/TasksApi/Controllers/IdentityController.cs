@@ -37,13 +37,24 @@ public class IdentityController(UserManager<ApplicationUser> userManager, IToken
     return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, Token = token, ExpiresAt = expiresAt });
   }
 
-  [HttpGet("/login")]
-  public IActionResult Login()
+  [HttpPost("/login")]
+  public async Task<IActionResult> Login(LoginRequest request)
   {
-    return Ok();
+
+    var user = await userManager.FindByEmailAsync(request.Email);
+
+    if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
+    {
+      return Unauthorized();
+    }
+
+    var (token, expiresAt) = tokenService.CreateToken(user);
+
+    return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, Token = token, ExpiresAt = expiresAt });
+
   }
 
-  [HttpGet("/refresh")]
+  [HttpPost("/refresh")]
   public IActionResult Refresh()
   {
     return Ok();

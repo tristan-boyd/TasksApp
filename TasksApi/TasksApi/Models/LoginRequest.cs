@@ -2,7 +2,7 @@ namespace TasksApi.Models;
 
 public class LoginRequest()
 {
-  public string UserName = string.Empty;
-  public string Password = string.Empty;
+  public string Email { get; set; } = string.Empty;
+  public string Password { get; set; } = string.Empty;
 
 }
