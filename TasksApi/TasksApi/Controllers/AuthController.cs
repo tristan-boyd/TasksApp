@@ -91,4 +91,17 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
+
+    [HttpPost]
+    public async Task<IActionResult> Logout(RefreshRequest request)
+    {
+        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(request.RefreshToken);
+
+        if (existingTokenEntity?.IsActive != true)
+        {
+            return NotFound("Token not found or already inactive.");
+        }
+        await tokenService.RevokeAllActiveRefreshTokenEntityAsync(existingTokenEntity.UserId);
+        return Ok();
+    }
 }
