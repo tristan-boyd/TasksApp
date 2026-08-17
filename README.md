@@ -25,15 +25,22 @@ Backend built in ASP.NET following the BFF pattern.
 
 git clone https://github.com/tristan-boyd/TasksApp.git
 
-### set up dotnet develepment certs
+### set up
 
-```.NET
+```.NET required developemnt setup
 
 # Navigate into the directory
 cd TasksApp/TasksApi
 
 # Install HTTPS dev certs
 dotnet dev-certs https --trust
+
+# Add SigningKey to user-secrets
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>"
+
+# Note: an appropriate signingkey can be generated with
+openssl rand -base64 32
 
 ```
 
