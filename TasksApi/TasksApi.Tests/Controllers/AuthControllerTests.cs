@@ -62,7 +62,7 @@ public class AuthControllerTests
     var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
     mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
     mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-    mockTokenService.Setup(service => service.CreateToken(It.IsAny<ApplicationUser>())).Throws(new Exception());
+    mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<string>(), It.IsAny<DateTime>())).Throws(new Exception());
     await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
   }
 

@@ -23,7 +23,7 @@ public class TokenServiceTests
     }
 
     [Fact]
-    public async Task CreateToken_ReturnsCorrectTokenAndExpirationTime()
+    public async Task CreateAccessToken_ReturnsCorrectToken()
     {
         var mockIOptionsJwtOptions = new Mock<IOptions<JwtOptions>>();
         var jwtOptions = new JwtOptions()
@@ -35,24 +35,19 @@ public class TokenServiceTests
         };
         mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(jwtOptions);
         var tokenService = new TokenService(mockIOptionsJwtOptions.Object, _context);
-        var userId = Guid.NewGuid();
-        var user = new ApplicationUser()
-        {
-            Id = userId,
-        };
+        var userId = "test userId";
+        var expiration = DateTime.UtcNow;
 
-        var (Token, ExpiresAt) = tokenService.CreateToken(user);
-
-        var expectedExpirationTime = DateTime.UtcNow.AddMinutes(jwtOptions.ExpiryMinutes);
-        Assert.InRange(ExpiresAt, expectedExpirationTime.AddSeconds(-2), expectedExpirationTime.AddSeconds(2));
+        var token = tokenService.CreateAccessToken(userId, expiration);
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        Assert.True(tokenHandler.CanReadToken(Token));
-        var token = tokenHandler.ReadJwtToken(Token);
-        Assert.Equal(token.Issuer, jwtOptions.Issuer);
-        Assert.Equal(token.Audiences.FirstOrDefault()?.ToString(), jwtOptions.Audience);
-        Assert.Equal(token.Claims.FirstOrDefault()?.Value, user.Id.ToString());
-        Assert.InRange(token.ValidTo, expectedExpirationTime.AddSeconds(-2), expectedExpirationTime.AddSeconds(2));
+        Assert.True(tokenHandler.CanReadToken(token));
+        var jwtToken = tokenHandler.ReadJwtToken(token);
+        Assert.Equal(jwtToken.Issuer, jwtOptions.Issuer);
+        Assert.Equal(jwtToken.Audiences.FirstOrDefault()?.ToString(), jwtOptions.Audience);
+        Assert.Equal(jwtToken.Claims.FirstOrDefault()?.Value, userId);
+        Assert.IsType<DateTime>(jwtToken.ValidTo);
+        Assert.InRange(jwtToken.ValidTo, expiration.AddSeconds(-2), expiration.AddSeconds(2));
     }
 
     [Fact]
@@ -74,6 +69,6 @@ public class TokenServiceTests
             Id = userId,
         };
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateToken(user));
+        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateAccessToken("test user id", new DateTime()));
     }
 }

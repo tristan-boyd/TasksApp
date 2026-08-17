@@ -32,11 +32,12 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
             return BadRequest(result.Errors.Select(e => e.Description));
         }
 
-        var (token, expiresAt) = tokenService.CreateToken(user);
+        var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
+        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+        var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
+        var refreshToken = await tokenService.CreateRefreshToken(user.Id.ToString(), refreshTokenExpiration);
 
-        var (refreshToken, refreshTokenExpirationDate) = await tokenService.CreateRefreshToken(user.Id.ToString());
-
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = token, AccessTokenExpiration = expiresAt, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpirationDate });
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
 
     [HttpPost("login")]
@@ -50,11 +51,12 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
             return Unauthorized();
         }
 
-        var (token, expiresAt) = tokenService.CreateToken(user);
+        var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
+        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+        var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
+        var refreshToken = await tokenService.CreateRefreshToken(user.Id.ToString(), refreshTokenExpiration);
 
-        var (refreshToken, refreshTokenExpirationDate) = await tokenService.CreateRefreshToken(user.Id.ToString());
-
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = token, AccessTokenExpiration = expiresAt, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpirationDate });
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
 
     }
 

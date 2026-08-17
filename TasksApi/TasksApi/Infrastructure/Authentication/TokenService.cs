@@ -14,29 +14,33 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
     private readonly JwtOptions _options = jwtOptions.Value;
     private readonly AppDbContext _context = context;
 
-    public (string Token, DateTime ExpiresAt) CreateToken(ApplicationUser user)
+    public DateTime GetAccessTokenExpiration()
     {
-        var expiresAt = DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes);
+        return DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes);
+    }
 
-        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()) };
+    public DateTime GetRefreshTokenExpiration()
+    {
+        return DateTime.UtcNow.AddDays(_options.RefreshTokenDays);
+    }
+
+    public string CreateAccessToken(string userId, DateTime expirationDate)
+    {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
             issuer: _options.Issuer,
             audience: _options.Audience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes),
+            claims: [new Claim(ClaimTypes.NameIdentifier, userId)],
+            expires: expirationDate,
             signingCredentials: credentials);
 
-        var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
-
-        return (accessToken, expiresAt);
+        return new JwtSecurityTokenHandler().WriteToken(token); ;
     }
 
-    public async Task<(string refreshToken, DateTime expirationDate)> CreateRefreshToken(string userId)
+    public async Task<string> CreateRefreshToken(string userId, DateTime expirationDate)
     {
-        var expirationDate = DateTime.UtcNow.AddDays(_options.RefreshTokenDays);
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         var refreshTokenEntity = new RefreshTokenEntity()
         {
@@ -49,6 +53,6 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         _context.RefreshTokens.Add(refreshTokenEntity);
         await _context.SaveChangesAsync();
 
-        return (refreshToken, expirationDate);
+        return refreshToken;
     }
 }

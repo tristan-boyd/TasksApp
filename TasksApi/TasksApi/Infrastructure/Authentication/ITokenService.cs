@@ -4,7 +4,8 @@ namespace TasksApi.Infrastructure.Authentication;
 
 public interface ITokenService
 {
-    (string Token, DateTime ExpiresAt) CreateToken(ApplicationUser user);
-
-    Task<(string refreshToken, DateTime expirationDate)> CreateRefreshToken(string userId);
+    DateTime GetAccessTokenExpiration();
+    DateTime GetRefreshTokenExpiration();
+    string CreateAccessToken(string userId, DateTime expirationDate);
+    Task<string> CreateRefreshToken(string userId, DateTime expirationDate);
 }
