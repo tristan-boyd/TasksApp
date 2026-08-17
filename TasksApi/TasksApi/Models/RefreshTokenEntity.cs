@@ -1,6 +1,6 @@
 namespace TasksApi.Models;
 
-public class RefreshToken
+public class RefreshTokenEntity
 {
   public int Id { get; set; }
   public string Token { get; set; } = string.Empty;
