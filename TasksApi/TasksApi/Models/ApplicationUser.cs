@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace TasksApi.Infrastructure.Authentication;
+namespace TasksApi.Models;
 
 public class ApplicationUser : IdentityUser<Guid>
 {

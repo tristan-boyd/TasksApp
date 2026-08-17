@@ -1,3 +1,5 @@
+using TasksApi.Models;
+
 namespace TasksApi.Infrastructure.Authentication;
 
 public interface ITokenService

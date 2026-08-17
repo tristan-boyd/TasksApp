@@ -3,6 +3,7 @@ using Moq;
 using Microsoft.AspNetCore.Mvc;
 using TasksApi.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Identity;
+using TasksApi.Models;
 
 namespace TasksApi.Tests.Controllers;
 

@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Options;
 using Moq;
 using TasksApi.Infrastructure.Authentication;
+using TasksApi.Models;
 
 namespace TasksApi.Tests.Infrastructure.Authentication;
 

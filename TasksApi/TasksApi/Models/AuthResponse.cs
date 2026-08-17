@@ -1,4 +1,4 @@
-namespace TasksApi.Infrastructure.Authentication;
+namespace TasksApi.Models;
 
 public class AuthResponse
 {

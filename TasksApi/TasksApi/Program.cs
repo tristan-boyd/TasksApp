@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TasksApi.Data;
 using TasksApi.Infrastructure.Authentication;
+using TasksApi.Models;
 using TasksApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
