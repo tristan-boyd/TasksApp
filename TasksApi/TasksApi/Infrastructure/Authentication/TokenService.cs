@@ -1,15 +1,18 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using TasksApi.Data;
 using TasksApi.Models;
 
 namespace TasksApi.Infrastructure.Authentication;
 
-public class TokenService(IOptions<JwtOptions> jwtOptions) : ITokenService
+public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context) : ITokenService
 {
     private readonly JwtOptions _options = jwtOptions.Value;
+    private readonly AppDbContext _context = context;
 
     public (string Token, DateTime ExpiresAt) CreateToken(ApplicationUser user)
     {
@@ -29,5 +32,23 @@ public class TokenService(IOptions<JwtOptions> jwtOptions) : ITokenService
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
 
         return (accessToken, expiresAt);
+    }
+
+    public async Task<(string refreshToken, DateTime expirationDate)> CreateRefreshToken(string userId)
+    {
+        var expirationDate = DateTime.UtcNow.AddDays(_options.RefreshTokenDays);
+        var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        var refreshTokenEntity = new RefreshTokenEntity()
+        {
+            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+            UserId = userId,
+            Created = DateTime.UtcNow,
+            Expires = expirationDate
+        };
+
+        _context.RefreshTokens.Add(refreshTokenEntity);
+        await _context.SaveChangesAsync();
+
+        return (refreshToken, expirationDate);
     }
 }

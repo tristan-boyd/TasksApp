@@ -34,7 +34,9 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         var (token, expiresAt) = tokenService.CreateToken(user);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, Token = token, ExpiresAt = expiresAt });
+        var (refreshToken, refreshTokenExpirationDate) = await tokenService.CreateRefreshToken(user.Id.ToString());
+
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = token, AccessTokenExpiration = expiresAt, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpirationDate });
     }
 
     [HttpPost("login")]
@@ -50,7 +52,9 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         var (token, expiresAt) = tokenService.CreateToken(user);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, Token = token, ExpiresAt = expiresAt });
+        var (refreshToken, refreshTokenExpirationDate) = await tokenService.CreateRefreshToken(user.Id.ToString());
+
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = token, AccessTokenExpiration = expiresAt, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpirationDate });
 
     }
 
