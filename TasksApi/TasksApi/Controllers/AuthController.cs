@@ -35,7 +35,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
         var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
-        var refreshToken = await tokenService.CreateRefreshToken(user.Id.ToString(), refreshTokenExpiration);
+        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
@@ -54,15 +54,44 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
         var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
-        var refreshToken = await tokenService.CreateRefreshToken(user.Id.ToString(), refreshTokenExpiration);
+        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
 
     }
 
     [HttpPost("refresh")]
-    public IActionResult Refresh()
+    public async Task<IActionResult> Refresh(RefreshRequest request)
     {
-        return Ok();
+        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(request.RefreshToken);
+        if (existingTokenEntity is null)
+        {
+            return Unauthorized();
+        }
+        if (!existingTokenEntity.IsActive)
+        {
+            if (existingTokenEntity.Revoked is not null)
+            {
+                // Todo: Add method
+                // await RevokeAllActiveTokensAsync(db, existingTokenEntity.UserId);
+            }
+            return Unauthorized();
+        }
+        var user = await userManager.FindByIdAsync(existingTokenEntity.UserId);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+        var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
+        var newRefreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
+
+        // Todo: add method
+        // await ReplaceRefreshTokenEntityAsync(existingTokenEntity.Id)
+
+
+        var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
+        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
 }
