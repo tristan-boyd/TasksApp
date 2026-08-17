@@ -40,7 +40,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         return new JwtSecurityTokenHandler().WriteToken(token); ;
     }
 
-    public async Task<string> CreateRefreshToken(string userId, DateTime expirationDate)
+    public async Task<string> CreateRefreshTokenAsync(string userId, DateTime expirationDate)
     {
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         var refreshTokenEntity = new RefreshTokenEntity()
@@ -58,7 +58,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         return refreshToken;
     }
 
-    public async Task<RefreshTokenEntity?> GetRefreshTokenEntity(string refreshToken)
+    public async Task<RefreshTokenEntity?> GetRefreshTokenEntityAsync(string refreshToken)
     {
         return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
     }
