@@ -72,8 +72,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         {
             if (existingTokenEntity.Revoked is not null)
             {
-                // Todo: Add method
-                // await RevokeAllActiveTokensAsync(db, existingTokenEntity.UserId);
+                await tokenService.RevokeAllActiveRefreshTokenEntityAsync(existingTokenEntity.UserId);
             }
             return Unauthorized();
         }
@@ -85,9 +84,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
         var newRefreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
 
-        // Todo: add method
-        // await ReplaceRefreshTokenEntityAsync(existingTokenEntity.Id)
-
+        await tokenService.ReplaceRefreshTokenEntityAsync(existingTokenEntity.Id, newRefreshToken);
 
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
         var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);

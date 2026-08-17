@@ -62,4 +62,26 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
     {
         return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
     }
+
+    public async Task RevokeAllActiveRefreshTokenEntityAsync(string userId)
+    {
+        var activeRefreshTokenEntitites = await _context.RefreshTokens
+        .Where(t => t.UserId == userId && t.Revoked == null)
+        .ToListAsync();
+
+        foreach (var entity in activeRefreshTokenEntitites)
+        {
+            entity.Revoked = DateTime.UtcNow;
+        }
+        await _context.SaveChangesAsync();
+    }
+    public async Task ReplaceRefreshTokenEntityAsync(Guid id, string replacementToken)
+    {
+        var refreshTokenEntity = await _context.RefreshTokens.FindAsync(id);
+        if (refreshTokenEntity is null)
+            return;
+        refreshTokenEntity.Revoked = DateTime.UtcNow;
+        refreshTokenEntity.ReplacedByToken = replacementToken;
+        await _context.SaveChangesAsync();
+    }
 }
