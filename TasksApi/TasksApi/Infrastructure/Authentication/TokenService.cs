@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TasksApi.Data;
@@ -44,6 +45,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         var refreshTokenEntity = new RefreshTokenEntity()
         {
+            Id = Guid.NewGuid(),
             Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
             UserId = userId,
             Created = DateTime.UtcNow,
@@ -54,5 +56,10 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         await _context.SaveChangesAsync();
 
         return refreshToken;
+    }
+
+    public async Task<RefreshTokenEntity?> GetRefreshTokenEntity(string refreshToken)
+    {
+        return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
     }
 }

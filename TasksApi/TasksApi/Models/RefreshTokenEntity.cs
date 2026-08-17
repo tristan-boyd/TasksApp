@@ -2,7 +2,7 @@ namespace TasksApi.Models;
 
 public class RefreshTokenEntity
 {
-  public int Id { get; set; }
+  public Guid Id { get; set; }
   public string Token { get; set; } = string.Empty;
   public string UserId { get; set; } = string.Empty;
   public DateTime Created { get; set; }
