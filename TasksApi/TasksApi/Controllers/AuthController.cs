@@ -9,7 +9,7 @@ namespace TasksApi.Controllers;
 [Route("[controller]")]
 public class AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ControllerBase
 {
-    [HttpPost("/register")]
+    [HttpPost("register")]
     public async Task<IActionResult> Register(UserRegistrationRequest request)
     {
         if (await userManager.FindByEmailAsync(request.Email) is not null)
@@ -37,7 +37,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, Token = token, ExpiresAt = expiresAt });
     }
 
-    [HttpPost("/login")]
+    [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
 
@@ -54,7 +54,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
     }
 
-    [HttpPost("/refresh")]
+    [HttpPost("refresh")]
     public IActionResult Refresh()
     {
         return Ok();
