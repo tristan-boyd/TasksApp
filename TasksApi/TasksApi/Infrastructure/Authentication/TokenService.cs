@@ -22,7 +22,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions) : ITokenService
         issuer: _options.Issuer,
         audience: _options.Audience,
         claims: claims,
-        expires: DateTime.UtcNow.AddMinutes(15),
+        expires: DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes),
         signingCredentials: credentials);
 
     var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
