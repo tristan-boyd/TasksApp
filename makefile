@@ -8,9 +8,9 @@ uiDir = TasksUi/
 runapi:
 	dotnet run --project $(apiDir)
 buildapi:
-	dotnet build --project $(apiDir)
+	dotnet build $(apiDir)
 cleanapi:
-	dotnet clean --project $(apiDir)
+	dotnet clean $(apiDir)
 restoreapi:
 	dotnet restore $(apiDir)
 watchapi:
