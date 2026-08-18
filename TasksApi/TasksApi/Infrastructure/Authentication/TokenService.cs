@@ -25,7 +25,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         return DateTime.UtcNow.AddDays(_options.RefreshTokenDays);
     }
 
-    public string CreateAccessToken(string userId, DateTime expirationDate)
+    public string CreateAccessToken(Guid userId, DateTime expirationDate)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -33,14 +33,14 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         var token = new JwtSecurityToken(
             issuer: _options.Issuer,
             audience: _options.Audience,
-            claims: [new Claim(ClaimTypes.NameIdentifier, userId)],
+            claims: [new Claim(ClaimTypes.NameIdentifier, userId.ToString())],
             expires: expirationDate,
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token); ;
     }
 
-    public async Task<string> CreateRefreshTokenAsync(string userId, DateTime expirationDate)
+    public async Task<string> CreateRefreshTokenAsync(Guid userId, DateTime expirationDate)
     {
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         var refreshTokenEntity = new RefreshTokenEntity()
@@ -63,7 +63,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
     }
 
-    public async Task RevokeAllActiveRefreshTokenEntityAsync(string userId)
+    public async Task RevokeAllActiveRefreshTokenEntityAsync(Guid userId)
     {
         var activeRefreshTokenEntitites = await _context.RefreshTokens
         .Where(t => t.UserId == userId && t.Revoked == null)

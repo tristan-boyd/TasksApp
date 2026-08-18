@@ -4,7 +4,7 @@ public class RefreshTokenEntity
 {
   public Guid Id { get; set; }
   public string Token { get; set; } = string.Empty;
-  public string UserId { get; set; } = string.Empty;
+  public Guid UserId { get; set; }
   public DateTime Created { get; set; }
   public DateTime Expires { get; set; }
   public DateTime? Revoked { get; set; }

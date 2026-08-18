@@ -35,7 +35,7 @@ public class TokenServiceTests
         };
         mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(jwtOptions);
         var tokenService = new TokenService(mockIOptionsJwtOptions.Object, _context);
-        var userId = "test userId";
+        var userId = Guid.NewGuid();
         var expiration = DateTime.UtcNow;
 
         var token = tokenService.CreateAccessToken(userId, expiration);
@@ -45,7 +45,7 @@ public class TokenServiceTests
         var jwtToken = tokenHandler.ReadJwtToken(token);
         Assert.Equal(jwtToken.Issuer, jwtOptions.Issuer);
         Assert.Equal(jwtToken.Audiences.FirstOrDefault()?.ToString(), jwtOptions.Audience);
-        Assert.Equal(jwtToken.Claims.FirstOrDefault()?.Value, userId);
+        Assert.Equal(jwtToken.Claims.FirstOrDefault()?.Value, userId.ToString());
         Assert.IsType<DateTime>(jwtToken.ValidTo);
         Assert.InRange(jwtToken.ValidTo, expiration.AddSeconds(-2), expiration.AddSeconds(2));
     }
@@ -69,6 +69,6 @@ public class TokenServiceTests
             Id = userId,
         };
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateAccessToken("test user id", new DateTime()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateAccessToken(Guid.NewGuid(), new DateTime()));
     }
 }

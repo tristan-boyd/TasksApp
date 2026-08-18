@@ -33,9 +33,9 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         }
 
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
-        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+        var accessToken = tokenService.CreateAccessToken(user.Id, accessTokenExpiration);
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
-        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
+        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
@@ -52,9 +52,9 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         }
 
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
-        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+        var accessToken = tokenService.CreateAccessToken(user.Id, accessTokenExpiration);
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
-        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
+        var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
 
@@ -76,18 +76,18 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
             }
             return Unauthorized();
         }
-        var user = await userManager.FindByIdAsync(existingTokenEntity.UserId);
+        var user = await userManager.FindByIdAsync(existingTokenEntity.UserId.ToString());
         if (user is null)
         {
             return Unauthorized();
         }
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
-        var newRefreshToken = await tokenService.CreateRefreshTokenAsync(user.Id.ToString(), refreshTokenExpiration);
+        var newRefreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
         await tokenService.ReplaceRefreshTokenEntityAsync(existingTokenEntity.Id, newRefreshToken);
 
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
-        var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
+        var accessToken = tokenService.CreateAccessToken(user.Id, accessTokenExpiration);
 
         return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = newRefreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
