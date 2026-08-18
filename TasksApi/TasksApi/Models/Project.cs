@@ -7,4 +7,6 @@ public class Project
     public string Description { get; set; } = string.Empty;
     public List<TaskItem> TaskItems { get; set; } = [];
     public DateTime CreatedAt { get; set; }
+    public Guid UserId { get; set; }
+    public ApplicationUser ApplicationUser { get; set; } = null!;
 }

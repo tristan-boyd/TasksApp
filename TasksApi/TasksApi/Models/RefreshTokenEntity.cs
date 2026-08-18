@@ -9,5 +9,6 @@ public class RefreshTokenEntity
   public DateTime Expires { get; set; }
   public DateTime? Revoked { get; set; }
   public string? ReplacedByToken { get; set; }
+  public ApplicationUser ApplicationUser { get; set; } = null!;
   public bool IsActive => Revoked is null && DateTime.UtcNow < Expires;
 }

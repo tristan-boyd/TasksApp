@@ -43,8 +43,8 @@ public class ProjectServiceTests
     public async Task GetAllProjects_TwoProjects_ReturnsTwoProjects()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"));
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"));
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"), Guid.NewGuid());
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"), Guid.NewGuid());
         var result = await projectService.GetAllProjectsAsync();
 
         Assert.Equal(2, result.Count);
@@ -56,7 +56,7 @@ public class ProjectServiceTests
         var projectService = new ProjectService(_context);
         var createProjectRequest = CreateTestProjectRequest();
 
-        var createdProject = await projectService.AddProjectAsync(createProjectRequest);
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
         var result = await projectService.GetProjectByIdAsync(createdProject.Id);
 
         Assert.NotNull(result);
@@ -78,7 +78,8 @@ public class ProjectServiceTests
     public async Task AddProject_ShouldPersistToDatabase()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProjectRequest());
+        await projectService.AddProjectAsync(CreateTestProjectRequest(), Guid.NewGuid());
+
         var projectItemsFromDb = await _context.Projects.FirstOrDefaultAsync(p => p.Name == defaultProjectName);
 
         Assert.NotNull(projectItemsFromDb);
@@ -90,7 +91,8 @@ public class ProjectServiceTests
     {
         var projectService = new ProjectService(_context);
         var createProjectRequest = CreateTestProjectRequest();
-        var createdProject = await projectService.AddProjectAsync(createProjectRequest);
+
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
 
         Assert.NotNull(createdProject);
         Assert.Equal(createProjectRequest.Name, createdProject.Name);

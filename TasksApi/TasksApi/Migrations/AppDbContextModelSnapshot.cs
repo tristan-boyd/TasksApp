@@ -169,7 +169,12 @@ namespace TasksApi.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Projects");
                 });
@@ -267,13 +272,26 @@ namespace TasksApi.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("TasksApi.Models.RefreshTokenEntity", b =>
+            modelBuilder.Entity("TasksApi.Models.Project", b =>
                 {
-                    b.HasOne("TasksApi.Models.ApplicationUser", null)
+                    b.HasOne("TasksApi.Models.ApplicationUser", "ApplicationUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("TasksApi.Models.RefreshTokenEntity", b =>
+                {
+                    b.HasOne("TasksApi.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("TasksApi.Models.TaskItem", b =>

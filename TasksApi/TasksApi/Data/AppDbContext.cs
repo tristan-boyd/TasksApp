@@ -20,9 +20,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             .HasConversion<string>();
 
         builder.Entity<RefreshTokenEntity>()
-            .HasOne<ApplicationUser>()
+            .HasOne(rte => rte.ApplicationUser)
             .WithMany()
             .HasForeignKey(rte => rte.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Project>()
+            .HasOne(p => p.ApplicationUser)
+            .WithMany()
+            .HasForeignKey(p => p.UserId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

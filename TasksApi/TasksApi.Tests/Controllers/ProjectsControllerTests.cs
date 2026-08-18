@@ -3,11 +3,33 @@ using Moq;
 using Microsoft.AspNetCore.Mvc;
 using TasksApi.Services;
 using TasksApi.Models;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 
 namespace TasksApi.Tests.Controllers;
 
 public class ProjectsControllerTests
 {
+
+    public ProjectsControllerTests()
+    {
+
+    }
+    private static ControllerContext GetControllerContext()
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())
+        };
+        var identity = new ClaimsIdentity(claims, "TestAuthType");
+        var claimsPrincipal = new ClaimsPrincipal(identity);
+        return new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext { User = claimsPrincipal }
+        };
+    }
+
+
     [Fact]
     public async Task GetProjects_ReturnsOkResult()
     {
@@ -82,8 +104,11 @@ public class ProjectsControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
-        mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>())).ReturnsAsync(new Project());
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object)
+        {
+            ControllerContext = GetControllerContext()
+        };
+        mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>(), It.IsAny<Guid>())).ReturnsAsync(new Project());
 
         var result = await controller.AddProject(new CreateProjectRequest() { Name = "Test Project" });
 
@@ -96,7 +121,10 @@ public class ProjectsControllerTests
     {
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
-        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object);
+        var controller = new ProjectsController(mockProjectService.Object, mockTaskService.Object)
+        {
+            ControllerContext = GetControllerContext()
+        };
 
         var result = await controller.AddProject(new CreateProjectRequest());
 

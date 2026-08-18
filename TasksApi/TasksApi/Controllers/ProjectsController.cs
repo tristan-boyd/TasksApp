@@ -1,11 +1,14 @@
 
 
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TasksApi.Models;
 using TasksApi.Services;
 
 namespace TasksApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ProjectsController(IProjectService projectService, ITaskService taskService) : ControllerBase
@@ -42,7 +45,8 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
         {
             return BadRequest("Project name is required.");
         }
-        var createdProject = await projectService.AddProjectAsync(project);
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var createdProject = await projectService.AddProjectAsync(project, userId);
         return Ok(createdProject);
     }
 }
