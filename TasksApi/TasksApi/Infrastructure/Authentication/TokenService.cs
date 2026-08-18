@@ -46,7 +46,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         var refreshTokenEntity = new RefreshTokenEntity()
         {
             Id = Guid.NewGuid(),
-            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+            Token = refreshToken,
             UserId = userId,
             Created = DateTime.UtcNow,
             Expires = expirationDate

@@ -89,10 +89,10 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
         var accessToken = tokenService.CreateAccessToken(user.Id.ToString(), accessTokenExpiration);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
+        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = newRefreshToken, RefreshTokenExpiration = refreshTokenExpiration });
     }
 
-    [HttpPost]
+    [HttpPost("logout")]
     public async Task<IActionResult> Logout(RefreshRequest request)
     {
         var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(request.RefreshToken);
