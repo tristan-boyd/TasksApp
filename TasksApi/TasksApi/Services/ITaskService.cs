@@ -5,7 +5,7 @@ namespace TasksApi.Services;
 public interface ITaskService
 {
 
-    Task<List<TaskItem>> GetAllTasksAsync();
+    Task<List<TaskItem>> GetAllTasksAsync(Guid userId);
     Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task);
-    Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId);
+    Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId, Guid userId);
 }

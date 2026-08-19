@@ -34,7 +34,7 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
     [HttpGet("{projectId}/tasks")]
     public async Task<IActionResult> GetTasksByProjectId(Guid projectId)
     {
-        var tasks = await taskService.GetTasksByProjectIdAsync(projectId);
+        var tasks = await taskService.GetTasksByProjectIdAsync(projectId, User.GetUserId());
         return Ok(tasks);
     }
 

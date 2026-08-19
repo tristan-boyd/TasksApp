@@ -20,13 +20,13 @@ public class TaskServiceTests
     }
 
     private const string defaultTaskName = "Default test task name";
-    private static CreateTaskItemRequest CreateTestCreateTaskRequest(string name = defaultTaskName, Guid? projectId = null)
+    private static CreateTaskItemRequest CreateTestCreateTaskRequest(Guid projectId, string name = defaultTaskName)
     {
         return new CreateTaskItemRequest
         {
             Name = name,
             Description = "Default test task description",
-            ProjectId = projectId ?? Guid.NewGuid(),
+            ProjectId = projectId,
         };
     }
 
@@ -35,33 +35,55 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
 
-        var result = await taskService.GetAllTasksAsync();
+        var result = await taskService.GetAllTasksAsync(Guid.NewGuid());
 
         Assert.Empty(result);
     }
 
     [Fact]
-    public async Task GetAllTasks_TwoTasks_ReturnsTwoTasks()
+    public async Task GetAllTasks_TwoTasksFromSameUser_ReturnsTwoTasks()
     {
         var taskService = new TaskService(_context);
+        var projectService = new ProjectService(_context);
+        var userId = Guid.NewGuid();
+        var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
+        var project = await projectService.AddProjectAsync(createProjectRequest, userId);
 
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 1"));
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 2"));
-        var result = await taskService.GetAllTasksAsync();
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 1"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 2"));
+        var result = await taskService.GetAllTasksAsync(userId);
 
         Assert.Equal(2, result.Count);
+    }
+
+    [Fact]
+    public async Task GetAllTasks_TwoTasksFromDifferentUsers_ReturnsOneTask()
+    {
+        var taskService = new TaskService(_context);
+        var projectService = new ProjectService(_context);
+        var userId = Guid.NewGuid();
+        var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
+        var project = await projectService.AddProjectAsync(createProjectRequest, userId);
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 1"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(Guid.NewGuid(), "Task 2"));
+
+        var result = await taskService.GetAllTasksAsync(userId);
+
+        Assert.Single(result);
     }
 
     [Fact]
     public async Task GetTasksByProjectId_ValidProjectId_ReturnsTasks()
     {
         var taskService = new TaskService(_context);
-        var projectId = Guid.NewGuid();
+        var projectService = new ProjectService(_context);
+        var userId = Guid.NewGuid();
+        var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
+        var project = await projectService.AddProjectAsync(createProjectRequest, userId);
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 1"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 2"));
 
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 1", projectId));
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest("Task 2", projectId));
-
-        var result = await taskService.GetTasksByProjectIdAsync(projectId);
+        var result = await taskService.GetTasksByProjectIdAsync(project.Id, userId);
 
         Assert.Equal(2, result.Count);
     }
@@ -70,8 +92,11 @@ public class TaskServiceTests
     public async Task AddTask_HasProject_ShouldPersistToDatabase()
     {
         var taskService = new TaskService(_context);
+        var projectService = new ProjectService(_context);
 
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest());
+        var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
+        var project = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id));
         var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
 
         Assert.NotNull(taskItemsFromDb);
@@ -82,8 +107,10 @@ public class TaskServiceTests
     public async Task AddTask_HasProject_ShouldReturnCreatedTask()
     {
         var taskService = new TaskService(_context);
-
-        var createdTask = await taskService.AddTaskAsync(CreateTestCreateTaskRequest());
+        var projectService = new ProjectService(_context);
+        var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
+        var project = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        var createdTask = await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id));
 
         Assert.NotNull(createdTask);
         Assert.Equal(defaultTaskName, createdTask.Name);

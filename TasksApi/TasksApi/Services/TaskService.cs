@@ -8,14 +8,16 @@ public class TaskService(AppDbContext context) : ITaskService
 {
     private readonly AppDbContext _context = context;
 
-    public async Task<List<TaskItem>> GetAllTasksAsync()
+    public async Task<List<TaskItem>> GetAllTasksAsync(Guid userId)
     {
-        return await _context.TaskItems.ToListAsync();
+        return await _context.TaskItems
+        .Where(t => t.Project.UserId == userId)
+        .ToListAsync();
     }
 
-    public async Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId)
+    public async Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId, Guid userId)
     {
-        return await _context.TaskItems.Where(t => t.ProjectId == projectId).ToListAsync();
+        return await _context.TaskItems.Where(t => t.ProjectId == projectId && t.Project.UserId == userId).ToListAsync();
     }
 
     public async Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task)
