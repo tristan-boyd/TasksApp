@@ -1,8 +1,8 @@
 
 
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TasksApi.Extensions;
 using TasksApi.Models;
 using TasksApi.Services;
 
@@ -17,14 +17,14 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
     [HttpGet]
     public async Task<IActionResult> GetProjects()
     {
-        var projectList = await projectService.GetAllProjectsAsync();
+        var projectList = await projectService.GetAllProjectsAsync(User.GetUserId());
         return Ok(projectList);
     }
 
     [HttpGet("{projectId}")]
     public async Task<IActionResult> GetProjectById(Guid projectId)
     {
-        var project = await projectService.GetProjectByIdAsync(projectId);
+        var project = await projectService.GetProjectByIdAsync(projectId, User.GetUserId());
         if (project == null)
         {
             return NotFound();
@@ -45,8 +45,7 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
         {
             return BadRequest("Project name is required.");
         }
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var createdProject = await projectService.AddProjectAsync(project, userId);
+        var createdProject = await projectService.AddProjectAsync(project, User.GetUserId());
         return Ok(createdProject);
     }
 }

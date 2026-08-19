@@ -4,7 +4,7 @@ namespace TasksApi.Services;
 
 public interface IProjectService
 {
-    Task<List<Project>> GetAllProjectsAsync();
-    Task<Project?> GetProjectByIdAsync(Guid projectId);
+    Task<List<Project>> GetAllProjectsAsync(Guid userId);
+    Task<Project?> GetProjectByIdAsync(Guid projectId, Guid userId);
     Task<Project> AddProjectAsync(CreateProjectRequest createProjectRequest, Guid userId);
 }

@@ -34,7 +34,7 @@ public class ProjectServiceTests
     {
         var projectService = new ProjectService(_context);
 
-        var result = await projectService.GetAllProjectsAsync();
+        var result = await projectService.GetAllProjectsAsync(Guid.NewGuid());
 
         Assert.Empty(result);
     }
@@ -43,11 +43,25 @@ public class ProjectServiceTests
     public async Task GetAllProjects_TwoProjects_ReturnsTwoProjects()
     {
         var projectService = new ProjectService(_context);
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"), Guid.NewGuid());
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"), Guid.NewGuid());
-        var result = await projectService.GetAllProjectsAsync();
+        var userId = Guid.NewGuid();
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"), userId);
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"), userId);
+        var result = await projectService.GetAllProjectsAsync(userId);
 
         Assert.Equal(2, result.Count);
+    }
+
+    [Fact]
+    public async Task GetAllProjects_OneProjectByUserOneNot_ReturnsUserProject()
+    {
+        var projectService = new ProjectService(_context);
+        var userId = Guid.NewGuid();
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"), userId);
+        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"), Guid.NewGuid());
+        var result = await projectService.GetAllProjectsAsync(userId);
+
+        Assert.Single(result);
+        Assert.Equal(userId, result.FirstOrDefault()?.UserId);
     }
 
     [Fact]
@@ -55,12 +69,26 @@ public class ProjectServiceTests
     {
         var projectService = new ProjectService(_context);
         var createProjectRequest = CreateTestProjectRequest();
+        var userId = Guid.NewGuid();
 
-        var createdProject = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
-        var result = await projectService.GetProjectByIdAsync(createdProject.Id);
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest, userId);
+        var result = await projectService.GetProjectByIdAsync(createdProject.Id, userId);
 
         Assert.NotNull(result);
         Assert.Equal(createdProject.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task GetProjectById_ExistingProjectByOtherUser_ReturnsNull()
+    {
+        var projectService = new ProjectService(_context);
+        var createProjectRequest = CreateTestProjectRequest();
+        var userId = Guid.NewGuid();
+
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        var result = await projectService.GetProjectByIdAsync(createdProject.Id, userId);
+
+        Assert.Null(result);
     }
 
     [Fact]
@@ -69,7 +97,7 @@ public class ProjectServiceTests
         var projectService = new ProjectService(_context);
         var nonExistingProjectId = Guid.NewGuid();
 
-        var result = await projectService.GetProjectByIdAsync(nonExistingProjectId);
+        var result = await projectService.GetProjectByIdAsync(nonExistingProjectId, Guid.NewGuid());
 
         Assert.Null(result);
     }
@@ -91,12 +119,14 @@ public class ProjectServiceTests
     {
         var projectService = new ProjectService(_context);
         var createProjectRequest = CreateTestProjectRequest();
+        var userId = Guid.NewGuid();
 
-        var createdProject = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        var createdProject = await projectService.AddProjectAsync(createProjectRequest, userId);
 
         Assert.NotNull(createdProject);
         Assert.Equal(createProjectRequest.Name, createdProject.Name);
         Assert.NotEqual(Guid.Empty, createdProject.Id);
+        Assert.Equal(userId, createdProject.UserId);
         Assert.NotEqual(default, createdProject.CreatedAt);
     }
 }

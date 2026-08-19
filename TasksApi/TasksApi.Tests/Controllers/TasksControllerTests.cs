@@ -58,7 +58,7 @@ public class TasksControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
-        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new Project());
+        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync(new Project());
         var controller = new TasksController(_taskService.Object, _projectService.Object);
 
         var response = await controller.AddTask(new CreateTaskItemRequest());
@@ -72,7 +72,7 @@ public class TasksControllerTests
     {
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
-        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>())).ReturnsAsync((Project?)null);
+        _projectService.Setup(service => service.GetProjectByIdAsync(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync((Project?)null);
         var controller = new TasksController(_taskService.Object, _projectService.Object);
 
         var response = await controller.AddTask(new CreateTaskItemRequest());

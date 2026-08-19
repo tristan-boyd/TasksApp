@@ -21,7 +21,7 @@ public class TasksController(ITaskService taskService, IProjectService projectSe
     [HttpPost]
     public async Task<IActionResult> AddTask(CreateTaskItemRequest task)
     {
-        var project = await projectService.GetProjectByIdAsync(task.ProjectId);
+        var project = await projectService.GetProjectByIdAsync(task.ProjectId, Guid.NewGuid());
         if (project == null)
         {
             return BadRequest("Invalid project ID.");
