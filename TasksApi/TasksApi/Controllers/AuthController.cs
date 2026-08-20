@@ -37,7 +37,10 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
+        Response.Cookies.Append("X-Access-Token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("X-Refresh-Token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+
+        return Ok();
     }
 
     [HttpPost("login")]

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using TasksApi.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Identity;
 using TasksApi.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace TasksApi.Tests.Controllers;
 
@@ -20,14 +21,28 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockTokenService = new Mock<ITokenService>();
-        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
-        mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
+        var httpContext = new DefaultHttpContext();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = httpContext
+            }
+        };
+        mockUserManager.Setup(um => um.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
+        mockUserManager.Setup(um => um.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
+        var accessToken = "testAccessToken";
+        var refreshToken = "testRefreshToken";
+
+        mockTokenService.Setup(ts => ts.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Returns(accessToken);
+        mockTokenService.Setup(ts => ts.CreateRefreshTokenAsync(It.IsAny<Guid>(), It.IsAny<DateTime>())).ReturnsAsync(refreshToken);
 
         var result = await controller.Register(new());
 
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.IsType<AuthResponse>(okResult.Value);
+        var okResult = Assert.IsType<OkResult>(result);
+        Assert.True(httpContext.Response.Headers.TryGetValue("Set-Cookie", out var cookieHeader));
+        Assert.Contains($"X-Access-Token={accessToken}", cookieHeader.ToString());
+        Assert.Contains($"X-Refresh-Token={refreshToken}", cookieHeader.ToString());
     }
 
     [Fact]
@@ -35,7 +50,14 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockTokenService = new Mock<ITokenService>();
-        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        var httpContext = new DefaultHttpContext();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = httpContext
+            }
+        };
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(new ApplicationUser());
 
         var result = await controller.Register(new());
@@ -59,7 +81,14 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockTokenService = new Mock<ITokenService>();
-        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        var httpContext = new DefaultHttpContext();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = httpContext
+            }
+        };
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Throws(new Exception());
@@ -71,7 +100,14 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockTokenService = new Mock<ITokenService>();
-        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        var httpContext = new DefaultHttpContext();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = httpContext
+            }
+        };
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         var errorDescription = "Test error description";
         var error = new IdentityError
