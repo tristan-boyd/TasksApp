@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using TasksApi.Infrastructure.Authentication;
 using TasksApi.Models;
 
 namespace TasksApi.Data;

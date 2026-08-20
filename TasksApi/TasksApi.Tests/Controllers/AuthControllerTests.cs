@@ -9,86 +9,86 @@ namespace TasksApi.Tests.Controllers;
 
 public class AuthControllerTests
 {
-  private static Mock<UserManager<ApplicationUser>> GetMockUserManager()
-  {
-    var mockUserStore = new Mock<IUserStore<ApplicationUser>>();
-    return new Mock<UserManager<ApplicationUser>>(mockUserStore.Object, null!, null!, null!, null!, null!, null!, null!, null!);
-  }
-
-  [Fact]
-  public async Task ResisterUser_NoExistingEmail_ReturnsOkResultWithAuthResponse()
-  {
-    var mockUserManager = GetMockUserManager();
-    var mockTokenService = new Mock<ITokenService>();
-    var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-    mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
-    mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-
-    var result = await controller.Register(new());
-
-    var okResult = Assert.IsType<OkObjectResult>(result);
-    Assert.IsType<AuthResponse>(okResult.Value);
-  }
-
-  [Fact]
-  public async Task ResisterUser_ExistingEmail_ReturnsBadReqest()
-  {
-    var mockUserManager = GetMockUserManager();
-    var mockTokenService = new Mock<ITokenService>();
-    var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-    mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(new ApplicationUser());
-
-    var result = await controller.Register(new());
-
-    Assert.IsType<BadRequestObjectResult>(result);
-  }
-
-  [Fact]
-  public async Task ResisterUser_UserManagerException_ThrowsException()
-  {
-    var mockUserManager = GetMockUserManager();
-    var mockTokenService = new Mock<ITokenService>();
-    var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-    mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ThrowsAsync(new Exception());
-
-    await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
-  }
-
-  [Fact]
-  public async Task ResisterUser_TokenServiceException_ThrowsException()
-  {
-    var mockUserManager = GetMockUserManager();
-    var mockTokenService = new Mock<ITokenService>();
-    var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-    mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
-    mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-    mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Throws(new Exception());
-    await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
-  }
-
-  [Fact]
-  public async Task ResisterUser_CreateUserErrors_ReturnsBadReqest()
-  {
-    var mockUserManager = GetMockUserManager();
-    var mockTokenService = new Mock<ITokenService>();
-    var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
-    mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
-    var errorDescription = "Test error description";
-    var error = new IdentityError
+    private static Mock<UserManager<ApplicationUser>> GetMockUserManager()
     {
-      Code = "testCode",
-      Description = errorDescription
-    };
-    mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Failed(error));
+        var mockUserStore = new Mock<IUserStore<ApplicationUser>>();
+        return new Mock<UserManager<ApplicationUser>>(mockUserStore.Object, null!, null!, null!, null!, null!, null!, null!, null!);
+    }
 
-    var result = await controller.Register(new());
+    [Fact]
+    public async Task ResisterUser_NoExistingEmail_ReturnsOkResultWithAuthResponse()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockTokenService = new Mock<ITokenService>();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
+        mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
 
-    var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-  }
+        var result = await controller.Register(new());
 
-  // Todo: unit tests for login
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        Assert.IsType<AuthResponse>(okResult.Value);
+    }
 
-  // Todo: unit tests for refresh
+    [Fact]
+    public async Task ResisterUser_ExistingEmail_ReturnsBadReqest()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockTokenService = new Mock<ITokenService>();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(new ApplicationUser());
+
+        var result = await controller.Register(new());
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task ResisterUser_UserManagerException_ThrowsException()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockTokenService = new Mock<ITokenService>();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ThrowsAsync(new Exception());
+
+        await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
+    }
+
+    [Fact]
+    public async Task ResisterUser_TokenServiceException_ThrowsException()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockTokenService = new Mock<ITokenService>();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
+        mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
+        mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Throws(new Exception());
+        await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
+    }
+
+    [Fact]
+    public async Task ResisterUser_CreateUserErrors_ReturnsBadReqest()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockTokenService = new Mock<ITokenService>();
+        var controller = new AuthController(mockUserManager.Object, mockTokenService.Object);
+        mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
+        var errorDescription = "Test error description";
+        var error = new IdentityError
+        {
+            Code = "testCode",
+            Description = errorDescription
+        };
+        mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Failed(error));
+
+        var result = await controller.Register(new());
+
+        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    // Todo: unit tests for login
+
+    // Todo: unit tests for refresh
 
 
 }

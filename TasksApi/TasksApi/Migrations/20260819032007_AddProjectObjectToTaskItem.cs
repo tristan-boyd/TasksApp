@@ -2,21 +2,20 @@
 
 #nullable disable
 
-namespace TasksApi.Migrations
+namespace TasksApi.Migrations;
+
+/// <inheritdoc />
+public partial class AddProjectObjectToTaskItem : Migration
 {
     /// <inheritdoc />
-    public partial class AddProjectObjectToTaskItem : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
 
-        }
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
 
-        }
     }
 }
