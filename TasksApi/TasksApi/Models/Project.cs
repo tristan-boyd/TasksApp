@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TasksApi.Models;
 
 public class Project
@@ -8,5 +10,6 @@ public class Project
     public List<TaskItem> TaskItems { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public Guid UserId { get; set; }
+    [JsonIgnore]
     public ApplicationUser ApplicationUser { get; set; } = null!;
 }
