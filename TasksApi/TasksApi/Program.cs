@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
 using TasksApi.Data;
 using TasksApi.Infrastructure.Authentication;
 using TasksApi.Models;
@@ -14,22 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        Scheme = "Bearer",
-        BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description = "Enter your access token (no need to type 'Bearer ' prefix)."
-    });
-    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference("Bearer", document, null)] = new List<string>()
-    });
-});
+builder.Services.AddSwaggerGen();
 
 // Todo: Update to use secrets.json for local and environment variables for prod
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -61,6 +45,14 @@ var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
 builder.Services.AddAuthentication()
 .AddJwtBearer(options =>
 {
+    options.Events.OnMessageReceived = context =>
+    {
+        if (context.Request.Cookies.ContainsKey("access-token"))
+        {
+            context.Token = context.Request.Cookies["access-token"];
+        }
+        return Task.CompletedTask;
+    };
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,

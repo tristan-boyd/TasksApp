@@ -37,8 +37,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
-        Response.Cookies.Append("X-Access-Token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
-        Response.Cookies.Append("X-Refresh-Token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
         return Ok();
     }
@@ -59,18 +59,23 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var refreshTokenExpiration = tokenService.GetRefreshTokenExpiration();
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id, refreshTokenExpiration);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = refreshToken, RefreshTokenExpiration = refreshTokenExpiration });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
+        return Ok();
     }
 
-    [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh(RefreshRequest request)
+    [HttpGet("refresh")]
+    public async Task<IActionResult> Refresh()
     {
-        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(request.RefreshToken);
+        if (!Request.Cookies.TryGetValue("refresh-token", out var refreshToken))
+            return Unauthorized();
+        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(refreshToken);
         if (existingTokenEntity is null)
         {
             return Unauthorized();
         }
+
         if (!existingTokenEntity.IsActive)
         {
             if (existingTokenEntity.Revoked is not null)
@@ -92,19 +97,28 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessTokenExpiration = tokenService.GetAccessTokenExpiration();
         var accessToken = tokenService.CreateAccessToken(user.Id, accessTokenExpiration);
 
-        return Ok(new AuthResponse() { UserId = user.Id, Email = user.Email!, AccessToken = accessToken, AccessTokenExpiration = accessTokenExpiration, RefreshToken = newRefreshToken, RefreshTokenExpiration = refreshTokenExpiration });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+
+        return Ok();
     }
 
-    [HttpPost("logout")]
-    public async Task<IActionResult> Logout(RefreshRequest request)
+    [HttpGet("logout")]
+    public async Task<IActionResult> Logout()
     {
-        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(request.RefreshToken);
+        if (!Request.Cookies.TryGetValue("refresh-token", out var refreshToken))
+            return Unauthorized();
+        var existingTokenEntity = await tokenService.GetRefreshTokenEntityAsync(refreshToken);
 
         if (existingTokenEntity?.IsActive != true)
         {
             return NotFound("Token not found or already inactive.");
         }
         await tokenService.RevokeAllActiveRefreshTokenEntityAsync(existingTokenEntity.UserId);
+
+        Response.Cookies.Delete("access-token");
+        Response.Cookies.Delete("refresh-token");
+
         return Ok();
     }
 }

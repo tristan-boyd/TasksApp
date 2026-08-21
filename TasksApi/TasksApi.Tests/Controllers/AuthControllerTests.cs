@@ -45,8 +45,8 @@ public class AuthControllerTests
 
         var okResult = Assert.IsType<OkResult>(result);
         Assert.True(httpContext.Response.Headers.TryGetValue("Set-Cookie", out var cookieHeader));
-        Assert.Contains($"X-Access-Token={accessToken}", cookieHeader.ToString());
-        Assert.Contains($"X-Refresh-Token={refreshToken}", cookieHeader.ToString());
+        Assert.Contains($"access-token={accessToken}", cookieHeader.ToString());
+        Assert.Contains($"refresh-token={refreshToken}", cookieHeader.ToString());
     }
 
     [Fact]
