@@ -38,8 +38,8 @@ public class AuthControllerTests
         mockUserManager.Setup(um => um.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         var accessToken = "testAccessToken";
         var refreshToken = "testRefreshToken";
-        mockTokenService.Setup(ts => ts.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Returns(accessToken);
-        mockTokenService.Setup(ts => ts.CreateRefreshTokenAsync(It.IsAny<Guid>(), It.IsAny<DateTime>())).ReturnsAsync(refreshToken);
+        mockTokenService.Setup(ts => ts.CreateAccessToken(It.IsAny<Guid>())).Returns(accessToken);
+        mockTokenService.Setup(ts => ts.CreateRefreshTokenAsync(It.IsAny<Guid>())).ReturnsAsync(refreshToken);
 
         var result = await controller.Register(new());
 
@@ -83,7 +83,7 @@ public class AuthControllerTests
         var controller = AuthControllerWithContext(mockUserManager.Object, mockTokenService.Object, new DefaultHttpContext());
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-        mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>(), It.IsAny<DateTime>())).Throws(new Exception());
+        mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>())).Throws(new Exception());
         await Assert.ThrowsAsync<Exception>(async () => await controller.Register(new()));
     }
 

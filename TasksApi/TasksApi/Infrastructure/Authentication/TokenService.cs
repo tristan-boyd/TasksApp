@@ -15,17 +15,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
     private readonly JwtOptions _options = jwtOptions.Value;
     private readonly AppDbContext _context = context;
 
-    public DateTime GetAccessTokenExpiration()
-    {
-        return DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes);
-    }
-
-    public DateTime GetRefreshTokenExpiration()
-    {
-        return DateTime.UtcNow.AddDays(_options.RefreshTokenDays);
-    }
-
-    public string CreateAccessToken(Guid userId, DateTime expirationDate)
+    public string CreateAccessToken(Guid userId)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -34,13 +24,13 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
             issuer: _options.Issuer,
             audience: _options.Audience,
             claims: [new Claim(ClaimTypes.NameIdentifier, userId.ToString())],
-            expires: expirationDate,
+            expires: DateTime.UtcNow.AddMinutes(_options.AccessTokenExpiryMinutes),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token); ;
     }
 
-    public async Task<string> CreateRefreshTokenAsync(Guid userId, DateTime expirationDate)
+    public async Task<string> CreateRefreshTokenAsync(Guid userId)
     {
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         var refreshTokenEntity = new RefreshTokenEntity()
@@ -49,7 +39,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
             Token = refreshToken,
             UserId = userId,
             Created = DateTime.UtcNow,
-            Expires = expirationDate
+            Expires = DateTime.UtcNow.AddDays(_options.RefreshTokenExpiryDays)
         };
 
         _context.RefreshTokens.Add(refreshTokenEntity);

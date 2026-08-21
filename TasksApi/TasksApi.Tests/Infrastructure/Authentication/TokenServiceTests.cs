@@ -22,6 +22,19 @@ public class TokenServiceTests
         _context.Database.EnsureCreated();
     }
 
+    private static Mock<IOptions<JwtOptions>> MockJwtOptions(int accessTokenExpiryMinutes = 5)
+    {
+        var mockIOptionsJwtOptions = new Mock<IOptions<JwtOptions>>();
+        mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(new JwtOptions()
+        {
+            SigningKey = "signingKey artificial lenght + artificial lenght + artificial lenght + artificial lenght",
+            Issuer = "Issuer",
+            Audience = "Audience",
+            AccessTokenExpiryMinutes = accessTokenExpiryMinutes
+        });
+        return mockIOptionsJwtOptions;
+    }
+
     [Fact]
     public async Task CreateAccessToken_ReturnsCorrectToken()
     {
@@ -31,14 +44,14 @@ public class TokenServiceTests
             SigningKey = "signingKey artificial lenght + artificial lenght + artificial lenght + artificial lenght",
             Issuer = "Issuer",
             Audience = "Audience",
-            ExpiryMinutes = 5
+            AccessTokenExpiryMinutes = 5
         };
         mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(jwtOptions);
         var tokenService = new TokenService(mockIOptionsJwtOptions.Object, _context);
         var userId = Guid.NewGuid();
-        var expiration = DateTime.UtcNow;
+        var expiration = DateTime.UtcNow.AddMinutes(jwtOptions.AccessTokenExpiryMinutes);
 
-        var token = tokenService.CreateAccessToken(userId, expiration);
+        var token = tokenService.CreateAccessToken(userId);
 
         var tokenHandler = new JwtSecurityTokenHandler();
         Assert.True(tokenHandler.CanReadToken(token));
@@ -56,10 +69,10 @@ public class TokenServiceTests
         var mockIOptionsJwtOptions = new Mock<IOptions<JwtOptions>>();
         var jwtOptions = new JwtOptions()
         {
-            SigningKey = "short signing key",
+            SigningKey = "too short signing key",
             Issuer = "Issuer",
             Audience = "Audience",
-            ExpiryMinutes = 5
+            AccessTokenExpiryMinutes = 5
         };
         mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(jwtOptions);
         var tokenService = new TokenService(mockIOptionsJwtOptions.Object, _context);
@@ -69,6 +82,6 @@ public class TokenServiceTests
             Id = userId,
         };
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateAccessToken(Guid.NewGuid(), new DateTime()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => tokenService.CreateAccessToken(Guid.NewGuid()));
     }
 }
