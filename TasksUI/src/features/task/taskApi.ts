@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
-import type { CreateTaskRequest, TaskItem } from "./Tasks";
+import type { CreateTaskRequest, TaskItem } from "./tasks.types";
 
 export const tasksApi = {
   getAll: () => apiFetch<TaskItem[]>(`/tasks`),

@@ -1,5 +1,5 @@
-import type { TaskItem } from "../task/Tasks";
-import type { CreateProjectRequest, Project } from "./Project";
+import type { TaskItem } from "../task/tasks.types";
+import type { CreateProjectRequest, Project } from "./project.types";
 import { apiFetch } from "@/lib/api-client";
 
 export const projectsApi = {

@@ -5,7 +5,7 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import TasksPage from "./TasksPage";
-import type { TaskItem } from "./Tasks.d.ts";
+import type { TaskItem } from "./tasks.types.ts";
 
 const mockTasks: TaskItem[] = [
   {

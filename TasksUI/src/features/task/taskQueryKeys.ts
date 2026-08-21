@@ -1,4 +1,4 @@
-import type { TaskFilters } from "./Tasks";
+import type { TaskFilters } from "./tasks.types";
 
 export const taskKeys = {
   all: ["tasks"] as const,

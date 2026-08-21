@@ -1,4 +1,4 @@
-import type { CreateTaskRequest, TaskItem } from "./Tasks";
+import type { CreateTaskRequest, TaskItem } from "./tasks.types.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { tasksApi } from "./taskApi.ts";
 import { taskKeys } from "./taskQueryKeys.ts";
