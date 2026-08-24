@@ -1,3 +1,5 @@
+import type { TaskItem } from "../task/tasks.types";
+
 export interface Project {
   id: string;
   name: string;
