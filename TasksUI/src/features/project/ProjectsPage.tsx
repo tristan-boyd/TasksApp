@@ -12,9 +12,8 @@ function ProjectsPage() {
   const createProject = useCreateProject();
   const handleCreateProject = async (newName: string) => {
     if (!newName.trim()) {
-      console.warn(
-        "TODO: ADD UI VALIDATION; Attempted to create a project with an empty name.",
-      );
+      // Todo: add UI validation
+      console.warn("Attempted to create a project with an empty name.");
       return;
     }
 
