@@ -2,8 +2,10 @@ import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { useState } from "react";
 import { useLogin } from "./useMutateAuth";
+import { useNavigate } from "react-router";
 
 function LoginPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const login = useLogin();
@@ -20,7 +22,12 @@ function LoginPage() {
       console.warn("Error: missing email or password when logging in.");
       return;
     }
-    login.mutate({ email, password });
+    login.mutate(
+      { email, password },
+      {
+        onSuccess: () => navigate(`/projects`),
+      },
+    );
   };
 
   return (

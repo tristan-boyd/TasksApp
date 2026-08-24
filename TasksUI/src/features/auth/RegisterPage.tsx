@@ -2,8 +2,10 @@ import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { useState } from "react";
 import { useRegister } from "./useMutateAuth";
+import { useNavigate } from "react-router";
 
 function RegisterPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -22,7 +24,12 @@ function RegisterPage() {
       console.warn("Error: missing email or password when registering user.");
       return;
     }
-    register.mutate({ email, password, firstName, lastName });
+    register.mutate(
+      { email, password, firstName, lastName },
+      {
+        onSuccess: () => navigate(`/projects`),
+      },
+    );
   };
 
   return (
