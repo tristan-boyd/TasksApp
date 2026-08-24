@@ -4,6 +4,7 @@ import App from "./App";
 import NavBar from "./components/NavBar";
 import ProjectsPage from "./features/project/ProjectsPage";
 import ProjectPage from "./features/project/ProjectPage";
+import HomePage from "./features/home/HomePage";
 
 export const router = createBrowserRouter([
   {
@@ -11,6 +12,7 @@ export const router = createBrowserRouter([
     Component: NavBar,
     children: [
       { index: true, Component: App },
+      { path: "/home", Component: HomePage },
       { path: "/tasks", Component: TaskPage },
       { path: "/projects/", Component: ProjectsPage },
       { path: "/project/:projectId", Component: ProjectPage },
