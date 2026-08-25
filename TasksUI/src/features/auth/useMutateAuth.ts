@@ -23,9 +23,3 @@ export function useRegister() {
     },
   });
 }
-
-export function useRefresh() {
-  return useMutation({
-    mutationFn: () => authApi.refresh(),
-  });
-}
