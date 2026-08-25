@@ -65,22 +65,31 @@ builder.Services.AddAuthentication()
     };
 });
 
-
-
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
-// CORS policy for dev env
-// TODO: update for different enviornments
-const string DevCorsPolicy = "DevCors";
+var allowedOrigins = builder.Configuration.GetSection("CorsSettings:AllowedOrigins").Get<string[]>();
+if ((allowedOrigins is null || allowedOrigins.Length == 0) && !builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException("Missing CORS allowed origins outside Development.");
+}
+const string CorsPolicy = "CorsPolicy";
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(DevCorsPolicy, policy =>
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials());
+    options.AddPolicy(CorsPolicy, policy =>
+    {
+        if (allowedOrigins?.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .AllowAnyHeader();
+            if (builder.Environment.IsDevelopment())
+                policy.AllowAnyMethod();
+            else
+                policy.WithMethods("GET", "POST", "PUT", "DELETE");
+            policy.AllowCredentials();
+        }
+    });
 });
 
 var app = builder.Build();
@@ -89,8 +98,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.UseCors(DevCorsPolicy);
 }
+
+app.UseCors(CorsPolicy);
 
 app.UseHttpsRedirection();
 
