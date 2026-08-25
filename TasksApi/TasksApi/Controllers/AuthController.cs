@@ -38,7 +38,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
         Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
-        return Ok();
+        return Ok(ToAuthResponse(user));
     }
 
     [HttpPost("login")]
@@ -57,7 +57,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
         Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
-        return Ok();
+        return Ok(ToAuthResponse(user));
     }
 
     [HttpGet("refresh")]
@@ -93,7 +93,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
         Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
-        return Ok();
+        return Ok(ToAuthResponse(user));
     }
 
     [HttpGet("logout")]
@@ -114,4 +114,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         return Ok();
     }
+
+    private static AuthResponse ToAuthResponse(ApplicationUser user) =>
+    new() { Email = user.Email!, FirstName = user.FirstName, LastName = user.LastName };
 }

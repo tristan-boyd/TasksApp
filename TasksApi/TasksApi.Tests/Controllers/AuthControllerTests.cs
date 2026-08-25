@@ -43,7 +43,7 @@ public class AuthControllerTests
 
         var result = await controller.Register(new());
 
-        var okResult = Assert.IsType<OkResult>(result);
+        var okResult = Assert.IsType<OkObjectResult>(result);
         Assert.True(httpContext.Response.Headers.TryGetValue("Set-Cookie", out var cookieHeader));
         Assert.Contains($"access-token={accessToken}", cookieHeader.ToString());
         Assert.Contains($"refresh-token={refreshToken}", cookieHeader.ToString());
@@ -109,6 +109,8 @@ public class AuthControllerTests
     // Todo: unit tests for login
 
     // Todo: unit tests for refresh
+
+    // Todo: unit tests for logout
 
 
 }
