@@ -7,11 +7,14 @@ export const ProtectedRoute = () => {
   const data = useAuth();
 
   useEffect(() => {
+    if (data?.loading) return;
     if (!data?.user) {
       navigate("/login");
       return;
     }
-  });
+  }, [data?.loading, data?.user, navigate]);
+
+  if (data?.loading) return null;
 
   return <Outlet />;
 };

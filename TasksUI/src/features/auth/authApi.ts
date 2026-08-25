@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api-client";
 import type { LoginRequest, RegisterRequest, UserDetails } from "./auth.types";
 
-export const loginApi = {
+export const authApi = {
   login: (data: LoginRequest) =>
     apiFetch<UserDetails>("/auth/login", {
       method: "POST",
@@ -11,5 +11,9 @@ export const loginApi = {
     apiFetch<UserDetails>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
+    }),
+  refresh: () =>
+    apiFetch<UserDetails>("/auth/refresh", {
+      method: "GET",
     }),
 };

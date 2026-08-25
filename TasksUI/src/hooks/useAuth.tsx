@@ -5,6 +5,7 @@ export interface AuthData {
   user: UserDetails | null | undefined;
   login(data: UserDetails): Promise<void>;
   logout(): void;
+  loading: boolean;
 }
 
 export const AuthContext = createContext<AuthData | null>(null);
