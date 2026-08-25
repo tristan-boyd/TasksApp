@@ -1,7 +1,9 @@
+import type { UserDetails } from "@/features/auth/auth.types";
 import { createContext, useContext } from "react";
 
 export interface AuthData {
-  login(data: string): Promise<void>;
+  user: UserDetails | null | undefined;
+  login(data: UserDetails): Promise<void>;
   logout(): void;
 }
 

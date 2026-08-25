@@ -2,13 +2,14 @@ import { useMemo } from "react";
 import { useNavigate, Outlet } from "react-router";
 import { useState } from "react";
 import { AuthContext } from "../hooks/useAuth";
+import type { UserDetails } from "@/features/auth/auth.types";
 
 export const AuthProvider = () => {
-  const [user, setUser] = useState<string | null>("user");
+  const [user, setUser] = useState<UserDetails | null | undefined>();
   const navigate = useNavigate();
 
   const value = useMemo(() => {
-    const login = async (data: string) => {
+    const login = async (data: UserDetails) => {
       setUser(data);
       navigate("/projects");
     };
