@@ -35,8 +35,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
 
         return Ok(ToAuthResponse(user));
     }
@@ -54,8 +54,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
 
         return Ok(ToAuthResponse(user));
     }
@@ -90,8 +90,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         var accessToken = tokenService.CreateAccessToken(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
-        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
 
         return Ok(ToAuthResponse(user));
     }
