@@ -14,3 +14,6 @@ export interface CreateTaskRequest {
   name: string;
   projectId: string | undefined;
 }
+export interface TaskFilters {
+  projectId?: string;
+}
