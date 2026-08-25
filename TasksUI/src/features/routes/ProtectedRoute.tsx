@@ -1,11 +1,17 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useEffect } from "react";
 import { useNavigate, Outlet } from "react-router";
 
 export const ProtectedRoute = () => {
   const navigate = useNavigate();
   const data = useAuth();
 
-  // Todo: add check for is logged in and route to login if not.
+  useEffect(() => {
+    if (!data?.user) {
+      navigate("/login");
+      return;
+    }
+  });
 
   return <Outlet />;
 };

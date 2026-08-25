@@ -40,7 +40,7 @@ function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
           <InputGroupInput
-            placeholder="Enter new password"
+            placeholder="Enter password"
             onKeyDown={handleKeyDown}
             onChange={(e) => setPassword(e.target.value)}
           />
