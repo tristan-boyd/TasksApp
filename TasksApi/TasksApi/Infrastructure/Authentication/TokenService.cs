@@ -36,7 +36,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         var refreshTokenEntity = new RefreshTokenEntity()
         {
             Id = Guid.NewGuid(),
-            Token = refreshToken,
+            TokenHash = HashToken(refreshToken),
             UserId = userId,
             Created = DateTime.UtcNow,
             Expires = DateTime.UtcNow.AddDays(_options.RefreshTokenExpiryDays)
@@ -50,7 +50,14 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
 
     public async Task<RefreshTokenEntity?> GetRefreshTokenEntityAsync(string refreshToken)
     {
-        return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
+        var tokenHash = HashToken(refreshToken);
+        return await _context.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+    }
+
+    private static string HashToken(string token)
+    {
+        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        return Convert.ToHexString(hashBytes);
     }
 
     public async Task RevokeAllActiveRefreshTokenEntityAsync(Guid userId)
@@ -71,7 +78,7 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         if (refreshTokenEntity is null)
             return;
         refreshTokenEntity.Revoked = DateTime.UtcNow;
-        refreshTokenEntity.ReplacedByToken = replacementToken;
+        refreshTokenEntity.ReplacedByTokenHash = HashToken(replacementToken);
         await _context.SaveChangesAsync();
     }
 }

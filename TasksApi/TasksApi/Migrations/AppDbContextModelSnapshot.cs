@@ -191,13 +191,13 @@ namespace TasksApi.Migrations
                     b.Property<DateTime>("Expires")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("ReplacedByToken")
+                    b.Property<string>("ReplacedByTokenHash")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("Revoked")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Token")
+                    b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -205,6 +205,9 @@ namespace TasksApi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
