@@ -24,6 +24,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             .HasForeignKey(rte => rte.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.Entity<RefreshTokenEntity>()
+            .HasIndex(rte => rte.TokenHash)
+            .IsUnique();
+
         builder.Entity<Project>()
             .HasOne(p => p.ApplicationUser)
             .WithMany()
