@@ -60,7 +60,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         return Ok(ToAuthResponse(user));
     }
 
-    [HttpGet("refresh")]
+    [HttpPost("refresh")]
     public async Task<IActionResult> Refresh()
     {
         if (!Request.Cookies.TryGetValue("refresh-token", out var refreshToken))
@@ -96,7 +96,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
         return Ok(ToAuthResponse(user));
     }
 
-    [HttpGet("logout")]
+    [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
         if (!Request.Cookies.TryGetValue("refresh-token", out var refreshToken))
