@@ -29,7 +29,7 @@ export const AuthProvider = () => {
 
     const logout = () => {
       setLatestUserDetails(null);
-      navigate("/home", { replace: true });
+      navigate("/", { replace: true });
     };
 
     return { user, login, logout, loading };
