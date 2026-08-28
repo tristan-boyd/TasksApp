@@ -7,7 +7,7 @@ namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ControllerBase
+public class AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register(UserRegistrationRequest request)
@@ -47,8 +47,17 @@ public class AuthController(UserManager<ApplicationUser> userManager, ITokenServ
 
         var user = await userManager.FindByEmailAsync(request.Email);
 
-        if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
+        if (user is null)
         {
+            return Unauthorized();
+        }
+        var signInResult = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+        if (!signInResult.Succeeded)
+        {
+            if (signInResult.IsLockedOut)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests, "Too many login attempts.");
+            }
             return Unauthorized();
         }
         var accessToken = tokenService.CreateAccessToken(user.Id);
