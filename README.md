@@ -29,15 +29,14 @@ git clone https://github.com/tristan-boyd/TasksApp.git
 
 ```.NET required developemnt setup
 
-# Navigate into the directory
-cd TasksApp/TasksApi
-
 # Install HTTPS dev certs
-dotnet dev-certs https --trust
+dotnet dev-certs https --trust --project TasksApi/TasksApi
 
 # Add SigningKey to user-secrets
 dotnet user-secrets init
-dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>"
+dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>" --project TasksApi/TasksApi
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Data Source=app.db" --project TasksApi/TasksApi
+
 
 # Note: an appropriate signingkey can be generated with
 openssl rand -base64 32
@@ -75,13 +74,11 @@ pnpm run dev
 
 ## Todo (unsorted)
 
-- UI: Add error boundary to react app
-- UI: Display returned error text
 - ALL: on error return BFF returns error code, UI looks up error message and shows
 - API: Add update to task post to handle duplicate key
 - ALL: Add Test coverage
 - ALL: logging
-- ALL: exception handling + propagation
+- API: exception handling + propagation
 
 ## Todo to check
 

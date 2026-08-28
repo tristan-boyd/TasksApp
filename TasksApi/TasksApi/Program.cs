@@ -22,7 +22,6 @@ if (!builder.Environment.IsDevelopment())
     builder.Configuration.AddAzureKeyVault(vaultUri, new DefaultAzureCredential());
 }
 
-// Todo: Update to use secrets.json for local and environment variables for prod
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
