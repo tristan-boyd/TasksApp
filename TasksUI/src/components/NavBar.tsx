@@ -32,6 +32,39 @@ function NavBar() {
             </div>
           )}
         </div>
+
+        <div className="flex items-center gap-3">
+          {auth?.user ? (
+            <>
+              <span className="text-sm text-muted-foreground">
+                {auth.user.firstName}
+              </span>
+              <button
+                onClick={auth.logout}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                )}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                className={cn(buttonVariants({ size: "sm" }))}
+              >
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
       </nav>
       <Outlet />
     </>
