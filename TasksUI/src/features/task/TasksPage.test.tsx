@@ -20,7 +20,7 @@ const mockTasks: TaskItem[] = [
 ];
 
 const server = setupServer(
-  http.get("*/task", () => HttpResponse.json(mockTasks)),
+  http.get("*/tasks", () => HttpResponse.json(mockTasks)),
 );
 
 beforeAll(() => server.listen());
