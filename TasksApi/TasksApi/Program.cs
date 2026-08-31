@@ -16,6 +16,7 @@ builder.Services.AddControllers();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddProblemDetails();
 
 if (!builder.Environment.IsDevelopment())
 {
@@ -69,7 +70,8 @@ builder.Services.AddRateLimiter(options =>
         context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
         return ValueTask.CompletedTask;
     };
-
+    // NOTE: needs forwarded headers if behind a proxy
+    // TODO: cloud: set up when cloud infra built
     options.AddPolicy("auth", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -121,16 +123,18 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+else
+{
+    app.UseExceptionHandler();
+    app.UseHsts();
 }
 
 app.UseCors(CorsPolicy);
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-}
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
