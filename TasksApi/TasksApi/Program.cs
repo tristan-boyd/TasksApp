@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Azure.Identity;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TasksApi.Data;
@@ -24,9 +25,12 @@ if (!builder.Environment.IsDevelopment())
     var vaultUri = new Uri(builder.Configuration["KeyVault:Uri"]!);
     builder.Configuration.AddAzureKeyVault(vaultUri, new DefaultAzureCredential());
 }
-
+var connBuilder = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"))
+{
+    Password = builder.Configuration["Db:SaPassword"]
+};
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(connBuilder.ConnectionString));
 
 builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection("Identity"));
 
