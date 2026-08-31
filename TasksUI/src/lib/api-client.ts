@@ -3,7 +3,7 @@ let refreshPromise: Promise<boolean> | null = null;
 async function refreshAccessToken(): Promise<boolean> {
   if (!refreshPromise) {
     refreshPromise = fetch(`${import.meta.env.VITE_API_URL}/Auth/refresh`, {
-      method: "GET",
+      method: "POST",
       credentials: "include",
     })
       .then((res) => res.ok)
