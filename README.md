@@ -32,14 +32,21 @@ git clone https://github.com/tristan-boyd/TasksApp.git
 # Install HTTPS dev certs
 dotnet dev-certs https --trust --project TasksApi/TasksApi
 
-# Add SigningKey to user-secrets
+# Set up local user-secrets
 dotnet user-secrets init
-dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>" --project TasksApi/TasksApi
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Data Source=app.db" --project TasksApi/TasksApi
 
+# Add database key to user-secrets
+dotnet user-secrets set "Db:SaPassword" "<your dev db password>" --project TasksApi/TasksApi
+
+# Setup a SqlServer docker container
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<your dev db password>" -p 1433:1433 --name sql_server -d mcr.microsoft.com/mssql/server:2022-latest
+
+# Add SigningKey to user-secrets
+dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>" --project TasksApi/TasksApi
 
 # Note: an appropriate signingkey can be generated with
 openssl rand -base64 32
+
 
 ```
 
