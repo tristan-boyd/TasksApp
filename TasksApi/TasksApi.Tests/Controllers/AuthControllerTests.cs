@@ -16,9 +16,18 @@ public class AuthControllerTests
         return new Mock<UserManager<ApplicationUser>>(mockUserStore.Object, null!, null!, null!, null!, null!, null!, null!, null!);
     }
 
-    private static AuthController AuthControllerWithContext(UserManager<ApplicationUser> userManager, ITokenService tokenService, DefaultHttpContext httpContext)
+    private static Mock<SignInManager<ApplicationUser>> GetMockSignInManager(Mock<UserManager<ApplicationUser>> mockUserManager)
     {
-        return new AuthController(userManager, tokenService)
+        var contextAccessor = new Mock<IHttpContextAccessor>();
+        var claimsFactory = new Mock<IUserClaimsPrincipalFactory<ApplicationUser>>();
+        return new Mock<SignInManager<ApplicationUser>>(
+            mockUserManager.Object, contextAccessor.Object, claimsFactory.Object,
+            null!, null!, null!, null!);
+    }
+
+    private static AuthController AuthControllerWithContext(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, DefaultHttpContext httpContext)
+    {
+        return new AuthController(userManager, signInManager, tokenService)
         {
             ControllerContext = new ControllerContext
             {
@@ -31,9 +40,10 @@ public class AuthControllerTests
     public async Task ResisterUser_NoExistingEmail_ReturnsOkResultWithAuthResponse()
     {
         var mockUserManager = GetMockUserManager();
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
         var httpContext = new DefaultHttpContext();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockTokenService.Object, httpContext);
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, httpContext);
         mockUserManager.Setup(um => um.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(um => um.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         var accessToken = "testAccessToken";
@@ -53,7 +63,8 @@ public class AuthControllerTests
     public async Task ResisterUser_ExistingEmail_ReturnsBadReqest()
     {
         var mockUserManager = GetMockUserManager();
-        var controller = AuthControllerWithContext(mockUserManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(new ApplicationUser());
 
         var result = await controller.Register(new());
@@ -65,8 +76,9 @@ public class AuthControllerTests
     public async Task ResisterUser_UserManagerException_ThrowsException()
     {
         var mockUserManager = GetMockUserManager();
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockTokenService.Object, new DefaultHttpContext());
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext());
         var exceptionMessage = "test exception message";
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ThrowsAsync(new Exception(exceptionMessage));
 
@@ -78,9 +90,10 @@ public class AuthControllerTests
     public async Task ResisterUser_TokenServiceException_ThrowsException()
     {
         var mockUserManager = GetMockUserManager();
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
         var httpContext = new DefaultHttpContext();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockTokenService.Object, new DefaultHttpContext());
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext());
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>())).Throws(new Exception());
@@ -91,7 +104,8 @@ public class AuthControllerTests
     public async Task ResisterUser_CreateUserErrors_ReturnsBadReqest()
     {
         var mockUserManager = GetMockUserManager();
-        var controller = AuthControllerWithContext(mockUserManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         var errorDescription = "Test error description";
         var error = new IdentityError
