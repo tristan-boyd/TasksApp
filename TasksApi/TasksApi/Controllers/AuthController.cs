@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TasksApi.Infrastructure.Authentication;
 using TasksApi.Models;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace TasksApi.Controllers;
 
@@ -10,6 +11,7 @@ namespace TasksApi.Controllers;
 public class AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService) : ControllerBase
 {
     [HttpPost("register")]
+    [EnableRateLimiting("register")]
     public async Task<IActionResult> Register(UserRegistrationRequest request)
     {
         if (await userManager.FindByEmailAsync(request.Email) is not null)
@@ -42,6 +44,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
 
@@ -70,6 +73,7 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
     }
 
     [HttpPost("refresh")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Refresh()
     {
         if (!Request.Cookies.TryGetValue("refresh-token", out var refreshToken))
