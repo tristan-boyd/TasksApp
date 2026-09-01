@@ -40,6 +40,6 @@ describe("TasksPage", () => {
   it("renders tasks when data is fetched successfully", async () => {
     renderWithClient(<TasksPage />);
 
-    expect(await screen.findByText("Task 1")).toBeInTheDocument();
+    expect(await screen.findByText(mockTasks[0].name)).toBeInTheDocument();
   });
 });

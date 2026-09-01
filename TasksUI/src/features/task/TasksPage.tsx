@@ -2,14 +2,6 @@ import { useGetTasks } from "./useQueryTasks";
 
 function TasksPage() {
   const { data, isPending, isError, error } = useGetTasks();
-  console.log(
-    "isPending:",
-    isPending,
-    "isError:",
-    isError,
-    "Fetched tasks:",
-    data,
-  );
 
   return (
     <>
