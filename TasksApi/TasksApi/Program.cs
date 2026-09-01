@@ -111,15 +111,20 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(CorsPolicy, policy =>
     {
-        if (allowedOrigins?.Length > 0)
+        if (builder.Environment.IsDevelopment())
+        {
+            policy.SetIsOriginAllowed(origin =>
+                    Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        }
+        else if (allowedOrigins?.Length > 0)
         {
             policy.WithOrigins(allowedOrigins)
-                  .AllowAnyHeader();
-            if (builder.Environment.IsDevelopment())
-                policy.AllowAnyMethod();
-            else
-                policy.WithMethods("GET", "POST", "PUT", "DELETE");
-            policy.AllowCredentials();
+                .AllowAnyHeader()
+                .WithMethods("GET", "POST", "PUT", "DELETE")
+                .AllowCredentials();
         }
     });
 });
