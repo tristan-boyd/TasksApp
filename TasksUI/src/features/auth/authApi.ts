@@ -14,6 +14,6 @@ export const authApi = {
     }),
   refresh: () =>
     apiFetch<UserDetails>("/auth/refresh", {
-      method: "GET",
+      method: "POST",
     }),
 };
