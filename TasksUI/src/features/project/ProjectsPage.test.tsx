@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { HttpResponse, http } from "msw";
+import { HttpResponse, delay, http } from "msw";
 import { setupServer } from "msw/node";
 import {
   afterAll,
@@ -17,17 +17,22 @@ import ProjectsPage from "./ProjectsPage";
 import type { Project } from "./project.types";
 import { AuthProvider } from "@/context/AuthProvider";
 
-const mockProjects: Project[] = [
-  {
+const defaultProjectName = "default project name";
+function createProject(overrides: Partial<Project> = {}): Project {
+  return {
     id: "1",
-    name: "project 1",
-    description: "test description",
+    name: "Test Project",
+    description: "",
     tasks: [],
     createdAt: new Date(),
-  },
-];
+    ...overrides,
+  };
+}
+
 const server = setupServer(
-  http.get("*/projects", () => HttpResponse.json(mockProjects)),
+  http.get("*/projects", () =>
+    HttpResponse.json([createProject({ name: defaultProjectName })]),
+  ),
 );
 
 const mockNavigate = vi.fn();
@@ -40,7 +45,10 @@ vi.mock("react-router", async () => {
 });
 
 beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+});
 afterAll(() => server.close());
 
 function renderWithClientAndAuthProvider(ui: React.ReactElement) {
@@ -65,6 +73,78 @@ describe("ProjectsPage", () => {
   it("renders projects when data is fetched successfully", async () => {
     renderWithClientAndAuthProvider(<ProjectsPage />);
 
-    expect(await screen.findByText(mockProjects[0].name)).toBeInTheDocument();
+    expect(await screen.findByText(defaultProjectName)).toBeInTheDocument();
   });
+
+  it("renders multiple projects when server returns multiple projects", async () => {
+    const firstProjectName = "first of two projects";
+    const secondProjectName = "second of two projects";
+    server.use(
+      http.get("*/projects", () =>
+        HttpResponse.json([
+          createProject({ name: firstProjectName }),
+          createProject({ name: secondProjectName }),
+        ]),
+      ),
+    );
+    renderWithClientAndAuthProvider(<ProjectsPage />);
+
+    expect(await screen.findByText(firstProjectName)).toBeInTheDocument();
+    expect(await screen.findByText(secondProjectName)).toBeInTheDocument();
+  });
+
+  it("renders default unnamed project name if project name is empty", async () => {
+    server.use(
+      http.get("*/projects", () =>
+        HttpResponse.json([createProject({ name: "" })]),
+      ),
+    );
+    renderWithClientAndAuthProvider(<ProjectsPage />);
+
+    expect(await screen.findByText("Unnamed Project")).toBeInTheDocument();
+  });
+
+  it("renders no projects when the server returns an empty list", async () => {
+    server.use(http.get("*/projects", () => HttpResponse.json([])));
+
+    renderWithClientAndAuthProvider(<ProjectsPage />);
+
+    await waitFor(() =>
+      expect(screen.queryByText("Loading tasks...")).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+    expect(screen.queryByText(defaultProjectName)).not.toBeInTheDocument();
+  });
+
+  it("shows error message when server returns 500", async () => {
+    server.use(
+      http.get("*/projects", () => HttpResponse.json(null, { status: 500 })),
+    );
+
+    renderWithClientAndAuthProvider(<ProjectsPage />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("Error fetching tasks:", { exact: false }),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it("renders loading text when waiting for server", async () => {
+    (server.use(
+      http.get("*/projects", async () => {
+        await delay(500);
+        return HttpResponse.json([createProject({ name: defaultProjectName })]);
+      }),
+    ),
+      renderWithClientAndAuthProvider(<ProjectsPage />));
+
+    expect(await screen.findByText("Loading tasks...")).toBeInTheDocument();
+  });
+
+  // Todo: make tests for:
+  //  it("posts correct request when user creates new project", async () => {}
+  //  it("doesn't post to server when creates new project with empty project name", async () => {}
+  //  it("page error upon new project server error", async () => {}
+  // also post on enter when in input field, cancel new field - should be in addnewcomponent itself?
 });

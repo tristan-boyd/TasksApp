@@ -32,7 +32,7 @@ function ProjectsPage() {
         <ul>
           {data.map((project) => (
             <li key={project.id}>
-              <>{project.name ?? "Unnamed Project"}</>{" "}
+              <>{project.name || "Unnamed Project"}</>{" "}
               <Link to={`/project/${project.id}`}>View Project</Link>
             </li>
           ))}
