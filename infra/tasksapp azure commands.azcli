@@ -2,7 +2,7 @@
 
 ### UTILS
 
-# Sync the firewall rule to your current IP (works behind VPN, hotspot, etc.)
+# Sync the SqlServer firewall rule to your current IP (works behind VPN)
 RG=rg-tasksapp-prod
 SQL_SERVER=tboyd-sql-tasksapp-prod 
 MY_IP=$(curl -s ifconfig.me)
@@ -11,6 +11,45 @@ az sql server firewall-rule delete \
 az sql server firewall-rule create \
   --resource-group $RG --server $SQL_SERVER --name AllowMyIP \
   --start-ip-address $MY_IP --end-ip-address $MY_IP
+
+# Get webapp's address for CORS config
+az staticwebapp show \
+  --name swa-tasksapp-prod \
+  --resource-group rg-tasksapp-prod \
+  --query "defaultHostname" \
+  --output tsv
+
+# Get keyvault's URL for config
+az keyvault show \
+  --name tboyd-kv-tasksapp-prod \
+  --resource-group rg-tasksapp-prod \
+  --query "properties.vaultUri"
+
+
+# Database update
+# Run migrations locally then update server database
+# Note: neeed to add current IP to the SqlServer firewall rule
+# Get connection string
+az sql db show-connection-string \
+  --server tboyd-sql-tasksapp-prod \
+  --name sqldb-tasksapp \
+  --client ado.net
+
+# Set pw via kv and use in connection string
+RG=rg-tasksapp-prod
+KV=tboyd-kv-tasksapp-prod
+SQL_SERVER=tboyd-sql-tasksapp-prod
+SQL_DB=sqldb-tasksapp
+SQL_ADMIN_USER=sqladmin
+
+SQL_ADMIN_PASSWORD=$(az keyvault secret show \
+  --vault-name $KV --name "Db--SaPassword" \
+  --query value -o tsv)
+
+dotnet ef database update \
+  --project TasksApi/TasksApi/TasksApi.csproj \
+  --startup-project TasksApi/TasksApi/TasksApi.csproj \
+  --connection "Server=tcp:$SQL_SERVER.database.windows.net,1433;Initial Catalog=$SQL_DB;Persist Security Info=False;User ID=$SQL_ADMIN_USER;Password=$SQL_ADMIN_PASSWORD;MultipleActiveResultSets=False;Encrypt=true;TrustServerCertificate=False;Connection Timeout=30;"
 
 ### SETUP ONCE OFF
 
@@ -137,7 +176,7 @@ az role assignment create \
   --assignee $WEBAPP_PRINCIPAL_ID \
   --scope $(az keyvault show --name $KV --query id -o tsv)
 
-# point the app at the vault so AddAzureKeyVault(...) can find it
+# add keyvault URI to the webapp settings
 az webapp config appsettings set \
   --name $WEBAPP --resource-group $RG \
   --settings "KeyVault__Uri=https://$KV.vault.azure.net/"
@@ -148,8 +187,6 @@ az webapp config appsettings set \
   --name $WEBAPP --resource-group $RG \
   --settings "ConnectionStrings__DefaultConnection=Server=tcp:$SQL_SERVER.database.windows.net,1433;Database=$SQL_DB;User ID=$SQL_ADMIN_USER;Encrypt=true;"
 # --------------------
-
-
 
 # create static web app
 RG=rg-tasksapp-prod
