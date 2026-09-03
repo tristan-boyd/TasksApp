@@ -30,6 +30,29 @@ public class TokenService(IOptions<JwtOptions> jwtOptions, AppDbContext context)
         return new JwtSecurityTokenHandler().WriteToken(token); ;
     }
 
+    // Produces the exact same ClaimsPrincipal shape (claim types, Issuer, etc.) that the
+    // JwtBearer handler will produce when this same token is later presented via cookie,
+    // by running it through equivalent validation. Used to make HttpContext.User reflect
+    // the about-to-be-authenticated user when issuing antiforgery tokens: antiforgery ties
+    // its token to the current claims-based user, so hand-building an approximate
+    // ClaimsPrincipal (e.g. a bare NameIdentifier claim) mints a token with a different
+    // ClaimUid than what real subsequent requests will carry, and validation rejects it.
+    public ClaimsPrincipal ValidateAccessToken(string accessToken)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = _options.Issuer,
+            ValidAudience = _options.Audience,
+            IssuerSigningKey = key,
+        };
+        return new JwtSecurityTokenHandler().ValidateToken(accessToken, validationParameters, out _);
+    }
+
     public async Task<string> CreateRefreshTokenAsync(Guid userId)
     {
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));

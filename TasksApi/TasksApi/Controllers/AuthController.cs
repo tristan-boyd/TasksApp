@@ -40,9 +40,10 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
         Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(new { data = user, CsrfToken = csrfToken });
+        return Ok(ToAuthResponse(user, csrfToken));
     }
 
     [HttpPost("login")]
@@ -70,9 +71,10 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
         Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(new { data = user, CsrfToken = csrfToken });
+        return Ok(ToAuthResponse(user, csrfToken));
     }
 
     [HttpPost("refresh")]
@@ -108,9 +110,10 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
         Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(new { data = user, CsrfToken = csrfToken });
+        return Ok(ToAuthResponse(user, csrfToken));
     }
 
     [HttpPost("logout")]
@@ -131,4 +134,15 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         return Ok();
     }
+    private static AuthResponse ToAuthResponse(ApplicationUser user, string csrfToken) =>
+     new()
+     {
+         UserResponse = new UserResponse
+         {
+             Email = user.Email!,
+             FirstName = user.FirstName,
+             LastName = user.LastName,
+         },
+         CsrfToken = csrfToken,
+     };
 }

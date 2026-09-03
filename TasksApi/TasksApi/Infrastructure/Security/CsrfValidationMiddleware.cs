@@ -4,7 +4,11 @@ namespace TasksApi.Infrastructure.Security;
 
 public class CsrfValidationMiddleware(IAntiforgery antiforgery) : IMiddleware
 {
-    private static readonly string[] TokenIssuingPaths = ["/Auth/register", "/Auth/login"];
+    // Callers can't have a CSRF token yet when they hit these: register/login are the
+    // first request of a session, and refresh is the session-bootstrap call fired on
+    // every page load before any token has been hydrated client-side. Their security
+    // boundary is the credentials/opaque refresh-token cookie they require, not CSRF.
+    private static readonly string[] TokenIssuingPaths = ["/Auth/register", "/Auth/login", "/Auth/refresh"];
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {

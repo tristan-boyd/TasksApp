@@ -6,7 +6,7 @@ testDir = TasksApi/
 uiDir = TasksUi/
 
 runapi:
-	dotnet run --project $(apiDir)
+	dotnet run --project $(apiDir) --launch-profile https
 buildapi:
 	dotnet build $(apiDir)
 cleanapi:
