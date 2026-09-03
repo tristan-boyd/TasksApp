@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using TasksApi.Infrastructure.Authentication;
 using TasksApi.Models;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Antiforgery;
 
 namespace TasksApi.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService) : ControllerBase
+public class AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, IAntiforgery antiforgery) : ControllerBase
 {
     [HttpPost("register")]
     [EnableRateLimiting("register")]
@@ -37,10 +38,11 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(ToAuthResponse(user));
+        return Ok(new { data = user, CsrfToken = csrfToken });
     }
 
     [HttpPost("login")]
@@ -66,10 +68,11 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(ToAuthResponse(user));
+        return Ok(new { data = user, CsrfToken = csrfToken });
     }
 
     [HttpPost("refresh")]
@@ -103,10 +106,11 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         var accessToken = tokenService.CreateAccessToken(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
-        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
-        return Ok(ToAuthResponse(user));
+        return Ok(new { data = user, CsrfToken = csrfToken });
     }
 
     [HttpPost("logout")]
@@ -127,7 +131,4 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         return Ok();
     }
-
-    private static AuthResponse ToAuthResponse(ApplicationUser user) =>
-    new() { Email = user.Email!, FirstName = user.FirstName, LastName = user.LastName };
 }
