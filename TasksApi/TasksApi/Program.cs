@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Azure.Identity;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
@@ -10,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TasksApi.Data;
 using TasksApi.Infrastructure.Authentication;
+using TasksApi.Infrastructure.Security;
 using TasksApi.Models;
 using TasksApi.Services;
 
@@ -107,6 +107,8 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
+builder.Services.AddTransient<CsrfValidationMiddleware>();
+
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -180,27 +182,7 @@ app.UseAuthorization();
 
 app.UseRateLimiter();
 
-app.Use(async (context, next) =>
-{
-    var method = context.Request.Method;
-    var path = context.Request.Path;
-    var bootstrapping = path.StartsWithSegments("/Auth/register") || path.StartsWithSegments("/Auth/login");
-
-    if (!bootstrapping && (HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsDelete(method)))
-    {
-        var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
-        try
-        {
-            await antiforgery.ValidateRequestAsync(context);
-        }
-        catch (AntiforgeryValidationException)
-        {
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            return;
-        }
-    }
-    await next();
-});
+app.UseMiddleware<CsrfValidationMiddleware>();
 
 app.MapControllers();
 
