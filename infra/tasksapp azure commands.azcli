@@ -1,6 +1,25 @@
 #!/bin/zsh
 
 # =============================================================================
+### VARIABLES
+# =============================================================================
+
+RG=rg-tasksapp-prod
+LOCATION=australiaeast
+SWA_LOCATION=eastasia
+
+SQL_SERVER=tboyd-sql-tasksapp-prod        # must be globally unique (*.database.windows.net)
+SQL_DB=sqldb-tasksapp
+SQL_ADMIN_USER=sqladmin
+SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
+JWT_SIGNING_KEY="" # openssl rand -base64 32
+
+PLAN=asp-tasksapp-prod
+WEBAPP=tboyd-app-tasksapp-prod            # must be globally unique (*.azurewebsites.net)
+KV=tboyd-kv-tasksapp-prod                 # must be globally unique, 3-24 chars
+SWA=swa-tasksapp-prod    
+
+# =============================================================================
 ### UTILS
 # =============================================================================
 
@@ -59,25 +78,6 @@ dotnet ef database update \
 # Register account for sqlserver
 az provider register --namespace Microsoft.Sql
 az provider register --namespace "Microsoft.KeyVault"
-
-# =============================================================================
-### VARIABLES
-# =============================================================================
-
-RG=rg-tasksapp-prod
-LOCATION=australiaeast
-SWA_LOCATION=eastasia
-
-SQL_SERVER=tboyd-sql-tasksapp-prod        # must be globally unique (*.database.windows.net)
-SQL_DB=sqldb-tasksapp
-SQL_ADMIN_USER=sqladmin
-SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
-JWT_SIGNING_KEY="" # openssl rand -base64 32
-
-PLAN=asp-tasksapp-prod
-WEBAPP=tboyd-app-tasksapp-prod            # must be globally unique (*.azurewebsites.net)
-KV=tboyd-kv-tasksapp-prod                 # must be globally unique, 3-24 chars
-SWA=swa-tasksapp-prod    
 
 # =============================================================================
 ### RESOURCE DEPLOYMENT
@@ -218,7 +218,7 @@ rm -rf "$PUBLISH_DIR" "$ZIP_PATH"
 # publish in Release config
 dotnet publish "$PROJECT" -c Release -o "$PUBLISH_DIR"
 
-# zip the publish output (contents at zip root, not inside a subfolder)
+# zip the publish output
 (cd "$PUBLISH_DIR" && zip -r "../$(basename "$ZIP_PATH")" .)
 
 # deploy the zip to the web app
@@ -228,4 +228,24 @@ az webapp deploy \
 
 # tail logs to confirm it started ok
 az webapp log tail --resource-group $RG --name $WEBAPP
+# --------------------
+
+#Build and deploy frontend (SWA)
+RG=rg-tasksapp-prod
+SWA=swa-tasksapp-prod
+UI_DIR=TasksUI
+BUILD_DIR=TasksUI/dist
+
+# install deps + build (tsc -b && vite build)
+(cd "$UI_DIR" && pnpm install --frozen-lockfile && pnpm run build)
+
+# get the SWA deployment token
+SWA_TOKEN=$(az staticwebapp secrets list \
+  --name $SWA --resource-group $RG \
+  --query "properties.apiKey" -o tsv)
+
+# deploy the built output
+npx --yes @azure/static-web-apps-cli deploy "$BUILD_DIR" \
+  --deployment-token "$SWA_TOKEN" \
+  --env production
 # --------------------
