@@ -1,4 +1,8 @@
 let refreshPromise: Promise<boolean> | null = null;
+let csrfToken: string | null = null;
+export function setCsrfToken(token: string) {
+  csrfToken = token;
+}
 
 async function refreshAccessToken(): Promise<boolean> {
   if (!refreshPromise) {
@@ -6,7 +10,12 @@ async function refreshAccessToken(): Promise<boolean> {
       method: "POST",
       credentials: "include",
     })
-      .then((res) => res.ok)
+      .then(async (res) => {
+        if (!res.ok) return false;
+        const body: { csrfToken: string } = await res.json();
+        setCsrfToken(body.csrfToken);
+        return true;
+      })
       .finally(() => {
         refreshPromise = null;
       });
@@ -19,13 +28,18 @@ export async function apiFetch<T>(
   options?: RequestInit,
   isRetry = false,
 ): Promise<T> {
+  const method = options?.method?.toUpperCase() ?? "GET";
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options?.headers as Record<string, string> | undefined),
+  };
+  if (["POST", "PUT", "DELETE"].includes(method) && csrfToken) {
+    headers["X-CSRF-TOKEN"] = csrfToken;
+  }
   const response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers,
   });
 
   if (response.status === 401 && !isRetry) {

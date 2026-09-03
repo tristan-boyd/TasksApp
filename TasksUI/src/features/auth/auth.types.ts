@@ -15,3 +15,8 @@ export interface UserDetails {
   firstName: string;
   lastName: string;
 }
+
+export interface AuthResponse {
+  userResponse: UserDetails;
+  csrfToken: string;
+}
