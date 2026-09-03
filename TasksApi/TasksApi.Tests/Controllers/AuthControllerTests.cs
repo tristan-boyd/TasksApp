@@ -5,6 +5,7 @@ using TasksApi.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Identity;
 using TasksApi.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Antiforgery;
 
 namespace TasksApi.Tests.Controllers;
 
@@ -25,9 +26,9 @@ public class AuthControllerTests
             null!, null!, null!, null!);
     }
 
-    private static AuthController AuthControllerWithContext(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, DefaultHttpContext httpContext)
+    private static AuthController AuthControllerWithContext(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, DefaultHttpContext httpContext, IAntiforgery antiforgery)
     {
-        return new AuthController(userManager, signInManager, tokenService)
+        return new AuthController(userManager, signInManager, tokenService, antiforgery)
         {
             ControllerContext = new ControllerContext
             {
@@ -43,7 +44,9 @@ public class AuthControllerTests
         var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
         var httpContext = new DefaultHttpContext();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, httpContext);
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>())).Returns(new AntiforgeryTokenSet("request", "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, httpContext, mockAntiforgery.Object);
         mockUserManager.Setup(um => um.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(um => um.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         var accessToken = "testAccessToken";
@@ -64,7 +67,9 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockSignInManager = GetMockSignInManager(mockUserManager);
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>())).Returns(new AntiforgeryTokenSet("request", "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext(), mockAntiforgery.Object);
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(new ApplicationUser());
 
         var result = await controller.Register(new());
@@ -78,7 +83,9 @@ public class AuthControllerTests
         var mockUserManager = GetMockUserManager();
         var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext());
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>())).Returns(new AntiforgeryTokenSet("request", "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext(), mockAntiforgery.Object);
         var exceptionMessage = "test exception message";
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ThrowsAsync(new Exception(exceptionMessage));
 
@@ -93,7 +100,9 @@ public class AuthControllerTests
         var mockSignInManager = GetMockSignInManager(mockUserManager);
         var mockTokenService = new Mock<ITokenService>();
         var httpContext = new DefaultHttpContext();
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext());
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>())).Returns(new AntiforgeryTokenSet("request", "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext(), mockAntiforgery.Object);
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         mockUserManager.Setup(service => service.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
         mockTokenService.Setup(service => service.CreateAccessToken(It.IsAny<Guid>())).Throws(new Exception());
@@ -105,7 +114,9 @@ public class AuthControllerTests
     {
         var mockUserManager = GetMockUserManager();
         var mockSignInManager = GetMockSignInManager(mockUserManager);
-        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext());
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>())).Returns(new AntiforgeryTokenSet("request", "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, new Mock<ITokenService>().Object, new DefaultHttpContext(), mockAntiforgery.Object);
         mockUserManager.Setup(service => service.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
         var errorDescription = "Test error description";
         var error = new IdentityError
@@ -119,6 +130,33 @@ public class AuthControllerTests
 
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task RegisterUser_Success_ReturnsCsrfTokenFromAntiforgeryService()
+    {
+        var mockUserManager = GetMockUserManager();
+        var mockSignInManager = GetMockSignInManager(mockUserManager);
+        var mockTokenService = new Mock<ITokenService>();
+        var mockAntiforgery = new Mock<IAntiforgery>();
+        var expectedCsrfToken = "expected-csrf-token";
+        mockAntiforgery.Setup(af => af.GetAndStoreTokens(It.IsAny<HttpContext>()))
+            .Returns(new AntiforgeryTokenSet(expectedCsrfToken, "cookie", "fieldName", "headerName"));
+        var controller = AuthControllerWithContext(mockUserManager.Object, mockSignInManager.Object, mockTokenService.Object, new DefaultHttpContext(), mockAntiforgery.Object);
+        mockUserManager.Setup(um => um.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((ApplicationUser?)null);
+        mockUserManager.Setup(um => um.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
+        mockTokenService.Setup(ts => ts.CreateAccessToken(It.IsAny<Guid>())).Returns("testAccessToken");
+        mockTokenService.Setup(ts => ts.CreateRefreshTokenAsync(It.IsAny<Guid>())).ReturnsAsync("testRefreshToken");
+
+        var result = await controller.Register(new());
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var csrfTokenProperty = okResult.Value!.GetType().GetProperty("CsrfToken");
+        Assert.NotNull(csrfTokenProperty);
+        Assert.Equal(expectedCsrfToken, csrfTokenProperty.GetValue(okResult.Value));
+        mockAntiforgery.Verify(af => af.GetAndStoreTokens(It.IsAny<HttpContext>()), Times.Once);
+    }
+
+
 
     // Todo: unit tests for login
 
