@@ -30,7 +30,7 @@ var connBuilder = new SqlConnectionStringBuilder(builder.Configuration.GetConnec
     Password = builder.Configuration["Db:SaPassword"]
 };
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connBuilder.ConnectionString));
+    options.UseSqlServer(connBuilder.ConnectionString, sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
 builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection("Identity"));
 
