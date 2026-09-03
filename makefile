@@ -24,4 +24,8 @@ testapi:
 runui: 
 	pnpm -C $(uiDir) run dev 
 testui: 
-	pnpm -C $(uiDir) test 
+	pnpm -C $(uiDir) test
+auditui:
+	pnpm -C $(uiDir) audit
+auditfixui:
+	pnpm -C $(uiDir) audit --fix=update
