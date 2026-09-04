@@ -11,13 +11,15 @@ SWA_LOCATION=eastasia
 SQL_SERVER=tboyd-sql-tasksapp-prod        # must be globally unique (*.database.windows.net)
 SQL_DB=sqldb-tasksapp
 SQL_ADMIN_USER=sqladmin
-SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
-JWT_SIGNING_KEY="" # openssl rand -base64 32
 
 PLAN=asp-tasksapp-prod
 WEBAPP=tboyd-app-tasksapp-prod            # must be globally unique (*.azurewebsites.net)
 KV=tboyd-kv-tasksapp-prod                 # must be globally unique, 3-24 chars
 SWA=swa-tasksapp-prod    
+
+#secrets
+SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
+JWT_SIGNING_KEY="" # openssl rand -base64 32
 
 # =============================================================================
 ### UTILS
