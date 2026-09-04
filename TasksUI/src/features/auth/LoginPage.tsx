@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { useState } from "react";
 import { useLogin } from "./useMutateAuth";
 import { useNavigate } from "react-router";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "./PasswordInput";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -34,21 +35,27 @@ function LoginPage() {
     <>
       <h1>Login page</h1>
       <>
-        <InputGroup className="max-w-xs">
-          <InputGroupInput
+        <div>
+          <Input
+            className="max-w-xs"
             placeholder="Enter email"
             onChange={(e) => setEmail(e.target.value)}
           />
-          <InputGroupInput
+        </div>
+        <div>
+          <PasswordInput
             placeholder="Enter password"
+            value={password}
             onKeyDown={handleKeyDown}
             onChange={(e) => setPassword(e.target.value)}
           />
-        </InputGroup>
-        <div>
-          <Button variant="outline" onClick={handleLogin}>
-            Login
-          </Button>
+        </div>
+        <div className="mt-4">
+          <div className="mx-auto flex max-w-xs justify-end">
+            <Button variant="outline" onClick={handleLogin}>
+              Login
+            </Button>
+          </div>
         </div>
       </>
     </>
