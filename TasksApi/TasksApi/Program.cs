@@ -125,6 +125,7 @@ builder.Services.AddCors(options =>
     {
         if (builder.Environment.IsDevelopment())
         {
+            // Allow any requests from local machine (loopback origin/port)
             policy.SetIsOriginAllowed(origin =>
                     Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback)
                   .AllowAnyHeader()
