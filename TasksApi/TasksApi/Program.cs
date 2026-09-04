@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TasksApi.Data;
 using TasksApi.Infrastructure.Authentication;
+using TasksApi.Infrastructure.ErrorHandling;
 using TasksApi.Infrastructure.Security;
 using TasksApi.Models;
 using TasksApi.Services;
@@ -19,6 +20,7 @@ builder.Services.AddControllers();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddExceptionHandler<DatabaseWarmingUpExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 if (!builder.Environment.IsDevelopment())
@@ -28,10 +30,13 @@ if (!builder.Environment.IsDevelopment())
 }
 var connBuilder = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"))
 {
-    Password = builder.Configuration["Db:SaPassword"]
+    Password = builder.Configuration["Db:SaPassword"],
+    // Set higher connectiontimeout to improve cold starts
+    ConnectTimeout = 60
 };
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connBuilder.ConnectionString, sqlOptions => sqlOptions.EnableRetryOnFailure()));
+    options.UseSqlServer(connBuilder.ConnectionString, sqlOptions =>
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null)));
 
 builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection("Identity"));
 
