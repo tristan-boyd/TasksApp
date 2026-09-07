@@ -7,10 +7,9 @@ resource "azurerm_key_vault" "keyvault" {
   sku_name                   = "standard"
 }
 resource "azurerm_role_assignment" "tf_kv_secrets_user" {
-  scope                            = azurerm_key_vault.keyvault.id
-  role_definition_name             = "Key Vault Secrets User"
-  principal_id                     = data.azurerm_client_config.current.object_id
-  skip_service_principal_aad_check = true
+  scope                = azurerm_key_vault.keyvault.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = data.azurerm_client_config.current.object_id
 }
 resource "azurerm_role_assignment" "kv_secrets_user_webapp" {
   scope                            = azurerm_key_vault.keyvault.id
