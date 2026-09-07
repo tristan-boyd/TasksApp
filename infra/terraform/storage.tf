@@ -12,3 +12,16 @@ resource "azurerm_mssql_server" "sqlserver" {
   administrator_login_password_wo         = ephemeral.azurerm_key_vault_secret.sql_admin_password.value
   administrator_login_password_wo_version = var.keyvault_sql_admin_password_version
 }
+
+resource "azurerm_mssql_firewall_rule" "sqlserver_firewall_rule" {
+  name             = var.sql_firewall_rule_name
+  server_id        = azurerm_mssql_server.sqlserver.id
+  start_ip_address = "0.0.0.0"
+  end_ip_address   = "0.0.0.0"
+}
+
+resource "azurerm_mssql_database" "db" {
+  name                 = var.sql_db_name
+  server_id            = azurerm_mssql_server.sqlserver.id
+  storage_account_type = "Local"
+}

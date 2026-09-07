@@ -10,7 +10,10 @@ variable "swa_location" {
 variable "sql_server_name" {
   default = "tboyd-sql-tasksapp-prod"
 }
-variable "sql_db" {
+variable "sql_firewall_rule_name" {
+  default = "AllowAzureServices"
+}
+variable "sql_db_name" {
   default = "sqldb-tasksapp"
 }
 variable "sql_admin_user" {
