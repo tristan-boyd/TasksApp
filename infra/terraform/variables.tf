@@ -16,7 +16,7 @@ variable "sql_db" {
 variable "sql_admin_user" {
   default = "sqladmin"
 }
-variable "app_service_plan" {
+variable "app_service_plan_name" {
   default = "asp-tasksapp-prod"
 }
 variable "web_app_name" {
@@ -27,4 +27,11 @@ variable "key_vault_name" {
 }
 variable "swa_name" {
   default = "swa-tasksapp-prod"
+}
+variable "keyvault_sql_admin_password_name" {
+  default = "Db--SaPassword"
+}
+# to be incremented if the KV secret is ever rotated
+variable "keyvault_sql_admin_password_version" {
+  default = 0
 }
