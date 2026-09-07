@@ -74,6 +74,34 @@ dotnet ef database update \
   --connection "Server=tcp:$SQL_SERVER.database.windows.net,1433;Initial Catalog=$SQL_DB;Persist Security Info=False;User ID=$SQL_ADMIN_USER;Password=$SQL_ADMIN_PASSWORD;MultipleActiveResultSets=False;Encrypt=true;TrustServerCertificate=False;Connection Timeout=30;"
 
 # =============================================================================
+### TERRAFORM BACKEND SETUP
+# =============================================================================
+
+RG=rg-tasksapp-prod
+STORAGE_ACCOUNT_NAME=tfstatestoragetboyd
+CONTAINER_NAME=tfstate
+
+# Create storage account
+az storage account create --resource-group $RG --name $STORAGE_ACCOUNT_NAME --sku Standard_LRS --encryption-services blob
+
+# Create blob container
+az storage container create --name $CONTAINER_NAME --account-name $STORAGE_ACCOUNT_NAME
+
+# required for terraform init
+# grant signed in azure account get blob access
+MY_OBJECT_ID=$(az ad signed-in-user show --query id -o tsv)
+STORAGE_ACCOUNT_ID=$(az storage account show \
+  --name $STORAGE_ACCOUNT_NAME \
+  --resource-group $RG \
+  --query id -o tsv)
+
+az role assignment create \
+  --role "Storage Blob Data Contributor" \
+  --assignee-object-id $MY_OBJECT_ID \
+  --assignee-principal-type User \
+  --scope $STORAGE_ACCOUNT_ID
+
+# =============================================================================
 ### SETUP ONCE OFF
 # =============================================================================
 
@@ -115,7 +143,7 @@ az sql server create \
   --name $SQL_SERVER --resource-group $RG --location $LOCATION \
   --admin-user $SQL_ADMIN_USER --admin-password "$SQL_ADMIN_PASSWORD"
 
-# lets Azure-hosted resources (your App Service) reach the server
+# let the API reach the server
 az sql server firewall-rule create \
   --resource-group $RG --server $SQL_SERVER --name AllowAzureServices \
   --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
