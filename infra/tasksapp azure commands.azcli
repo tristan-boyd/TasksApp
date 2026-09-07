@@ -156,6 +156,11 @@ az role assignment create \
 az webapp config appsettings set \
   --name $WEBAPP --resource-group $RG \
   --settings "KeyVault__Uri=https://$KV.vault.azure.net/"
+
+# build and add database connection string to webapp settings
+az webapp config appsettings set \
+  --name $WEBAPP --resource-group $RG \
+  --settings "ConnectionStrings__DefaultConnection=Server=tcp:$SQL_SERVER.database.windows.net,1433;Database=$SQL_DB;User ID=$SQL_ADMIN_USER;Encrypt=true;"
 # --------------------
 
 # create keyvault and register secrets
@@ -187,11 +192,6 @@ az keyvault secret set \
 az keyvault secret set \
   --vault-name $KV --name "Jwt--SigningKey" --value "$JWT_SIGNING_KEY"
 
-## should be with appserice logic
-# build and add database connection string to webapp settings
-az webapp config appsettings set \
-  --name $WEBAPP --resource-group $RG \
-  --settings "ConnectionStrings__DefaultConnection=Server=tcp:$SQL_SERVER.database.windows.net,1433;Database=$SQL_DB;User ID=$SQL_ADMIN_USER;Encrypt=true;"
 # --------------------
 
 # create static web app
