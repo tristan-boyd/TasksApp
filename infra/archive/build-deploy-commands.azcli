@@ -17,6 +17,12 @@ WEBAPP=tboyd-app-tasksapp-prod            # must be globally unique (*.azurewebs
 KV=tboyd-kv-tasksapp-prod                 # must be globally unique, 3-24 chars
 SWA=swa-tasksapp-prod    
 
+STORAGE_ACCOUNT_NAME=tfstatestoragetboyd
+CONTAINER_NAME=tfstate
+
+UI_DIR=TasksUI
+BUILD_DIR=TasksUI/dist
+
 #secrets
 SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
 JWT_SIGNING_KEY="" # openssl rand -base64 32
@@ -26,8 +32,6 @@ JWT_SIGNING_KEY="" # openssl rand -base64 32
 # =============================================================================
 
 # Sync the SqlServer firewall rule to your current IP (works behind VPN)
-RG=rg-tasksapp-prod
-SQL_SERVER=tboyd-sql-tasksapp-prod 
 MY_IP=$(curl -s ifconfig.me)
 az sql server firewall-rule delete \
   --resource-group $RG --server $SQL_SERVER --name AllowMyIP 2>/dev/null
@@ -58,12 +62,6 @@ az sql db show-connection-string \
   --client ado.net
 
 # Set pw via kv and use in connection string
-RG=rg-tasksapp-prod
-KV=tboyd-kv-tasksapp-prod
-SQL_SERVER=tboyd-sql-tasksapp-prod
-SQL_DB=sqldb-tasksapp
-SQL_ADMIN_USER=sqladmin
-
 SQL_ADMIN_PASSWORD=$(az keyvault secret show \
   --vault-name $KV --name "Db--SaPassword" \
   --query value -o tsv)
@@ -76,10 +74,6 @@ dotnet ef database update \
 # =============================================================================
 ### TERRAFORM BACKEND SETUP
 # =============================================================================
-
-RG=rg-tasksapp-prod
-STORAGE_ACCOUNT_NAME=tfstatestoragetboyd
-CONTAINER_NAME=tfstate
 
 # Create storage account
 az storage account create --resource-group $RG --name $STORAGE_ACCOUNT_NAME --sku Standard_LRS --encryption-services blob
@@ -125,19 +119,11 @@ fi
 # --------------------
 
 # create resource group
-RG=rg-tasksapp-prod
-LOCATION=australiaeast
 echo "Creating resource group: $RG in location: $LOCATION"
 az group create --name $RG --location $LOCATION
 # --------------------
 
 # create SQL logical server + free-tier database
-RG=rg-tasksapp-prod
-LOCATION=australiaeast
-SQL_SERVER=tboyd-sql-tasksapp-prod
-SQL_DB=sqldb-tasksapp
-SQL_ADMIN_USER=sqladmin
-SQL_ADMIN_PASSWORD=""
 
 az sql server create \
   --name $SQL_SERVER --resource-group $RG --location $LOCATION \
@@ -162,10 +148,6 @@ az sql db create \
 # --------------------
 
 # create appservice plan
-RG=rg-tasksapp-prod
-LOCATION=australiaeast
-PLAN=asp-tasksapp-prod
-WEBAPP=tboyd-app-tasksapp-prod    
 az appservice plan create \
   --name $PLAN --resource-group $RG --location $LOCATION --sku F1 --is-linux
 
@@ -192,17 +174,6 @@ az webapp config appsettings set \
 # --------------------
 
 # create keyvault and register secrets
-RG=rg-tasksapp-prod
-LOCATION=australiaeast
-KV=tboyd-kv-tasksapp-prod
-SWA=swa-tasksapp-prod
-SQL_ADMIN_USER=sqladmin
-SQL_ADMIN_PASSWORD=""
-JWT_SIGNING_KEY="" 
-SQL_SERVER=tboyd-sql-tasksapp-prod
-SQL_DB=sqldb-tasksapp
-SQL_ADMIN_USER=sqladmin
-
  az keyvault create \
    --name $KV --resource-group $RG --location $LOCATION \
    --enable-rbac-authorization true
@@ -223,11 +194,6 @@ az keyvault secret set \
 # --------------------
 
 # create static web app
-RG=rg-tasksapp-prod
-SWA=swa-tasksapp-prod
-SWA_LOCATION=eastasia
-WEBAPP=tboyd-app-tasksapp-prod
-
 az staticwebapp create \
   --name $SWA --resource-group $RG --location $SWA_LOCATION --sku Free
 
@@ -236,12 +202,6 @@ az staticwebapp create \
 # =============================================================================
 
 #Build and deploy API
-RG=rg-tasksapp-prod
-WEBAPP=tboyd-app-tasksapp-prod
-PROJECT=TasksApi/TasksApi/TasksApi.csproj
-PUBLISH_DIR=TasksApi/TasksApi/bin/Release/publish
-ZIP_PATH=TasksApi/TasksApi/bin/Release/publish.zip
-
 # clean previous publish output
 rm -rf "$PUBLISH_DIR" "$ZIP_PATH"
 
@@ -261,11 +221,6 @@ az webapp log tail --resource-group $RG --name $WEBAPP
 # --------------------
 
 #Build and deploy frontend (SWA)
-RG=rg-tasksapp-prod
-SWA=swa-tasksapp-prod
-UI_DIR=TasksUI
-BUILD_DIR=TasksUI/dist
-
 # install deps + build (tsc -b && vite build)
 (cd "$UI_DIR" && pnpm install --frozen-lockfile && pnpm run build)
 
