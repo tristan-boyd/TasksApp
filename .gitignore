@@ -73,6 +73,7 @@ dist-ssr
 
 # MacOS
 .DS_Store
+.envrc
 
 # SQLite temporary files and database
 *.db-shm
