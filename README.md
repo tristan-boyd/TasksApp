@@ -79,6 +79,15 @@ dotnet run
 pnpm run dev
 ```
 
+### Terraform
+
+```
+# create a local envrc to use local credentials accessing backend
+printf "export ARM_USE_CLI=true" > /infra/terraform/.envrc
+
+# run any commands with directory, e.g.
+terraform -chdir=infra/terraform plan
+
 ## Todo (unsorted)
 
 - ALL: on error return BFF returns error code, UI looks up error message and shows
@@ -96,3 +105,4 @@ pnpm run dev
 Tristan Boyd
 
 Project Link: [https://github.com/tristan-boyd/TasksApp](https://github.com/tristan-boyd/TasksApp)
+```
