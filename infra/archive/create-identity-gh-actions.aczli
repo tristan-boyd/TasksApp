@@ -1,0 +1,41 @@
+#!/bin/zsh
+
+# =============================================================================
+### GITHUB ACTIONS IDENTITY - API
+# =============================================================================
+
+RG=rg-tasksapp-prod
+UMI_NAME=github-actions-umi-api
+REPO_OWNER=tristan-boyd
+REPO_NAME=TasksApp
+REPO_ENV=Production
+CREDENTIAL_NAME=github-actions-federated
+WEBAPP=tboyd-app-tasksapp-prod
+ROLE="Website Contributor"
+
+# create UMI
+az identity create \
+  --resource-group $RG \
+  --name $UMI_NAME \
+  --location australiaeast
+
+#create federated identity credential
+az identity federated-credential create \
+  --resource-group $RG \
+  --identity-name $UMI_NAME \
+  --name $CREDENTIAL_NAME \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject "repo:${REPO_OWNER}/${REPO_NAME}:environment:${REPO_ENV}" \
+  --audiences "api://AzureADTokenExchange"
+
+# Get the Principal ID of the UMI
+PRINCIPAL_ID=$(az identity show --resource-group $RG --name $UMI_NAME --query principalId --output tsv)
+SCOPE=$(az webapp show --resource-group $RG --name $WEBAPP --query id --output tsv)
+
+# Assign Contributor role to the resource group
+az role assignment create \
+  --role $ROLE \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $SCOPE 
+# --------------------
