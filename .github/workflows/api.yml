@@ -48,7 +48,7 @@ jobs:
           path: ${{env.DOTNET_ROOT}}/TasksApiPublish
 
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event.pull_request.merged == true
     permissions:
       id-token: write
       contents: none
