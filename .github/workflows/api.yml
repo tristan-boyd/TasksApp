@@ -1,0 +1,80 @@
+name: Build and deploy ASP.Net Core app to an Azure Web App
+
+env:
+  RESOURCE_GROUP_NAME: rg-tasksapp-prod
+  AZURE_WEBAPP_NAME: tboyd-app-tasksapp-prod
+  AZURE_WEBAPP_PACKAGE_PATH: "."
+  AZURE_CLIENT_ID: ed6245cf-15d8-4a4a-9954-f10fa918791d
+
+# vars in GitHub
+# AZURE_TENANT_ID: stored in GitHub
+# AZURE_SUBSCRIPTION_ID: stored in GitHub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TasksApi/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "TasksApi/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./TasksApi
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore
+      - name: Test
+        run: dotnet test --no-build --verbosity normal
+      - name: Publish
+        run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/TasksApiPublish
+      - name: Upload artifact for deployment job
+        uses: actions/upload-artifact@v4
+        with:
+          name: TasksApi
+          path: ${{env.DOTNET_ROOT}}/TasksApiPublish
+
+  deploy:
+    if: github.event_name == 'push'
+    permissions:
+      id-token: write
+      contents: none
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: "Production"
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+
+    steps:
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: TasksApi
+
+      - name: Deploy to Azure Web App
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v2
+        with:
+          resource-group-name: ${{ env.RESOURCE_GROUP_NAME }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
