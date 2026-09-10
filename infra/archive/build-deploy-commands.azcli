@@ -23,6 +23,10 @@ CONTAINER_NAME=tfstate
 UI_DIR=TasksUI
 BUILD_DIR=TasksUI/dist
 
+PROJECT=TasksApi/TasksApi/TasksApi.csproj
+PUBLISH_DIR=TasksApi/TasksApi/bin/Release/publish
+ZIP_PATH=TasksApi/TasksApi/bin/Release/publish.zip
+
 #secrets
 SQL_ADMIN_PASSWORD="" # openssl rand -base64 24
 JWT_SIGNING_KEY="" # openssl rand -base64 32
@@ -31,6 +35,11 @@ JWT_SIGNING_KEY="" # openssl rand -base64 32
 ### UTILS
 # =============================================================================
 
+# Access webapp appsettings in config
+az webapp config appsettings list \
+  --name tboyd-app-tasksapp-prod \
+  --resource-group rg-tasksapp-prod  
+
 # Sync the SqlServer firewall rule to your current IP (works behind VPN)
 MY_IP=$(curl -s ifconfig.me)
 az sql server firewall-rule delete \
@@ -38,6 +47,7 @@ az sql server firewall-rule delete \
 az sql server firewall-rule create \
   --resource-group $RG --server $SQL_SERVER --name AllowMyIP \
   --start-ip-address $MY_IP --end-ip-address $MY_IP
+# --------------------
 
 # Get webapp's address for CORS config
 az staticwebapp show \
@@ -45,12 +55,14 @@ az staticwebapp show \
   --resource-group rg-tasksapp-prod \
   --query "defaultHostname" \
   --output tsv
+# --------------------
 
 # Get keyvault's URL for config
 az keyvault show \
   --name tboyd-kv-tasksapp-prod \
   --resource-group rg-tasksapp-prod \
   --query "properties.vaultUri"
+# --------------------
 
 # Database update
 # Run migrations locally then update server database
@@ -60,16 +72,19 @@ az sql db show-connection-string \
   --server tboyd-sql-tasksapp-prod \
   --name sqldb-tasksapp \
   --client ado.net
+# --------------------
 
 # Set pw via kv and use in connection string
 SQL_ADMIN_PASSWORD=$(az keyvault secret show \
   --vault-name $KV --name "Db--SaPassword" \
   --query value -o tsv)
+# --------------------
 
 dotnet ef database update \
   --project TasksApi/TasksApi/TasksApi.csproj \
   --startup-project TasksApi/TasksApi/TasksApi.csproj \
   --connection "Server=tcp:$SQL_SERVER.database.windows.net,1433;Initial Catalog=$SQL_DB;Persist Security Info=False;User ID=$SQL_ADMIN_USER;Password=$SQL_ADMIN_PASSWORD;MultipleActiveResultSets=False;Encrypt=true;TrustServerCertificate=False;Connection Timeout=30;"
+# --------------------
 
 # =============================================================================
 ### TERRAFORM BACKEND SETUP
