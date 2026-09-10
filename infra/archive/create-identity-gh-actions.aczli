@@ -39,3 +39,11 @@ az role assignment create \
   --assignee-principal-type ServicePrincipal \
   --scope $SCOPE 
 # --------------------
+
+# Get details of existing identity
+az identity show \
+--resource-group $RG \
+--name $UMI_NAME \
+--query clientId \
+--output tsv
+# --------------------
