@@ -17,6 +17,7 @@ on:
       - "TasksApi/**"
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, closed]
     paths:
       - "TasksApi/**"
 
