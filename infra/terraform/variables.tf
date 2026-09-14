@@ -38,3 +38,13 @@ variable "keyvault_sql_admin_password_name" {
 variable "keyvault_sql_admin_password_version" {
   default = 0
 }
+# The object (principal) ID of the github-actions-umi-terraform managed identity
+# is fixed on purpose: using data.azurerm_client_config.current.object_id here
+# ties the role assignment to whoever is currently running terraform, which
+# flips between local users and CI and forces a destroy/recreate + 403 on the
+# ephemeral key vault read. 
+# This should be updated to only allow terraform to run via CI/CD but is kept 
+# hardcoded for my personal ease of development.
+variable "terraform_identity_principal_id" {
+  default = "d105ae0c-d58c-44bf-a265-6d8b6a1a8c3a"
+}

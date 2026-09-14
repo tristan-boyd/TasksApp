@@ -9,7 +9,7 @@ resource "azurerm_key_vault" "keyvault" {
 resource "azurerm_role_assignment" "tf_kv_secrets_user" {
   scope                = azurerm_key_vault.keyvault.id
   role_definition_name = "Key Vault Secrets User"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = var.terraform_identity_principal_id
 }
 resource "azurerm_role_assignment" "kv_secrets_user_webapp" {
   scope                            = azurerm_key_vault.keyvault.id

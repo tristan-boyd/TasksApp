@@ -1,6 +1,7 @@
 ephemeral "azurerm_key_vault_secret" "sql_admin_password" {
   key_vault_id = azurerm_key_vault.keyvault.id
   name         = var.keyvault_sql_admin_password_name
+  depends_on   = [azurerm_role_assignment.tf_kv_secrets_user]
 }
 
 resource "azurerm_mssql_server" "sqlserver" {
