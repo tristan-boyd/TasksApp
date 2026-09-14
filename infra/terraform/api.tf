@@ -26,6 +26,21 @@ resource "azurerm_linux_web_app" "webapp" {
     KeyVault__Uri                        = azurerm_key_vault.keyvault.vault_uri
     ConnectionStrings__DefaultConnection = "Server=tcp:${azurerm_mssql_server.sqlserver.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.db.name};User ID=${azurerm_mssql_server.sqlserver.administrator_login};Encrypt=true;"
   }
+  logs {
+    detailed_error_messages = false
+    failed_request_tracing  = false
+
+    application_logs {
+      file_system_level = "Error"
+    }
+
+    http_logs {
+      file_system {
+        retention_in_days = 3
+        retention_in_mb   = 100
+      }
+    }
+  }
 }
 
 
