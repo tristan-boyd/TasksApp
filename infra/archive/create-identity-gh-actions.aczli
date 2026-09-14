@@ -47,3 +47,73 @@ az identity show \
 --query clientId \
 --output tsv
 # --------------------
+
+# =============================================================================
+### GITHUB ACTIONS IDENTITY - TERRAFORM
+# =============================================================================
+
+RG=rg-tasksapp-prod
+UMI_NAME=github-actions-umi-terraform
+REPO_OWNER=tristan-boyd
+REPO_NAME=TasksApp
+REPO_ENV=Production
+CREDENTIAL_NAME=github-actions-federated
+LOCATION=australiaeast
+ROLE="Contributor"
+KV=tboyd-kv-tasksapp-prod
+STORAGE_ACCOUNT_NAME=tfstatestoragetboyd
+
+# # create UMI
+# az identity create \
+#   --resource-group $RG \
+#   --name $UMI_NAME \
+#   --location australiaeast
+
+# #create federated identity credential
+# az identity federated-credential create \
+#   --resource-group $RG \
+#   --identity-name $UMI_NAME \
+#   --name $CREDENTIAL_NAME \
+#   --issuer https://token.actions.githubusercontent.com \
+#   --subject "repo:${REPO_OWNER}/${REPO_NAME}:environment:${REPO_ENV}" \
+#   --audiences "api://AzureADTokenExchange"
+
+# Get the Principal ID of the UMI and the relevant scopes
+PRINCIPAL_ID=$(az identity show --resource-group $RG --name $UMI_NAME --query principalId --output tsv)
+SCOPE=$(az group show --name $RG --query id --output tsv)
+KVSCOPE=$(az keyvault show --name $KV --query id --output tsv)
+STORAGESCOPE=$(az storage account show \
+  --name $STORAGE_ACCOUNT_NAME \
+  --resource-group $RG \
+  --query id -o tsv)
+
+# Assign general Contributor role
+az role assignment create \
+  --role $ROLE \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $SCOPE
+
+# Assign Manage access/ RBAC role
+az role assignment create \
+  --role "User Access Administrator" \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $KVSCOPE
+# --------------------
+
+# Assign storage access permissions for terraform azuremc  backend
+az role assignment create \
+  --role "Storage Blob Data Contributor" \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $STORAGESCOPE
+# --------------------
+
+# Get details of existing identity
+az identity show \
+--resource-group $RG \
+--name $UMI_NAME \
+--query clientId \
+--output tsv
+# --------------------
