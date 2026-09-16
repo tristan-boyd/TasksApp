@@ -238,7 +238,6 @@ jobs:
     name: "Run DB Migration"
     needs: [changes, api-build]
     if: |
-      needs.changes.outputs.migrations == 'true' &&
       (github.event_name == 'push' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     environment: Production
