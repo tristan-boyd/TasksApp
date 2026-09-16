@@ -12,6 +12,8 @@ REPO_ENV=Production
 CREDENTIAL_NAME=github-actions-federated
 WEBAPP=tboyd-app-tasksapp-prod
 ROLE="Website Contributor"
+SQL_SERVER_NAME=tboyd-sql-tasksapp-prod
+KV=tboyd-kv-tasksapp-prod
 
 # create UMI
 az identity create \
@@ -31,6 +33,8 @@ az identity federated-credential create \
 # Get the Principal ID of the UMI
 PRINCIPAL_ID=$(az identity show --resource-group $RG --name $UMI_NAME --query principalId --output tsv)
 SCOPE=$(az webapp show --resource-group $RG --name $WEBAPP --query id --output tsv)
+SQLSCOPE=$(az sql server show --resource-group $RG --name $SQL_SERVER_NAME --query id --output tsv)
+KVSCOPE=$(az keyvault show --name $KV --query id --output tsv)
 
 # Assign Contributor role to the resource group
 az role assignment create \
@@ -40,7 +44,23 @@ az role assignment create \
   --scope $SCOPE 
 # --------------------
 
-# Get details of existing identity
+# Allow managing firewall rules on the SQL server (no data-plane DB access)
+az role assignment create \
+  --role "SQL Server Contributor" \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $SQLSCOPE
+# --------------------
+
+# Allow reading the SA password secret to build the migration connection string
+az role assignment create \
+  --role "Key Vault Secrets User" \
+  --assignee-object-id $PRINCIPAL_ID \
+  --assignee-principal-type ServicePrincipal \
+  --scope $KVSCOPE
+# --------------------
+
+# Get the clientId of the identity
 az identity show \
 --resource-group $RG \
 --name $UMI_NAME \
@@ -63,20 +83,20 @@ ROLE="Contributor"
 KV=tboyd-kv-tasksapp-prod
 STORAGE_ACCOUNT_NAME=tfstatestoragetboyd
 
-# # create UMI
-# az identity create \
-#   --resource-group $RG \
-#   --name $UMI_NAME \
-#   --location australiaeast
+# create UMI
+az identity create \
+  --resource-group $RG \
+  --name $UMI_NAME \
+  --location australiaeast
 
-# #create federated identity credential
-# az identity federated-credential create \
-#   --resource-group $RG \
-#   --identity-name $UMI_NAME \
-#   --name $CREDENTIAL_NAME \
-#   --issuer https://token.actions.githubusercontent.com \
-#   --subject "repo:${REPO_OWNER}/${REPO_NAME}:environment:${REPO_ENV}" \
-#   --audiences "api://AzureADTokenExchange"
+#create federated identity credential
+az identity federated-credential create \
+  --resource-group $RG \
+  --identity-name $UMI_NAME \
+  --name $CREDENTIAL_NAME \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject "repo:${REPO_OWNER}/${REPO_NAME}:environment:${REPO_ENV}" \
+  --audiences "api://AzureADTokenExchange"
 
 # Get the Principal ID of the UMI and the relevant scopes
 PRINCIPAL_ID=$(az identity show --resource-group $RG --name $UMI_NAME --query principalId --output tsv)
