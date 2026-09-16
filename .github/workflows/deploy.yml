@@ -211,6 +211,23 @@ jobs:
         run: dotnet build --no-restore
       - name: Test
         run: dotnet test --no-build --verbosity normal
+
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 10.0.11
+      - name: Build migration bundle
+        run: >
+          dotnet ef migrations bundle
+          --project TasksApi/TasksApi.csproj
+          --configuration Release
+          --self-contained
+          --target-runtime linux-x64
+          --output ${{ github.workspace }}/efbundle
+      - name: Upload migration bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: efbundle
+          path: ${{ github.workspace }}/efbundle
+
       - name: Publish
         run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/TasksApiPublish
       - name: Upload artifact for deployment job
