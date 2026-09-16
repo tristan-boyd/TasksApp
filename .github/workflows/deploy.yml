@@ -15,6 +15,11 @@ env:
 
 on:
   push:
+    branches: [main]
+    paths:
+      - "infra/terraform/**"
+      - "TasksApi/**"
+      - "TasksUI/**"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, closed]
@@ -237,7 +242,12 @@ jobs:
   api-migrate:
     name: "Run DB Migration"
     needs: [changes, api-build]
-    if: always()
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      needs.api-build.result == 'success' &&
+      needs.changes.outputs.migrations == 'true' &&
+      (github.event_name == 'push' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     environment: Production
     permissions:
@@ -297,7 +307,6 @@ jobs:
     needs: [changes, api-build, api-migrate]
     if: |
       always() &&
-      false &&
       needs.changes.outputs.api == 'true' &&
       (needs.api-migrate.result == 'success' || needs.api-migrate.result == 'skipped') &&
       (github.event_name == 'push' || github.event.pull_request.merged == true)
