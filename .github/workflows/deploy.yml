@@ -238,7 +238,6 @@ jobs:
     name: "Run DB Migration"
     needs: [changes, api-build]
     runs-on: ubuntu-latest
-    environment: Production
     permissions:
       id-token: write
       contents: none
