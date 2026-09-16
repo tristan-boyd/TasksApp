@@ -1,13 +1,15 @@
-name: Build, Test and Deploy TasksApp
-
-# vars in GitHub
-# AZURE_TENANT_ID: stored in GitHub
-# AZURE_SUBSCRIPTION_ID: stored in GitHub
+name: Build, Test and Deploy
 
 env:
   RESOURCE_GROUP_NAME: rg-tasksapp-prod
   AZURE_WEBAPP_NAME: tboyd-app-tasksapp-prod
   AZURE_WEBAPP_PACKAGE_PATH: "."
+  SQL_SERVER_NAME: tboyd-sql-tasksapp-prod
+  SQL_DB_NAME: sqldb-tasksapp
+  SQL_ADMIN_USER: sqladmin
+  KEYVAULT_NAME: tboyd-kv-tasksapp-prod
+  AZURE_TENANT_ID: d7cc3203-297f-4f28-a12e-f7d495ee6695
+  AZURE_SUBSCRIPTION_ID: 0a8d10c2-a2fc-40eb-a357-f8d81fabaefa
   API_AZURE_CLIENT_ID: ed6245cf-15d8-4a4a-9954-f10fa918791d
   TERRAFORM_AZURE_CLIENT_ID: 9c97a3b6-dc1c-4cf3-9a4e-77acb841483b
 
@@ -77,8 +79,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.TERRAFORM_AZURE_CLIENT_ID }}
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -168,8 +170,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.TERRAFORM_AZURE_CLIENT_ID }}
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -232,8 +234,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.API_AZURE_CLIENT_ID }}
 
       - name: Download artifact from build job
