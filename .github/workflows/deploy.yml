@@ -48,9 +48,9 @@ jobs:
             terraform:
               - 'infra/terraform/**'
             api:
-              - '**'
+              - 'TasksApi/**'
             migrations:
-              - '**'
+              - 'TasksApi/TasksApi/Migrations/**'
             ui:
               - 'TasksUI/**'
 
@@ -237,8 +237,6 @@ jobs:
   api-migrate:
     name: "Run DB Migration"
     needs: [changes, api-build]
-    if: |
-      (github.event_name == 'push' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     environment: Production
     permissions:
