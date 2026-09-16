@@ -1,23 +1,20 @@
-name: Build, Test and Deploy TasksApp
-
-# vars in GitHub
-# AZURE_TENANT_ID: stored in GitHub
-# AZURE_SUBSCRIPTION_ID: stored in GitHub
+name: Build, Test and Deploy
 
 env:
   RESOURCE_GROUP_NAME: rg-tasksapp-prod
   AZURE_WEBAPP_NAME: tboyd-app-tasksapp-prod
   AZURE_WEBAPP_PACKAGE_PATH: "."
+  SQL_SERVER_NAME: tboyd-sql-tasksapp-prod
+  SQL_DB_NAME: sqldb-tasksapp
+  SQL_ADMIN_USER: sqladmin
+  KEYVAULT_NAME: tboyd-kv-tasksapp-prod
+  AZURE_TENANT_ID: d7cc3203-297f-4f28-a12e-f7d495ee6695
+  AZURE_SUBSCRIPTION_ID: 0a8d10c2-a2fc-40eb-a357-f8d81fabaefa
   API_AZURE_CLIENT_ID: ed6245cf-15d8-4a4a-9954-f10fa918791d
   TERRAFORM_AZURE_CLIENT_ID: 9c97a3b6-dc1c-4cf3-9a4e-77acb841483b
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "infra/terraform/**"
-      - "TasksApi/**"
-      - "TasksUI/**"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, closed]
@@ -38,6 +35,7 @@ jobs:
     outputs:
       terraform: ${{ steps.filter.outputs.terraform }}
       api: ${{ steps.filter.outputs.api }}
+      migrations: ${{ steps.filter.outputs.migrations }}
       ui: ${{ steps.filter.outputs.ui }}
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +48,9 @@ jobs:
             terraform:
               - 'infra/terraform/**'
             api:
-              - 'TasksApi/**'
+              - '**'
+            migrations:
+              - '**'
             ui:
               - 'TasksUI/**'
 
@@ -77,8 +77,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.TERRAFORM_AZURE_CLIENT_ID }}
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -168,8 +168,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.TERRAFORM_AZURE_CLIENT_ID }}
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -209,6 +209,23 @@ jobs:
         run: dotnet build --no-restore
       - name: Test
         run: dotnet test --no-build --verbosity normal
+
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 10.0.11
+      - name: Build migration bundle
+        run: >
+          dotnet ef migrations bundle
+          --project TasksApi/TasksApi.csproj
+          --configuration Release
+          --self-contained
+          --target-runtime linux-x64
+          --output ${{ github.workspace }}/efbundle
+      - name: Upload migration bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: efbundle
+          path: ${{ github.workspace }}/efbundle
+
       - name: Publish
         run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/TasksApiPublish
       - name: Upload artifact for deployment job
@@ -217,10 +234,75 @@ jobs:
           name: TasksApi
           path: ${{env.DOTNET_ROOT}}/TasksApiPublish
 
+  api-migrate:
+    name: "Run DB Migration"
+    needs: [changes, api-build]
+    if: |
+      needs.changes.outputs.migrations == 'true' &&
+      (github.event_name == 'push' || github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    environment: Production
+    permissions:
+      id-token: write
+      contents: none
+    steps:
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ env.API_AZURE_CLIENT_ID }}
+
+      - name: Download migration bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: efbundle
+
+      - name: Run migration with temporary firewall access
+        run: |
+          set -euo pipefail
+          chmod +x ./efbundle
+
+          RULE_NAME="gha-${{ github.run_id }}-${{ github.run_attempt }}"
+          RUNNER_IP=$(curl -s https://api.ipify.org)
+
+          cleanup() {
+            az sql server firewall-rule delete \
+              --resource-group "$RESOURCE_GROUP_NAME" \
+              --server "$SQL_SERVER_NAME" \
+              --name "$RULE_NAME" || true
+          }
+          trap cleanup EXIT
+
+          az sql server firewall-rule create \
+            --resource-group "$RESOURCE_GROUP_NAME" \
+            --server "$SQL_SERVER_NAME" \
+            --name "$RULE_NAME" \
+            --start-ip-address "$RUNNER_IP" \
+            --end-ip-address "$RUNNER_IP"
+
+          SQL_PASSWORD=$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name Db--SaPassword --query value -o tsv)
+          CONNECTION_STRING="Server=tcp:${SQL_SERVER_NAME}.database.windows.net,1433;Database=${SQL_DB_NAME};User ID=${SQL_ADMIN_USER};Password=${SQL_PASSWORD};Encrypt=true;"
+
+          ./efbundle --connection "$CONNECTION_STRING"
+
+      - name: Ensure firewall rule removed
+        if: always()
+        run: |
+          az sql server firewall-rule delete \
+            --resource-group "$RESOURCE_GROUP_NAME" \
+            --server "$SQL_SERVER_NAME" \
+            --name "gha-${{ github.run_id }}-${{ github.run_attempt }}" || true
+
   api-deploy:
     name: "API Deploy"
-    needs: [changes, api-build]
-    if: needs.changes.outputs.api == 'true' && (github.event_name == 'push' || github.event.pull_request.merged == true)
+    needs: [changes, api-build, api-migrate]
+    if: |
+      always() &&
+      false &&
+      needs.changes.outputs.api == 'true' &&
+      (needs.api-migrate.result == 'success' || needs.api-migrate.result == 'skipped') &&
+      (github.event_name == 'push' || github.event.pull_request.merged == true)
     permissions:
       id-token: write
       contents: none
@@ -232,8 +314,8 @@ jobs:
       - name: Azure login
         uses: azure/login@v3
         with:
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
           client-id: ${{ env.API_AZURE_CLIENT_ID }}
 
       - name: Download artifact from build job
