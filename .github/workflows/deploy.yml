@@ -40,6 +40,7 @@ jobs:
     outputs:
       terraform: ${{ steps.filter.outputs.terraform }}
       api: ${{ steps.filter.outputs.api }}
+      migrations: ${{ steps.filter.outputs.migrations }}
       ui: ${{ steps.filter.outputs.ui }}
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +54,8 @@ jobs:
               - 'infra/terraform/**'
             api:
               - 'TasksApi/**'
+            migrations:
+              - 'TasksApi/TasksApi/Migrations/**'
             ui:
               - 'TasksUI/**'
 
@@ -236,10 +239,77 @@ jobs:
           name: TasksApi
           path: ${{env.DOTNET_ROOT}}/TasksApiPublish
 
+  api-migrate:
+    name: "Run DB Migration"
+    needs: [changes, api-build]
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      needs.api-build.result == 'success' &&
+      needs.changes.outputs.migrations == 'true' &&
+      (github.event_name == 'push' || github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    environment: Production
+    permissions:
+      id-token: write
+      contents: none
+    steps:
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ env.API_AZURE_CLIENT_ID }}
+
+      - name: Download migration bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: efbundle
+
+      - name: Run migration with temporary firewall access
+        run: |
+          set -euo pipefail
+          chmod +x ./efbundle
+
+          RULE_NAME="gha-${{ github.run_id }}-${{ github.run_attempt }}"
+          RUNNER_IP=$(curl -s https://api.ipify.org)
+
+          cleanup() {
+            az sql server firewall-rule delete \
+              --resource-group "$RESOURCE_GROUP_NAME" \
+              --server "$SQL_SERVER_NAME" \
+              --name "$RULE_NAME" || true
+          }
+          trap cleanup EXIT
+
+          az sql server firewall-rule create \
+            --resource-group "$RESOURCE_GROUP_NAME" \
+            --server "$SQL_SERVER_NAME" \
+            --name "$RULE_NAME" \
+            --start-ip-address "$RUNNER_IP" \
+            --end-ip-address "$RUNNER_IP"
+
+          SQL_PASSWORD=$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name Db--SaPassword --query value -o tsv)
+          CONNECTION_STRING="Server=tcp:${SQL_SERVER_NAME}.database.windows.net,1433;Database=${SQL_DB_NAME};User ID=${SQL_ADMIN_USER};Password=${SQL_PASSWORD};Encrypt=true;"
+
+          ./efbundle --connection "$CONNECTION_STRING"
+
+      - name: Ensure firewall rule removed
+        if: always()
+        run: |
+          az sql server firewall-rule delete \
+            --resource-group "$RESOURCE_GROUP_NAME" \
+            --server "$SQL_SERVER_NAME" \
+            --name "gha-${{ github.run_id }}-${{ github.run_attempt }}" || true
+
   api-deploy:
     name: "API Deploy"
-    needs: [changes, api-build]
-    if: needs.changes.outputs.api == 'true' && (github.event_name == 'push' || github.event.pull_request.merged == true)
+    needs: [changes, api-build, api-migrate]
+    if: |
+      always() &&
+      needs.changes.outputs.api == 'true' &&
+      (needs.api-migrate.result == 'success' || needs.api-migrate.result == 'skipped') &&
+      (github.event_name == 'push' || github.event.pull_request.merged == true)
     permissions:
       id-token: write
       contents: none
