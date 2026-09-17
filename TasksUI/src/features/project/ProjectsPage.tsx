@@ -4,6 +4,14 @@ import { useCreateProject } from "./useMutateProjects";
 import { useNavigate } from "react-router";
 import AddNewComponent from "./AddNewComponent";
 import { useState } from "react";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Button } from "@/components/ui/button";
 
 function ProjectsPage() {
   const navigate = useNavigate();
@@ -26,17 +34,33 @@ function ProjectsPage() {
   };
 
   return (
-    <>
-      <h1>Projects Page</h1>;
+    <div className="place-items-center">
+      <div className="mb-14">
+        <h1>Projects</h1>
+      </div>
+
       {!isPending && !isError && data ? (
-        <ul>
-          {data.map((project) => (
-            <li key={project.id}>
-              <>{project.name || "Unnamed Project"}</>{" "}
-              <Link to={`/project/${project.id}`}>View Project</Link>
-            </li>
-          ))}
-        </ul>
+        <div className="flex w-full max-w-md flex-col gap-6">
+          <ul className="flex flex-col gap-3">
+            {data.map((project) => (
+              <li key={project.id}>
+                <Item variant="outline">
+                  <ItemContent>
+                    <ItemTitle>{project.name || "Unnamed Project"}</ItemTitle>
+                    <ItemDescription>
+                      {project.description || null}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button variant="outline" size="sm">
+                      <Link to={`/project/${project.id}`}>View Project</Link>
+                    </Button>
+                  </ItemActions>
+                </Item>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : isPending ? (
         <p>Loading tasks...</p>
       ) : isError ? (
@@ -45,13 +69,15 @@ function ProjectsPage() {
           {error instanceof Error ? error.message : String(error)}
         </p>
       ) : null}
-      <AddNewComponent
-        addNewDisplayName="project"
-        handleAddNew={handleCreateProject}
-        isOpen={isAddNewOpen}
-        setIsOpen={setIsAddNewOpen}
-      />
-    </>
+      <div className="flex w-full max-w-md flex-col mt-10">
+        <AddNewComponent
+          addNewDisplayName="project"
+          handleAddNew={handleCreateProject}
+          isOpen={isAddNewOpen}
+          setIsOpen={setIsAddNewOpen}
+        />
+      </div>
+    </div>
   );
 }
 export default ProjectsPage;
