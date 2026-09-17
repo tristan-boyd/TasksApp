@@ -52,7 +52,7 @@ function LoginPage() {
       {showLoadingOverlay && (
         <LoadingOverlay
           message={
-            "The webapp and database might need to warm up. \n This can take up a minute."
+            "The backend and database might need to warm up. \n This can take up to a minute."
           }
         />
       )}
