@@ -11,6 +11,16 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { TaskStatus } from "../task/tasks.types";
+
+const TASK_STATUSES: TaskStatus[] = ["Backlog", "InProgress", "Completed"];
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -68,7 +78,29 @@ function ProjectPage() {
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <Badge>{task.status}</Badge>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Badge render={<button type="button" />}>
+                            {task.status}
+                          </Badge>
+                        }
+                      />
+                      <DropdownMenuContent
+                        align="start"
+                        className="w-auto min-w-0"
+                      >
+                        <DropdownMenuGroup className="flex flex-col gap-2">
+                          {TASK_STATUSES.map((status) => (
+                            <DropdownMenuItem
+                              key={status}
+                              // TODO: add onclick change status request
+                              render={<Badge>{status}</Badge>}
+                            />
+                          ))}
+                        </DropdownMenuGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </ItemActions>
                 </Item>
               </li>
