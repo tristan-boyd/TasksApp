@@ -10,7 +10,6 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@/components/ui/item";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { TaskStatus } from "../task/tasks.types";
+import StatusBadge from "@/components/StatusBadge";
 
 const TASK_STATUSES: TaskStatus[] = ["Backlog", "InProgress", "Completed"];
 
@@ -81,9 +81,10 @@ function ProjectPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
-                          <Badge render={<button type="button" />}>
-                            {task.status}
-                          </Badge>
+                          <StatusBadge
+                            status={task.status}
+                            render={<button type="button" />}
+                          />
                         }
                       />
                       <DropdownMenuContent
@@ -95,7 +96,7 @@ function ProjectPage() {
                             <DropdownMenuItem
                               key={status}
                               // TODO: add onclick change status request
-                              render={<Badge>{status}</Badge>}
+                              render={<StatusBadge status={status} />}
                             />
                           ))}
                         </DropdownMenuGroup>
