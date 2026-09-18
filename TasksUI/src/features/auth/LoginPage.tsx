@@ -56,31 +56,31 @@ function LoginPage() {
           }
         />
       )}
-      <h1>Login page</h1>
-      <>
-        <div>
-          <Input
-            className="max-w-xs"
-            placeholder="Enter email"
-            onChange={(e) => setEmail(e.target.value)}
-          />
+      <div className="mb-10">
+        <h1>Login</h1>
+      </div>
+      <div className="mb-2">
+        <Input
+          className="max-w-xs"
+          placeholder="Enter email"
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+      <div>
+        <PasswordInput
+          placeholder="Enter password"
+          value={password}
+          onKeyDown={handleKeyDown}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <div className="mt-6">
+        <div className="mx-auto flex max-w-xs justify-end">
+          <Button variant="outline" onClick={handleLogin}>
+            Login
+          </Button>
         </div>
-        <div>
-          <PasswordInput
-            placeholder="Enter password"
-            value={password}
-            onKeyDown={handleKeyDown}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        <div className="mt-4">
-          <div className="mx-auto flex max-w-xs justify-end">
-            <Button variant="outline" onClick={handleLogin}>
-              Login
-            </Button>
-          </div>
-        </div>
-      </>
+      </div>
     </>
   );
 }
