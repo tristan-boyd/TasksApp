@@ -25,11 +25,11 @@ function NavBar() {
           </Link>
           {auth?.user && (
             <div className="flex items-center gap-4">
-              <NavLink to="/tasks" className={navLinkClass}>
-                Tasks
-              </NavLink>
               <NavLink to="/projects" className={navLinkClass}>
                 Projects
+              </NavLink>
+              <NavLink to="/tasks" className={navLinkClass}>
+                All tasks
               </NavLink>
             </div>
           )}
