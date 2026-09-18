@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { useLocation } from "react-router";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -13,6 +14,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 function NavBar() {
   const auth = useAuth();
+  const location = useLocation();
 
   return (
     <>
@@ -50,12 +52,14 @@ function NavBar() {
             </>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground"
-              >
-                Log in
-              </Link>
+              {location.pathname != "/login" && (
+                <Link
+                  to="/login"
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Log in
+                </Link>
+              )}
               <Link
                 to="/register"
                 className={cn(buttonVariants({ size: "sm" }))}
