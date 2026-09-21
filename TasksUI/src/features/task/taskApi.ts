@@ -13,7 +13,7 @@ export const tasksApi = {
       body: JSON.stringify(data),
     }),
   update: (id: string, data: UpdateTaskRequest) =>
-    apiFetch<TaskItem>(`/task/${id}`, {
+    apiFetch<TaskItem>(`/tasks/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
     }),

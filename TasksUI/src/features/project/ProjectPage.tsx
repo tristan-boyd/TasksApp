@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
 import { useGetProject, useGetTasksByProjectId } from "./useQueryProjects";
 import AddNewComponent from "./AddNewComponent";
-import { useCreateTask } from "../task/useMutateTasks";
+import { useCreateTask, useUpdateTask } from "../task/useMutateTasks";
 import { useState } from "react";
 import {
   Item,
@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { TaskStatus } from "../task/tasks.types";
+import type { TaskItem, TaskStatus } from "../task/tasks.types";
 import StatusBadge from "@/components/StatusBadge";
 
 const TASK_STATUSES: TaskStatus[] = ["Backlog", "InProgress", "Completed"];
@@ -33,6 +33,7 @@ function ProjectPage() {
     error: tasksErrorObj,
   } = useGetTasksByProjectId(projectId);
   const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
 
   const handleAddNewtask = (newTaskName: string) => {
     if (!projectId) {
@@ -45,6 +46,21 @@ function ProjectPage() {
       { name: newTaskName, projectId: projectId },
       { onSuccess: () => setIsAddNewOpen(false) },
     );
+  };
+
+  const handleUpdateTaskStatus = (newStatus: TaskStatus, task: TaskItem) => {
+    console.log(
+      `attempting to update status... id: ${newStatus}, task: ${task.id}`,
+    );
+    updateTask.mutate({
+      id: task.id,
+      updateTaskRequest: {
+        name: task.name,
+        description: task.description,
+        isComplete: task.isComplete,
+        status: newStatus,
+      },
+    });
   };
 
   return (
@@ -95,7 +111,9 @@ function ProjectPage() {
                           {TASK_STATUSES.map((status) => (
                             <DropdownMenuItem
                               key={status}
-                              // TODO: add onclick change status request
+                              onClick={() =>
+                                handleUpdateTaskStatus(status, task)
+                              }
                               render={<StatusBadge status={status} />}
                             />
                           ))}

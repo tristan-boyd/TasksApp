@@ -35,14 +35,15 @@ export function useUpdateTask() {
       updateTaskRequest: UpdateTaskRequest;
     }) => tasksApi.update(id, updateTaskRequest),
     onSuccess: (updatedTask) => {
-      queryClient.invalidateQueries({
-        queryKey: taskKeys.detail(updatedTask.id),
-      });
       queryClient.setQueryData(taskKeys.detail(updatedTask.id), updatedTask);
       queryClient.setQueryData<TaskItem[]>(
         taskKeys.list({ projectId: updatedTask.projectId }),
         (existingTasks) =>
-          existingTasks ? [...existingTasks, updatedTask] : [updatedTask],
+          existingTasks
+            ? existingTasks.map((task) =>
+                task.id === updatedTask.id ? updatedTask : task,
+              )
+            : [updatedTask],
       );
     },
   });
