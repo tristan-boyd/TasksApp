@@ -3,14 +3,14 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import type { TaskStatus } from "@/features/task/tasks.types";
 
-interface StatusBadgeProps
-  extends Omit<ComponentProps<typeof Badge>, "children" | "variant"> {
+interface StatusBadgeProps extends Omit<
+  ComponentProps<typeof Badge>,
+  "children" | "variant"
+> {
   status: TaskStatus;
 }
 
-// "Backlog", "InProgress", "Completed"
-
-function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
+function StatusBadge({ status, className, ...otherProps }: StatusBadgeProps) {
   const statusClassName =
     status == "Backlog"
       ? "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
@@ -18,7 +18,7 @@ function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
         ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
         : "bg-gray-50 text-gray-700 dark:bg-gray-950 dark:text-gray-300";
   return (
-    <Badge className={cn(statusClassName, className)} {...props}>
+    <Badge className={cn(statusClassName, className)} {...otherProps}>
       {status}
     </Badge>
   );
