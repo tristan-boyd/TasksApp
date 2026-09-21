@@ -38,4 +38,17 @@ public class TaskService(AppDbContext context) : ITaskService
         await _context.SaveChangesAsync();
         return taskItem;
     }
+
+    public async Task<TaskItem?> UpdateTaskAsync(UpdateTaskItemRequest updatedTask, Guid userId)
+    {
+        var existing = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == updatedTask.Id && t.Project.UserId == userId);
+        if (existing == null) return null;
+
+        existing.Name = updatedTask.Name;
+        existing.Description = updatedTask.Description;
+        existing.IsComplete = updatedTask.IsComplete;
+        existing.Status = updatedTask.Status;
+        await _context.SaveChangesAsync();
+        return existing;
+    }
 }
