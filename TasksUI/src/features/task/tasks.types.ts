@@ -14,6 +14,12 @@ export interface CreateTaskRequest {
   name: string;
   projectId: string | undefined;
 }
+export interface UpdateTaskRequest {
+  name: string;
+  description: string;
+  isComplete: boolean;
+  status: TaskStatus;
+}
 export interface TaskFilters {
   projectId?: string;
 }

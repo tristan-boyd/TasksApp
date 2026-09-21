@@ -1,4 +1,8 @@
-import type { CreateTaskRequest, TaskItem } from "./tasks.types.ts";
+import type {
+  CreateTaskRequest,
+  TaskItem,
+  UpdateTaskRequest,
+} from "./tasks.types.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { tasksApi } from "./taskApi.ts";
 import { taskKeys } from "./taskQueryKeys.ts";
@@ -15,6 +19,30 @@ export function useCreateTask() {
         taskKeys.list({ projectId: newTask.projectId }),
         (existingTasks) =>
           existingTasks ? [...existingTasks, newTask] : [newTask],
+      );
+    },
+  });
+}
+
+export function useUpdateTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      updateTaskRequest,
+    }: {
+      id: string;
+      updateTaskRequest: UpdateTaskRequest;
+    }) => tasksApi.update(id, updateTaskRequest),
+    onSuccess: (updatedTask) => {
+      queryClient.invalidateQueries({
+        queryKey: taskKeys.detail(updatedTask.id),
+      });
+      queryClient.setQueryData(taskKeys.detail(updatedTask.id), updatedTask);
+      queryClient.setQueryData<TaskItem[]>(
+        taskKeys.list({ projectId: updatedTask.projectId }),
+        (existingTasks) =>
+          existingTasks ? [...existingTasks, updatedTask] : [updatedTask],
       );
     },
   });
