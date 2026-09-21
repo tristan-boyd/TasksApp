@@ -4,23 +4,11 @@ import AddNewComponent from "./AddNewComponent";
 import { useCreateTask, useUpdateTask } from "../task/useMutateTasks";
 import { useState } from "react";
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@/components/ui/item";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import type { TaskItem, TaskStatus } from "../task/tasks.types";
-import StatusBadge from "@/components/StatusBadge";
-
-const TASK_STATUSES: TaskStatus[] = ["Backlog", "InProgress", "Completed"];
+  TASK_STATUSES,
+  type TaskItem,
+  type TaskStatus,
+} from "../task/tasks.types";
+import TaskColumn from "./TaskColumn";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -82,49 +70,15 @@ function ProjectPage() {
         <h2>Tasks</h2>
       </div>
       {!tasksPending && !tasksError && tasksData ? (
-        <div className="flex w-full max-w-md flex-col gap-6">
-          <ul className="flex flex-col gap-3">
-            {tasksData.map((task) => (
-              <li key={task.id}>
-                <Item variant="outline">
-                  <ItemContent>
-                    <ItemTitle>{task.name || "Unnamed task"}</ItemTitle>
-                    <ItemDescription>
-                      {task.description || "No description"}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={
-                          <StatusBadge
-                            status={task.status}
-                            render={<button type="button" />}
-                          />
-                        }
-                      />
-                      <DropdownMenuContent
-                        align="start"
-                        className="w-auto min-w-0"
-                      >
-                        <DropdownMenuGroup className="flex flex-col gap-2">
-                          {TASK_STATUSES.map((status) => (
-                            <DropdownMenuItem
-                              key={status}
-                              onClick={() =>
-                                handleUpdateTaskStatus(status, task)
-                              }
-                              render={<StatusBadge status={status} />}
-                            />
-                          ))}
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </ItemActions>
-                </Item>
-              </li>
-            ))}
-          </ul>
+        <div className="flex items-start gap-6 overflow-x-auto pb-4">
+          {TASK_STATUSES.map((status) => (
+            <TaskColumn
+              key={status}
+              title={status}
+              taskItems={tasksData.filter((t) => t.status === status)}
+              handleUpdateTaskStatus={handleUpdateTaskStatus}
+            />
+          ))}
         </div>
       ) : tasksPending ? (
         <p>Loading tasks...</p>

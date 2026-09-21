@@ -8,7 +8,9 @@ export interface TaskItem {
   status: TaskStatus;
 }
 
-export type TaskStatus = "Backlog" | "InProgress" | "Completed";
+export const TASK_STATUSES = ["Backlog", "InProgress", "Completed"] as const;
+
+export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export interface CreateTaskRequest {
   name: string;
