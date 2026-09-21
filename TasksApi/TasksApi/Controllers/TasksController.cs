@@ -29,4 +29,12 @@ public class TasksController(ITaskService taskService, IProjectService projectSe
         var createdTask = await taskService.AddTaskAsync(task);
         return Ok(createdTask);
     }
+
+    [HttpPut("{taskId}")]
+    public async Task<IActionResult> UpdateTask(Guid taskId, UpdateTaskItemRequest updatedTaskRequest)
+    {
+        var updatedTask = await taskService.UpdateTaskAsync(taskId, updatedTaskRequest, User.GetUserId());
+        if (updatedTask == null) return NotFound();
+        return Ok(updatedTask);
+    }
 }

@@ -39,9 +39,9 @@ public class TaskService(AppDbContext context) : ITaskService
         return taskItem;
     }
 
-    public async Task<TaskItem?> UpdateTaskAsync(UpdateTaskItemRequest updatedTask, Guid userId)
+    public async Task<TaskItem?> UpdateTaskAsync(Guid taskId, UpdateTaskItemRequest updatedTask, Guid userId)
     {
-        var existing = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == updatedTask.Id && t.Project.UserId == userId);
+        var existing = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId && t.Project.UserId == userId);
         if (existing == null) return null;
 
         existing.Name = updatedTask.Name;
