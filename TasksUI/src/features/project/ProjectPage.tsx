@@ -52,7 +52,7 @@ function ProjectPage() {
   };
 
   return (
-    <div className="place-items-center">
+    <div className="flex flex-col items-center">
       {!isPending && !isError && data ? (
         <div className="mb-6">
           <h1>{data.name ?? "Unnamed Project"} </h1>

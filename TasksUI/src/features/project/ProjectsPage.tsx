@@ -34,7 +34,7 @@ function ProjectsPage() {
   };
 
   return (
-    <div className="place-items-center">
+    <div className="flex flex-col items-center">
       <div className="mb-14">
         <h1>Projects</h1>
       </div>
