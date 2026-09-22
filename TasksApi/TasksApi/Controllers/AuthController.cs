@@ -38,8 +38,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
         HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
@@ -69,8 +69,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
         var accessToken = tokenService.CreateAccessToken(user.Id);
         var refreshToken = await tokenService.CreateRefreshTokenAsync(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
-        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
+        Response.Cookies.Append("refresh-token", refreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
         HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
@@ -108,8 +108,8 @@ public class AuthController(UserManager<ApplicationUser> userManager, SignInMana
 
         var accessToken = tokenService.CreateAccessToken(user.Id);
 
-        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
-        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.None, Secure = true });
+        Response.Cookies.Append("access-token", accessToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
+        Response.Cookies.Append("refresh-token", newRefreshToken, new CookieOptions() { HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = true });
         HttpContext.User = tokenService.ValidateAccessToken(accessToken);
         var csrfToken = antiforgery.GetAndStoreTokens(HttpContext).RequestToken!;
 
