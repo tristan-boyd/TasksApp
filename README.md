@@ -87,6 +87,18 @@ printf "export ARM_USE_CLI=true" > /infra/terraform/.envrc
 
 # run any commands with directory, e.g.
 terraform -chdir=infra/terraform plan
+```
+
+### Edge proxy on Cloudflare
+
+```
+cd infra/edge-proxy
+npx wrangler login
+npx wrangler deploy
+
+# Finally, manually bind worker to domain via Cloudflare UI.
+# Ensure TasksApi/TasksApi/appsettings.json AllowedOrigins matches the domain.
+```
 
 ## Todo (unsorted)
 
@@ -105,4 +117,7 @@ terraform -chdir=infra/terraform plan
 Tristan Boyd
 
 Project Link: [https://github.com/tristan-boyd/TasksApp](https://github.com/tristan-boyd/TasksApp)
+
+```
+
 ```
