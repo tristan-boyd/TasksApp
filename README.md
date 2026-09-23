@@ -27,27 +27,35 @@ git clone https://github.com/tristan-boyd/TasksApp.git
 
 ### set up
 
-```.NET required developemnt setup
+```using the makefile
+# requires docker running, dotnet >8.0
+make setup
 
-# Install HTTPS dev certs
-dotnet dev-certs https --trust --project TasksApi/TasksApi
+# then run the following in separate terminals
+make runapi
+make runui
+```
 
-# Set up local user-secrets
-dotnet user-secrets init
+#### OUTDATED, replaced by makefile
 
-# Add database key to user-secrets
-dotnet user-secrets set "Db:SaPassword" "<your dev db password>" --project TasksApi/TasksApi
+```Manual setup
+## Install HTTPS dev certs
+# dotnet dev-certs https --trust --project TasksApi/TasksApi
 
-# Setup a SqlServer docker container
-docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<your dev db password>" -p 1433:1433 --name sql_server -d mcr.microsoft.com/mssql/server:2022-latest
+## Set up local user-secrets
+# dotnet user-secrets init
 
-# Add SigningKey to user-secrets
-dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>" --project TasksApi/TasksApi
+## Add database key to user-secrets
+# dotnet user-secrets set "Db:SaPassword" "<your dev db password>" --project TasksApi/TasksApi
 
-# Note: an appropriate signingkey can be generated with
-openssl rand -base64 32
+## Setup a SqlServer docker container
+# docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<your dev db password>" -p 1433:1433 --name sql_server -d mcr.microsoft.com/mssql/server:2022-latest
 
+## Add SigningKey to user-secrets
+# dotnet user-secrets set "Jwt:SigningKey" "<a long, random string — at least 32 bytes>" --project TasksApi/TasksApi
 
+## Note: an appropriate signingkey can be generated with
+# openssl rand -base64 32
 ```
 
 ## 💻 Usage
@@ -117,7 +125,3 @@ npx wrangler deploy
 Tristan Boyd
 
 Project Link: [https://github.com/tristan-boyd/TasksApp](https://github.com/tristan-boyd/TasksApp)
-
-```
-
-```
