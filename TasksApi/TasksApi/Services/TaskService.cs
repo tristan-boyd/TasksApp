@@ -32,7 +32,8 @@ public class TaskService(AppDbContext context) : ITaskService
             Name = task.Name,
             Description = task.Description,
             ProjectId = task.ProjectId,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
         };
         _context.TaskItems.Add(taskItem);
         await _context.SaveChangesAsync();
@@ -46,8 +47,9 @@ public class TaskService(AppDbContext context) : ITaskService
 
         existing.Name = updatedTask.Name;
         existing.Description = updatedTask.Description;
-        existing.IsComplete = updatedTask.IsComplete;
+        existing.UpdatedAt = DateTime.UtcNow;
         existing.Status = updatedTask.Status;
+        existing.Order = updatedTask.Order;
         await _context.SaveChangesAsync();
         return existing;
     }
