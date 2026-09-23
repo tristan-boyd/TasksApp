@@ -45,8 +45,8 @@ function ProjectPage() {
       updateTaskRequest: {
         name: task.name,
         description: task.description,
-        isComplete: task.isComplete,
         status: newStatus,
+        order: task.order,
       },
     });
   };

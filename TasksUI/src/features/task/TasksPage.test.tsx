@@ -12,10 +12,11 @@ const mockTasks: TaskItem[] = [
     id: "1",
     name: "Task 1",
     description: "Description 1",
-    isComplete: false,
     createdAt: new Date(),
+    updatedAt: new Date(),
     projectId: "randomUuid",
     status: "Backlog",
+    order: undefined,
   },
 ];
 

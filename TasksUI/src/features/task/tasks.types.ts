@@ -2,10 +2,11 @@ export interface TaskItem {
   id: string;
   name: string;
   description: string;
-  isComplete: boolean;
   createdAt: Date;
+  updatedAt: Date;
   projectId: string;
   status: TaskStatus;
+  order: number | undefined;
 }
 
 export const TASK_STATUSES = ["Backlog", "InProgress", "Completed"] as const;
@@ -19,8 +20,8 @@ export interface CreateTaskRequest {
 export interface UpdateTaskRequest {
   name: string;
   description: string;
-  isComplete: boolean;
   status: TaskStatus;
+  order: number | undefined;
 }
 export interface TaskFilters {
   projectId?: string;
