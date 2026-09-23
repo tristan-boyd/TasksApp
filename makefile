@@ -12,7 +12,7 @@ uiDir = TasksUI/
 # SETUP 
 # ==============================================================================
 
-setup: restoreapi setupdb setupjwt
+setup: restoreapi setupdb setupjwt setupnss
 	dotnet dev-certs https --trust
 	pnpm -C $(uiDir) install
 
@@ -68,3 +68,7 @@ setupdb: usersecrets
 # create jwt signing key secret
 setupjwt: usersecrets
 	dotnet user-secrets set "Jwt:SigningKey" "$$(openssl rand -base64 32)" --project $(apiDir)
+
+# install Network Security Services - needed for the dev UI cert on Firefox
+setupnss:
+	brew install nss
