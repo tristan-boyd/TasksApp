@@ -16,13 +16,16 @@ public class AppDbContextDesignTimeFactory : IDesignTimeDbContextFactory<AppDbCo
             .AddUserSecrets<AppDbContextDesignTimeFactory>(optional: true)
             .Build();
 
-        var connectionnStringBuilder = new SqlConnectionStringBuilder(configuration.GetConnectionString("DefaultConnection"))
+        var connectionStringBuilder = new SqlConnectionStringBuilder(configuration.GetConnectionString("DefaultConnection"));
+
+        var password = configuration["Db:SaPassword"];
+        if (!string.IsNullOrEmpty(password))
         {
-            Password = configuration["Db:SaPassword"]
-        };
+            connectionStringBuilder.Password = password;
+        }
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlServer(connectionnStringBuilder.ConnectionString);
+        optionsBuilder.UseSqlServer(connectionStringBuilder.ConnectionString);
         return new AppDbContext(optionsBuilder.Options);
     }
 }
