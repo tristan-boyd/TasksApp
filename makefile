@@ -1,9 +1,24 @@
 # Makefile commands for ease of development
+# ==============================================================================
+# VARIABLES & CONFIGURATION
+# ==============================================================================
 
 apiDir = TasksApi/TasksApi/
 slnDir = TasksApi/TasksApi.slnx
 testDir = TasksApi/
-uiDir = TasksUi/
+uiDir = TasksUI/
+
+# ==============================================================================
+# SETUP 
+# ==============================================================================
+
+setup: restoreapi setupdb setupjwt
+	dotnet dev-certs https --trust
+	pnpm -C $(uiDir) install
+
+# ==============================================================================
+# API COMMANDS 
+# ==============================================================================
 
 runapi:
 	dotnet run --project $(apiDir) --launch-profile https
@@ -21,6 +36,10 @@ formatapicheck:
 	dotnet format $(slnDir) --verify-no-changes --verbosity diagnostic
 testapi:
 	dotnet test $(testDir)
+# ==============================================================================
+# UI COMMANDS 
+# ==============================================================================
+
 runui: 
 	pnpm -C $(uiDir) run dev 
 testui: 
@@ -29,3 +48,23 @@ auditui:
 	pnpm -C $(uiDir) audit
 auditfixui:
 	pnpm -C $(uiDir) audit --fix=update
+
+# ==============================================================================
+# SETUP METHODS
+# ==============================================================================
+# used when "make setup" run
+
+# initialise user secrets locally
+usersecrets:
+	dotnet user-secrets init --project $(apiDir)
+
+# set up sqlserver in docker
+setupdb: usersecrets
+	@DB_PASSWORD=$$(openssl rand -base64 16); \
+	dotnet user-secrets set "Db:SaPassword" "$$DB_PASSWORD" --project $(apiDir); \
+	docker rm -f sql_server >/dev/null 2>&1 || true; \
+	docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=$$DB_PASSWORD" -p 1433:1433 --name sql_server -d mcr.microsoft.com/mssql/server:2022-latest
+
+# create jwt signing key secret
+setupjwt: usersecrets
+	dotnet user-secrets set "Jwt:SigningKey" "$$(openssl rand -base64 32)" --project $(apiDir)
