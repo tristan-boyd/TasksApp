@@ -1,5 +1,8 @@
 @TasksApi_HostAddress = http://localhost:5021
 
+# Note: this has not been maintained and is out of date.
+# Todo: update to handle auth and new models.
+
 GET {{TasksApi_HostAddress}}/health/
 Accept: application/json
 
