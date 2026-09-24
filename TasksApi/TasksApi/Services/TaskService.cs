@@ -43,6 +43,7 @@ public class TaskService(AppDbContext context) : ITaskService
     public async Task<TaskItem?> UpdateTaskAsync(Guid taskId, UpdateTaskItemRequest updatedTask, Guid userId)
     {
         var existing = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId && t.Project.UserId == userId);
+        // Todo: log warning
         if (existing == null) return null;
 
         existing.Name = updatedTask.Name;

@@ -32,4 +32,16 @@ public class ProjectService(AppDbContext context) : IProjectService
         await _context.SaveChangesAsync();
         return project;
     }
+
+    public async Task<Project?> UpdateProjectAsync(Guid projectId, UpdateProjectRequest updatedProject, Guid userId)
+    {
+        var existing = await _context.Projects.FirstOrDefaultAsync(p => p.Id == projectId && p.UserId == userId);
+        // Todo: log warning
+        if (existing == null) return null;
+
+        existing.Name = updatedProject.Name;
+        existing.Description = updatedProject.Description;
+        await _context.SaveChangesAsync();
+        return existing;
+    }
 }
