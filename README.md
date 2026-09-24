@@ -2,6 +2,11 @@
 
 A simple tasks/ project management application for practice.
 
+## Detailed reading
+
+Discussion on the technology, considerations and choices that went into this project.
+[Index](./TasksUI/content/articles/README.md)
+
 ## 🚀 Features
 
 An app for basic project management. Create projects, and within the projects create tasks which can be progressed along statuses.
