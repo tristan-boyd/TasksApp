@@ -40,7 +40,6 @@ jobs:
     outputs:
       terraform: ${{ steps.filter.outputs.terraform }}
       api: ${{ steps.filter.outputs.api }}
-      migrations: ${{ steps.filter.outputs.migrations }}
       ui: ${{ steps.filter.outputs.ui }}
     steps:
       - uses: actions/checkout@v4
@@ -54,8 +53,6 @@ jobs:
               - 'infra/terraform/**'
             api:
               - 'TasksApi/**'
-            migrations:
-              - 'TasksApi/TasksApi/Migrations/**'
             ui:
               - 'TasksUI/**'
 
@@ -246,7 +243,7 @@ jobs:
       always() &&
       needs.changes.result == 'success' &&
       needs.api-build.result == 'success' &&
-      needs.changes.outputs.migrations == 'true' &&
+      needs.changes.outputs.api == 'true' &&
       (github.event_name == 'push' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     environment: Production
