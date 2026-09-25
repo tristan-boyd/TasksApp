@@ -1,6 +1,6 @@
-# Project Title
+# Tasks app
 
-A simple tasks/ project management application for practice.
+What started as simple tasks/ project management application for practice has grown into a playground to deploy tools and practices to solve problems and make choices.
 
 ## Detailed reading
 
