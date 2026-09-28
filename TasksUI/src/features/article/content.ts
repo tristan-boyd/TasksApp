@@ -4,19 +4,7 @@
   Use order prefix set like 02-
  */
 
-export interface ArticleNode {
-  slug: string; // URL path under /articles, e.g. "guides/setup"
-  title: string;
-  order: number; // from "01-" prefix. Infinity if none
-  hasPage: boolean; // false for a folder without a README.md
-  children: ArticleNode[];
-}
-
-interface ArticleFile {
-  path: string; // e.g. "/src/content/articles/02-guides/01-setup.md"
-  segments: string[]; // e.g. ["02-guides", "01-setup.md"] (relative to article root)
-  markdown: string;
-}
+import type { ArticleFile, ArticleNode } from "./article.types";
 
 // Discovery - Vite runs at build time
 const CONTENT_ROOT = "/src/content/articles/";
@@ -120,14 +108,14 @@ function buildSection(
     ),
   );
 
-  const articleTitle = folder
+  const fallbackTitle = folder
     ? convertFolderNameToTitle(stripOrder(folder))
     : "Articles";
   return {
     slug: slug,
     title: readmeFile
-      ? getTitle(readmeFile.markdown, articleTitle)
-      : articleTitle,
+      ? getTitle(readmeFile.markdown, fallbackTitle)
+      : fallbackTitle,
     order: folder ? orderOf(folder) : 0,
     hasPage: readmeFile !== undefined,
     children: [...articles, ...sections].toSorted(bySortOrder),
