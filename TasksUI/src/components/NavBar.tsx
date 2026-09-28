@@ -3,6 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
+import ArticleDropdownMenu from "./ArticleDropdownMenu";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -23,6 +24,7 @@ function NavBar() {
           <Link to="/" className="text-base font-semibold text-foreground">
             TasksApp
           </Link>
+          <ArticleDropdownMenu />
           {auth?.user && (
             <div className="flex items-center gap-4">
               <NavLink to="/projects" className={navLinkClass}>
