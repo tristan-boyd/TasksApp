@@ -12,6 +12,7 @@ import LoginPage from "../auth/LoginPage";
 import RegisterPage from "../auth/RegisterPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { AuthProvider } from "../../context/AuthProvider";
+import AritclePage from "../article/ArticlePage";
 
 function RouteError() {
   const error = useRouteError();
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
         Component: NavBar,
         children: [
           { index: true, path: "/", Component: HomePage },
+          { path: "/articles", Component: AritclePage },
           { path: "/login", Component: LoginPage },
           { path: "/register", Component: RegisterPage },
           {
