@@ -11,7 +11,7 @@ const articleComponents: Components = {
     </h1>
   ),
   h2: ({ node, children, ...props }) => (
-    <h2 className="mt-2! pt-4 border-t border-border" {...props}>
+    <h2 className="mt-2 pt-4 border-t border-border" {...props}>
       {children}
     </h2>
   ),
