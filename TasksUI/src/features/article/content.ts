@@ -3,7 +3,8 @@
   Expects folder structure within CONTENT_ROOT directory
   Naming e.g.: 02-example-folder/03-example-article.md
   First # in the .md becomes article title
-  README.md becomes section title, without it 
+  Section titles come from the folder name (order prefix removed)
+  README.md becomes the section's first child, titled from its first #
  */
 
 import type { ArticleFile, ArticleNode } from "./article.types";
@@ -111,18 +112,32 @@ function buildSection(
     ),
   );
 
-  const fallbackTitle = folder
+  const sectionTitle = folder
     ? convertFolderNameToTitle(stripOrder(folder))
     : "Articles";
 
+  // The README is listed as the section's first child, titled from its # heading.
+  const readmeNodes: ArticleNode[] = readmeFile
+    ? [
+        {
+          slug: slug,
+          title: getTitle(readmeFile.markdown, sectionTitle),
+          order: -Infinity,
+          hasPage: true,
+          children: [],
+        },
+      ]
+    : [];
+
   return {
     slug: slug,
-    title: readmeFile
-      ? getTitle(readmeFile.markdown, fallbackTitle)
-      : fallbackTitle,
+    title: sectionTitle,
     order: folder ? orderOf(folder) : 0,
     hasPage: readmeFile !== undefined,
-    children: [...articles, ...sections].toSorted(bySortOrder),
+    children: [
+      ...readmeNodes,
+      ...[...articles, ...sections].toSorted(bySortOrder),
+    ],
   };
 }
 

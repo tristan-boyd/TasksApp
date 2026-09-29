@@ -45,14 +45,6 @@ function ArticleDropdownMenu() {
               <DropdownMenuLabel className={indent}>
                 {articleNode.title}
               </DropdownMenuLabel>
-              {articleNode.hasPage && (
-                <DropdownMenuItem
-                  className={indent}
-                  render={<NavLink to={`/articles/${articleNode.slug}`} />}
-                >
-                  {articleNode.title}
-                </DropdownMenuItem>
-              )}
               {articleNode.children.map((c) => (
                 <Fragment key={c.slug}>
                   {buildDropdownMenuItems(c, depth + 1)}
