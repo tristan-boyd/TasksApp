@@ -1,11 +1,10 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuPortal,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -20,31 +19,43 @@ import { ChevronDown } from "lucide-react";
 function ArticleDropdownMenu() {
   const isActive = useMatch("/articles/*") !== null;
 
-  function buildDropdownMenuItems(articleNode: ArticleNode): JSX.Element {
-    if (articleNode.children.length > 0) {
-      return (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>{articleNode.title}</DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent>
+  function buildDropdownMenuItems(
+    articleNode: ArticleNode,
+    depth = 0,
+  ): JSX.Element {
+    return (
+      <>
+        {articleNode.children.length === 0 && articleNode.hasPage && (
+          <>
+            <DropdownMenuItem
+              render={<NavLink to={`/articles/${articleNode.slug}`} />}
+            >
+              {articleNode.title}
+            </DropdownMenuItem>
+          </>
+        )}
+        {articleNode.children.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{articleNode.title}</DropdownMenuLabel>
+              {articleNode.hasPage && (
+                <DropdownMenuItem
+                  render={<NavLink to={`/articles/${articleNode.slug}`} />}
+                >
+                  {articleNode.title}
+                </DropdownMenuItem>
+              )}
               {articleNode.children.map((c) => (
-                <Fragment key={c.slug}>{buildDropdownMenuItems(c)}</Fragment>
+                <Fragment key={c.slug}>
+                  {buildDropdownMenuItems(c, depth + 1)}
+                </Fragment>
               ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
-      );
-    }
-    if (articleNode.hasPage) {
-      return (
-        <DropdownMenuItem
-          render={<NavLink to={`/articles/${articleNode.slug}`} />}
-        >
-          {articleNode.title}
-        </DropdownMenuItem>
-      );
-    }
-    return <></>;
+            </DropdownMenuGroup>
+          </>
+        )}
+      </>
+    );
   }
 
   return (
