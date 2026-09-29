@@ -1,7 +1,9 @@
 /**
   Article content tree functions
   Expects folder structure within CONTENT_ROOT directory
-  Use order prefix set like 02-
+  Naming e.g.: 02-example-folder/03-example-article.md
+  First # in the .md becomes article title
+  README.md becomes section title, without it 
  */
 
 import type { ArticleFile, ArticleNode } from "./article.types";
@@ -12,7 +14,7 @@ const CONTENT_ROOT = "/src/content/articles/";
 const files = import.meta.glob<string>("/src/content/articles/**/*.md", {
   query: "?raw",
   import: "default",
-  eager: true, // fine while content is small; see note below
+  eager: true,
 });
 
 // ---------- helpers ----------
@@ -129,7 +131,6 @@ function buildTree(): ArticleNode {
 
 export const articleTree = buildTree();
 
-// get article markdown for slug
 export function getArticle(slug: string): string | undefined {
   return articleFilesBySlug.get(normaliseSlug(slug))?.markdown;
 }

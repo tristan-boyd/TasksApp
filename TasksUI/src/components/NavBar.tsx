@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
 import ArticleDropdownMenu from "./ArticleDropdownMenu";
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+export const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     "text-sm font-medium transition-colors",
     isActive
@@ -24,17 +24,19 @@ function NavBar() {
           <Link to="/" className="text-base font-semibold text-foreground">
             TasksApp
           </Link>
-          <ArticleDropdownMenu />
-          {auth?.user && (
-            <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
+            <ArticleDropdownMenu />
+            {auth?.user && (
               <NavLink to="/projects" className={navLinkClass}>
                 Projects
               </NavLink>
+            )}
+            {auth?.user && (
               <NavLink to="/tasks" className={navLinkClass}>
                 All tasks
               </NavLink>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-3">

@@ -12,9 +12,14 @@ import { Button } from "@/components/ui/button";
 import { articleTree } from "../features/article/content";
 import type { ArticleNode } from "../features/article/article.types";
 import { Fragment, type JSX } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useMatch } from "react-router";
+import { navLinkClass } from "./NavBar";
+import { cn } from "cn";
+import { ChevronDown } from "lucide-react";
 
 function ArticleDropdownMenu() {
+  const isActive = useMatch("/articles/*") !== null;
+
   function buildDropdownMenuItems(articleNode: ArticleNode): JSX.Element {
     if (articleNode.children.length > 0) {
       return (
@@ -45,8 +50,19 @@ function ArticleDropdownMenu() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" />}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              className={cn(
+                "pr-0 hover:bg-transparent",
+                navLinkClass({ isActive }),
+              )}
+            />
+          }
+        >
           Articles
+          <ChevronDown />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
           {articleTree.children.map((c) => (
