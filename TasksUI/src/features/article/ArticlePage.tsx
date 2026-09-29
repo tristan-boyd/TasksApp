@@ -1,14 +1,13 @@
-import { useLocation } from "react-router";
+import { useParams } from "react-router";
 import Article from "./Article";
 import { getArticle } from "./content";
 
 function AritclePage() {
-  const location = useLocation();
-  const aricleSlugFromUrl = location.pathname.slice(10);
+  const { "*": articleSlug = "" } = useParams();
   return (
     <>
       <Article
-        markdownContent={getArticle(aricleSlugFromUrl) ?? "article not found"}
+        markdownContent={getArticle(articleSlug) ?? "article not found"}
       />
     </>
   );
