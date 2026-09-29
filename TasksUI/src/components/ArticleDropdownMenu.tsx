@@ -16,6 +16,8 @@ import { navLinkClass } from "./NavBar";
 import { cn } from "cn";
 import { ChevronDown } from "lucide-react";
 
+const INDENT_CLASSES = ["pl-1.5", "pl-4.5", "pl-7.5", "pl-10.5"];
+
 function ArticleDropdownMenu() {
   const isActive = useMatch("/articles/*") !== null;
 
@@ -23,11 +25,13 @@ function ArticleDropdownMenu() {
     articleNode: ArticleNode,
     depth = 0,
   ): JSX.Element {
+    const indent = INDENT_CLASSES[Math.min(depth, INDENT_CLASSES.length - 1)];
     return (
       <>
         {articleNode.children.length === 0 && articleNode.hasPage && (
           <>
             <DropdownMenuItem
+              className={indent}
               render={<NavLink to={`/articles/${articleNode.slug}`} />}
             >
               {articleNode.title}
@@ -38,9 +42,12 @@ function ArticleDropdownMenu() {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLabel>{articleNode.title}</DropdownMenuLabel>
+              <DropdownMenuLabel className={indent}>
+                {articleNode.title}
+              </DropdownMenuLabel>
               {articleNode.hasPage && (
                 <DropdownMenuItem
+                  className={indent}
                   render={<NavLink to={`/articles/${articleNode.slug}`} />}
                 >
                   {articleNode.title}
