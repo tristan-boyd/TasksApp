@@ -30,6 +30,7 @@ const getTitle = (markdown: string, fallback: string) =>
   convertFolderNameToTitle(fallback);
 // regex to remove trailing "/", needed if getting slug from browser URL
 const normaliseSlug = (s: string) => s.replace(/\/+$/, "");
+const toSlugSegment = (segment: string) => stripOrder(segment).toLowerCase();
 
 // e.g.
 // "/src/content/articles/02-guides/01-setup.md" -> "guides/setup"
@@ -40,9 +41,8 @@ function toSlug(path: string): string {
     .replace(/\.md$/, "")
     .split("/")
     .filter((s) => s !== "README")
-    .map(stripOrder)
-    .join("/")
-    .toLowerCase();
+    .map(toSlugSegment)
+    .join("/");
 }
 
 const articleFiles: ArticleFile[] = Object.entries(files).map(
@@ -104,7 +104,7 @@ function buildSection(
   ];
   const sections = subfolders.map((subfolder) =>
     buildSection(
-      [slug, stripOrder(subfolder)].filter(Boolean).join("/"),
+      [slug, toSlugSegment(subfolder)].filter(Boolean).join("/"),
       subfolder,
       depth + 1,
       nestedFiles.filter((file) => file.segments[depth] === subfolder),
@@ -114,6 +114,7 @@ function buildSection(
   const fallbackTitle = folder
     ? convertFolderNameToTitle(stripOrder(folder))
     : "Articles";
+
   return {
     slug: slug,
     title: readmeFile
