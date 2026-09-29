@@ -12,27 +12,32 @@ import { Button } from "@/components/ui/button";
 import { articleTree } from "../features/article/content";
 import type { ArticleNode } from "../features/article/article.types";
 import { Fragment, type JSX } from "react";
+import { NavLink } from "react-router";
 
 function ArticleDropdownMenu() {
   function buildDropdownMenuItems(articleNode: ArticleNode): JSX.Element {
     if (articleNode.children.length > 0) {
       return (
-        <>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{articleNode.title}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                {articleNode.children.map((c) => (
-                  <Fragment key={c.slug}>{buildDropdownMenuItems(c)}</Fragment>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
-          </DropdownMenuSub>
-        </>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>{articleNode.title}</DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              {articleNode.children.map((c) => (
+                <Fragment key={c.slug}>{buildDropdownMenuItems(c)}</Fragment>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
       );
     }
     if (articleNode.hasPage) {
-      return <DropdownMenuItem>{articleNode.title}</DropdownMenuItem>;
+      return (
+        <DropdownMenuItem
+          render={<NavLink to={`/articles/${articleNode.slug}`} />}
+        >
+          {articleNode.title}
+        </DropdownMenuItem>
+      );
     }
     return <></>;
   }
@@ -41,10 +46,12 @@ function ArticleDropdownMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="outline" />}>
-          <Button variant="outline">Articles</Button>
+          Articles
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
-          {articleTree.children.map(buildDropdownMenuItems)}
+          {articleTree.children.map((c) => (
+            <Fragment key={c.slug}>{buildDropdownMenuItems(c)}</Fragment>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

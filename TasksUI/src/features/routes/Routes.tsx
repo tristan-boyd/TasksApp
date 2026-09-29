@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
         Component: NavBar,
         children: [
           { index: true, path: "/", Component: HomePage },
-          { path: "/articles", Component: AritclePage },
+          { path: "/articles/*", Component: AritclePage },
           { path: "/login", Component: LoginPage },
           { path: "/register", Component: RegisterPage },
           {

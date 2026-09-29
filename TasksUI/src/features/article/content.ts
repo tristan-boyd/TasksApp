@@ -39,7 +39,8 @@ function toSlug(path: string): string {
     .split("/")
     .filter((s) => s !== "README")
     .map(stripOrder)
-    .join("/");
+    .join("/")
+    .toLowerCase();
 }
 
 const articleFiles: ArticleFile[] = Object.entries(files).map(
