@@ -10,8 +10,13 @@ const articleComponents: Components = {
       {children}
     </h1>
   ),
+  h2: ({ node, children, ...props }) => (
+    <h2 className="mt-2! pt-4 border-t border-border" {...props}>
+      {children}
+    </h2>
+  ),
   p: ({ node, children, ...props }) => (
-    <p className="text-base leading-relaxed text-gray-700 mb-4" {...props}>
+    <p className="text-base leading-relaxed text-gray-400 mb-4" {...props}>
       {children}
     </p>
   ),
@@ -28,7 +33,7 @@ const articleComponents: Components = {
 function Article({ markdownContent }: ArticleProps) {
   return (
     <>
-      <article className="max-w-2xl mx-auto p-6 rounded-lg shadow-md my-8">
+      <article className="max-w-2xl mx-auto p-6 rounded-lg shadow-md my-8 text-left">
         <ReactMarkdown components={articleComponents}>
           {markdownContent}
         </ReactMarkdown>
