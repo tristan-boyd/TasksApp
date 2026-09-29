@@ -29,7 +29,7 @@ const getTitle = (markdown: string, fallback: string) =>
   markdown.match(/^#\s+(.+)$/m)?.[1].trim() ??
   convertFolderNameToTitle(fallback);
 // regex to remove trailing "/", needed if getting slug from browser URL
-const normaliseSlug = (s: string) => s.replace(/\/+$/, "");
+const normaliseSlug = (s: string) => s.replace(/\/+$/, "").toLowerCase();
 const toSlugSegment = (segment: string) => stripOrder(segment).toLowerCase();
 
 // e.g.
