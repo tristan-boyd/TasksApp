@@ -14,7 +14,7 @@ The main constraint worked within was keeping all services to the free tier of A
 - Providers (for GHA)
   <em>TODO: double check list</em>
 
-## Problems and solutions
+## Decisions
 
 ### Cold start
 
