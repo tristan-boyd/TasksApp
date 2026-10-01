@@ -40,7 +40,7 @@ function ArticleDropdownMenu() {
         )}
         {articleNode.children.length > 0 && (
           <>
-            <DropdownMenuSeparator />
+            {depth < 1 && <DropdownMenuSeparator />}
             <DropdownMenuGroup>
               <DropdownMenuLabel className={indent}>
                 {articleNode.title}
