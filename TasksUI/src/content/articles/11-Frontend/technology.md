@@ -1,5 +1,11 @@
 # tech overview
 
+## React + Typescript
+
+I've almost exclusively worked in React front ends professionally besides some early work in ASP.NET Web Forms in VB. Given the continued dominance of React it was an easy choice for me to sharpen my skills in it rather then trying something new.
+
+Typescript was the only choice for me language wise. I first cut my teeth in the strongly-typed .NET world and so it was joyous when Typescript matured and I will always advocate for it ahead of Javascript in all but the most extreme situations.
+
 ## Build tools
 
 With Create React App no longer maintained, Vite and Next.js were considered. Ultimately <strong>Vite</strong> was picked for the simplicity and scope of the project as I'd never built a project in either and it was entirely fit for purpose.
