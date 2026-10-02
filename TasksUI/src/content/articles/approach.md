@@ -1,0 +1,28 @@
+## Development steps
+
+- Research and planning
+  - decide main tools
+  - decide initial scope
+- Repo and tooling setup
+- Backend skeleton
+- Frontend skeleton
+- Tasks feature
+  - Add database
+  - Update API
+  - Update UI
+- End-to-end connection
+  - Add
+- Projects feature
+- Routing
+  - Navbar
+- Update
+- Deploy to Azure
+  - AZCLI deployment
+- CI/CD
+  - Add and verify Terraform
+  - Add GitHub Actions
+- Add Cloudflare domain
+- Add articles handling in UI
+  - Add content engine
+  - Add article menu
+- Write and populate articles
