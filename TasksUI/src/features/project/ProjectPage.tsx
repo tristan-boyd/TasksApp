@@ -9,6 +9,7 @@ import {
   type TaskStatus,
 } from "../task/tasks.types";
 import TaskColumn from "./TaskColumn";
+import EditableText from "./EditableText";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -36,6 +37,10 @@ function ProjectPage() {
     );
   };
 
+  const handleUpdateProjectName = (newName: string) => {};
+
+  const handleUpdateProjectDescription = (newDescription: string) => {};
+
   const handleUpdateTaskStatus = (newStatus: TaskStatus, task: TaskItem) => {
     console.log(
       `attempting to update status... id: ${newStatus}, task: ${task.id}`,
@@ -56,8 +61,27 @@ function ProjectPage() {
       <div className="flex max-w-full flex-col">
         {!isPending && !isError && data ? (
           <div className="mb-10 w-0 min-w-full text-left">
-            <h1>{data.name ?? "Unnamed Project"} </h1>
-            <p>{data.description ?? "No description"}</p>
+            <h1>
+              <EditableText
+                value={data.name ?? "Unnamed Project"}
+                onSave={handleUpdateProjectName}
+              />
+            </h1>
+            {data.description ? (
+              <p>
+                <EditableText
+                  value={data.description}
+                  onSave={handleUpdateProjectDescription}
+                />
+              </p>
+            ) : (
+              <em>
+                <EditableText
+                  value={"Add a project description"}
+                  onSave={handleUpdateProjectDescription}
+                />
+              </em>
+            )}
           </div>
         ) : isPending ? (
           <p>Loading project...</p>
