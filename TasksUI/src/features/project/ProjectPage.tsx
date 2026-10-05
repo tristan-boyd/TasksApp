@@ -53,50 +53,49 @@ function ProjectPage() {
 
   return (
     <div className="flex flex-col items-center">
-      {!isPending && !isError && data ? (
-        <div className="mb-6">
-          <h1>{data.name ?? "Unnamed Project"} </h1>
-          <p>{data.description ?? "No description"}</p>
+      <div className="flex max-w-full flex-col">
+        {!isPending && !isError && data ? (
+          <div className="mb-10 w-0 min-w-full text-left">
+            <h1>{data.name ?? "Unnamed Project"} </h1>
+            <p>{data.description ?? "No description"}</p>
+          </div>
+        ) : isPending ? (
+          <p>Loading project...</p>
+        ) : isError ? (
+          <p>
+            Error fetching project:{" "}
+            {error instanceof Error ? error.message : String(error)}
+          </p>
+        ) : null}
+        {!tasksPending && !tasksError && tasksData ? (
+          <div className="flex items-start gap-6 overflow-x-auto pb-4">
+            {TASK_STATUSES.map((status) => (
+              <TaskColumn
+                key={status}
+                title={status}
+                taskItems={tasksData.filter((t) => t.status === status)}
+                handleUpdateTaskStatus={handleUpdateTaskStatus}
+              />
+            ))}
+          </div>
+        ) : tasksPending ? (
+          <p>Loading tasks...</p>
+        ) : tasksError ? (
+          <p>
+            Error fetching tasks:{" "}
+            {tasksErrorObj instanceof Error
+              ? tasksErrorObj.message
+              : String(tasksErrorObj)}
+          </p>
+        ) : null}
+        <div className="flex w-full max-w-xs flex-col mt-10">
+          <AddNewComponent
+            addNewDisplayName="task"
+            handleAddNew={handleAddNewtask}
+            isOpen={isAddNewOpen}
+            setIsOpen={setIsAddNewOpen}
+          />
         </div>
-      ) : isPending ? (
-        <p>Loading project...</p>
-      ) : isError ? (
-        <p>
-          Error fetching project:{" "}
-          {error instanceof Error ? error.message : String(error)}
-        </p>
-      ) : null}
-      <div className="mb-4">
-        <h2>Tasks</h2>
-      </div>
-      {!tasksPending && !tasksError && tasksData ? (
-        <div className="flex items-start gap-6 overflow-x-auto pb-4">
-          {TASK_STATUSES.map((status) => (
-            <TaskColumn
-              key={status}
-              title={status}
-              taskItems={tasksData.filter((t) => t.status === status)}
-              handleUpdateTaskStatus={handleUpdateTaskStatus}
-            />
-          ))}
-        </div>
-      ) : tasksPending ? (
-        <p>Loading tasks...</p>
-      ) : tasksError ? (
-        <p>
-          Error fetching tasks:{" "}
-          {tasksErrorObj instanceof Error
-            ? tasksErrorObj.message
-            : String(tasksErrorObj)}
-        </p>
-      ) : null}
-      <div className="flex w-full max-w-xs flex-col mt-10">
-        <AddNewComponent
-          addNewDisplayName="task"
-          handleAddNew={handleAddNewtask}
-          isOpen={isAddNewOpen}
-          setIsOpen={setIsAddNewOpen}
-        />
       </div>
     </div>
   );
