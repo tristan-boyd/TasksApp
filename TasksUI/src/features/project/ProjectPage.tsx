@@ -10,6 +10,7 @@ import {
 } from "../task/tasks.types";
 import TaskColumn from "./TaskColumn";
 import EditableText from "./EditableText";
+import { useUpdateProject } from "./useMutateProjects";
 
 function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -23,23 +24,49 @@ function ProjectPage() {
   } = useGetTasksByProjectId(projectId);
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const updateProject = useUpdateProject();
 
-  const handleAddNewtask = (newTaskName: string) => {
-    if (!projectId) {
+  const checkProjectIdIsValid = (projectId: string) => {
+      if (!projectId) {
       // TODO: consider how to best handle missing project ID.
       throw Error(
         "Failed to create task for project because of missing project ID",
       );
-    }
+  }
+
+  const handleAddNewtask = (newTaskName: string) => {
+    checkProjectIdIsValid(projectId)
     createTask.mutate(
       { name: newTaskName, projectId: projectId },
       { onSuccess: () => setIsAddNewOpen(false) },
     );
   };
 
-  const handleUpdateProjectName = (newName: string) => {};
+  const handleUpdateProjectName = (newName: string) => {
+    checkProjectIdIsValid(projectId)
+    if(!newName){
+      // Todo: add UI for invalid name
+      return;
+    }
+    updateProject.mutate({
+      id: projectId,
+      udpateProjectRequest: {
+        name: newName,
+        description: data?.description ?? "",
+      },
+    });
+  };
 
-  const handleUpdateProjectDescription = (newDescription: string) => {};
+  const handleUpdateProjectDescription = (newDescription: string) => {
+    checkProjectIdIsValid(projectId)
+    updateProject.mutate({
+      id: projectId,
+      udpateProjectRequest: {
+        name: data?.name ?? "",
+        description: newDescription,
+      },
+    });
+  };
 
   const handleUpdateTaskStatus = (newStatus: TaskStatus, task: TaskItem) => {
     console.log(
