@@ -48,4 +48,12 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
         var createdProject = await projectService.AddProjectAsync(project, User.GetUserId());
         return Ok(createdProject);
     }
+
+    [HttpPut("{projectId}")]
+    public async Task<IActionResult> UpdateTask(Guid projectId, UpdateProjectRequest updatedProjectRequest)
+    {
+        var updatedProject = await projectService.UpdateProjectAsync(projectId, updatedProjectRequest, User.GetUserId());
+        if (updatedProject == null) return NotFound();
+        return Ok(updatedProject);
+    }
 }
