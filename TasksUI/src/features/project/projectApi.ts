@@ -1,6 +1,10 @@
 import { parseTaskDates } from "../task/taskApi";
 import type { TaskItem } from "../task/tasks.types";
-import type { CreateProjectRequest, Project } from "./project.types";
+import type {
+  CreateProjectRequest,
+  Project,
+  UpdateProjectRequest,
+} from "./project.types";
 import { apiFetch } from "@/lib/api-client";
 
 export function parseProjectDates(project: Project): Project {
@@ -26,4 +30,9 @@ export const projectsApi = {
       method: "POST",
       body: JSON.stringify(data),
     }).then(parseProjectDates),
+  update: (id: string, data: UpdateProjectRequest) =>
+    apiFetch<Project>(`/projects/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
 };

@@ -11,3 +11,8 @@ export interface Project {
 export interface CreateProjectRequest {
   name: string;
 }
+
+export interface UpdateProjectRequest {
+  name: string;
+  description: string;
+}
