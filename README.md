@@ -4,8 +4,7 @@ What started as simple tasks/ project management application for practice has gr
 
 ## Detailed reading
 
-Discussion on the technology, considerations and choices that went into this project.
-[Index](./TasksUI/content/articles/README.md)
+Discussion on the approach, technology and choices that went into this project can be found in the GitHub the articles [here](./TasksUI/src/content/articles/README.md) or viewed directly in the app [here](https://tristanboyd.dev/articles).
 
 ## 🚀 Features
 
