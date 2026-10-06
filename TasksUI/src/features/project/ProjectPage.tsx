@@ -26,16 +26,17 @@ function ProjectPage() {
   const updateTask = useUpdateTask();
   const updateProject = useUpdateProject();
 
-  const checkProjectIdIsValid = (projectId: string) => {
-      if (!projectId) {
+  const checkProjectIdIsValid = (projectId: string | undefined) => {
+    if (!projectId) {
       // TODO: consider how to best handle missing project ID.
       throw Error(
         "Failed to create task for project because of missing project ID",
       );
-  }
+    }
+  };
 
   const handleAddNewtask = (newTaskName: string) => {
-    checkProjectIdIsValid(projectId)
+    checkProjectIdIsValid(projectId);
     createTask.mutate(
       { name: newTaskName, projectId: projectId },
       { onSuccess: () => setIsAddNewOpen(false) },
@@ -43,8 +44,8 @@ function ProjectPage() {
   };
 
   const handleUpdateProjectName = (newName: string) => {
-    checkProjectIdIsValid(projectId)
-    if(!newName){
+    checkProjectIdIsValid(projectId);
+    if (!newName) {
       // Todo: add UI for invalid name
       return;
     }
@@ -58,7 +59,7 @@ function ProjectPage() {
   };
 
   const handleUpdateProjectDescription = (newDescription: string) => {
-    checkProjectIdIsValid(projectId)
+    checkProjectIdIsValid(projectId);
     updateProject.mutate({
       id: projectId,
       udpateProjectRequest: {
