@@ -2,7 +2,7 @@
 
 ## Technology
 
-The stack includes a UI running on an Azure Static Web App (SWA), the API running on an Azure Web App (within Azure App Service) and the database on an Azure SqlServer. The SWA and API are behind a Cloudflare domain with a Worker managing the route.
+The stack includes a UI running on an Azure Static Web App (SWA), the API running on an Azure Web App (within Azure App Service) and the database hosted on Azure Sql Server. The SWA and API are behind a Cloudflare domain with a Worker managing the route.
 
 ## Approach
 
@@ -10,7 +10,7 @@ The app was first manually deployed to Azure using AZCLI commands which were pre
 
 Terraform scripts covering each component were then written based off the AZCLI commands, and finally a CI/CD pipeline using GitHub Actions was added.
 
-The Cloudflare Worker was linked to the domain, and was confirgured to enable the CORS cookies <em> TODO: add details</em>
+The Cloudflare Worker was linked to the domain, and was configured to enable the CORS cookies <em> TODO: add details</em>
 
 ## Decisions
 
@@ -20,8 +20,10 @@ Both AWS and Azure offer very similar services and packages for what the app nee
 
 ### Why Terraform?
 
-TODO
+Terraform was largely picked over the more obvious Bicep for my personal experience; I've used ARM templates before so this provided an opportunity to test the platform agnostic IAC tool.
+
+Additionally there's a task in the backlog to convert the project to run on AWS which will allow me to take full advantage of Terraform.
 
 ### Why GitHub Actions?
 
-TODO
+GitHub Actions was picked for its popularity, fit for my project scope and to remain flexible between cloud platforms.
