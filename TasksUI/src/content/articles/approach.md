@@ -1,28 +1,35 @@
+# Project approach
+
 ## Development steps
 
 - Research and planning
-  - decide main tools
-  - decide initial scope
+  - Decide main tools
+  - Decide initial scope
 - Repo and tooling setup
 - Backend skeleton
 - Frontend skeleton
 - Tasks feature
-  - Add database
+  - Database
   - Update API
   - Update UI
 - End-to-end connection
-  - Add
-- Projects feature
+  - Basic functionality
 - Routing
   - Navbar
-- Update
+- Projects feature
+  - Task lists per project
+  - Major pages
+- Auth
+  - Identity
+  - Auth tokens in cookies
+  - CSRF
 - Deploy to Azure
   - AZCLI deployment
 - CI/CD
-  - Add and verify Terraform
-  - Add GitHub Actions
-- Add Cloudflare domain
-- Add articles handling in UI
-  - Add content engine
-  - Add article menu
+  - Terraform infra scripts
+  - GitHub Actions
+- Cloudflare domain
+- Articles handling in UI
+  - Content engine
+  - Article menu
 - Write and populate articles

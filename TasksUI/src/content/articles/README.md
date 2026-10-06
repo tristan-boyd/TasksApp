@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This is a project management app with a React frontend and ASP.NET backend hosted on Azure. It's a solo project built entrely by [me](https://github.com/tristan-boyd).
+This is a project management app with a React frontend and ASP.NET backend hosted on Azure. It's a solo project built by [me](https://github.com/tristan-boyd).
 
 ## Original purpose and approach
 
@@ -14,4 +14,4 @@ To help organise the direction of work Claude was used to build out a plan of 10
 
 ## Articles overview
 
-These articles serve as project documentation going through the technologies and patterned used and reflecting on the processess and decisions invovled. Part devlog, part ADR.
+These articles serve as project documentation going through the technologies and patterns used and reflecting on the processes and decisions involved. Part devlog, part ADR.
