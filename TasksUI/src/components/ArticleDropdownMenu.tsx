@@ -13,7 +13,7 @@ import type { ArticleNode } from "../features/article/article.types";
 import { Fragment, type JSX } from "react";
 import { NavLink, useMatch } from "react-router";
 import { navLinkClass } from "../app/navigation/NavBar";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 
 const INDENT_CLASSES = ["pl-1.5", "pl-4.5", "pl-7.5", "pl-10.5"];

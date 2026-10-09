@@ -1,6 +1,3 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+// Single import path for cn as shad/cn uses cn from @/lib/utils
+// Note .oxlintrc.json blocks importing "cn" directly elsewhere
+export { cn } from "cn";
