@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { authApi } from "./authApi";
 import type { LoginRequest, RegisterRequest } from "./auth.types";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/features/auth/useAuth";
 
 export function useLogin() {
   const auth = useAuth();

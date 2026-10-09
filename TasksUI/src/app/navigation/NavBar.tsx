@@ -1,9 +1,9 @@
 import { Link, NavLink, Outlet } from "react-router";
-import { useAuth } from "../hooks/useAuth";
-import { buttonVariants } from "./ui/button";
+import { useAuth } from "../../features/auth/useAuth";
+import { buttonVariants } from "../../components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
-import ArticleDropdownMenu from "./ArticleDropdownMenu";
+import ArticleDropdownMenu from "../../components/ArticleDropdownMenu";
 
 export const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(

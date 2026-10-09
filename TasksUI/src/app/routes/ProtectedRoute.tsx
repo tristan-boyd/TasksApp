@@ -1,4 +1,4 @@
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/features/auth/useAuth";
 import { useEffect } from "react";
 import { useNavigate, Outlet } from "react-router";
 

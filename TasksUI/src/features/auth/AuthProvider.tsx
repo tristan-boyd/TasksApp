@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, Outlet } from "react-router";
-import { AuthContext } from "../hooks/useAuth";
+import { AuthContext } from "./useAuth";
 import type { UserDetails } from "@/features/auth/auth.types";
 import { useRefreshSession } from "@/features/auth/useQueryAuth";
 

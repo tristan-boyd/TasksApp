@@ -3,16 +3,16 @@ import {
   isRouteErrorResponse,
   useRouteError,
 } from "react-router";
-import TaskPage from "../task/TasksPage";
-import NavBar from "../../components/NavBar";
-import ProjectsPage from "../project/ProjectsPage";
-import ProjectPage from "../project/ProjectPage";
-import HomePage from "../home/HomePage";
-import LoginPage from "../auth/LoginPage";
-import RegisterPage from "../auth/RegisterPage";
+import TaskPage from "@/features/task/TasksPage";
+import ProjectsPage from "@/features/project/ProjectsPage";
+import ProjectPage from "@/features/project/ProjectPage";
+import HomePage from "@/features/home/HomePage";
+import LoginPage from "@/features/auth/LoginPage";
+import RegisterPage from "@/features/auth/RegisterPage";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { AuthProvider } from "../../context/AuthProvider";
-import AritclePage from "../article/ArticlePage";
+import AritclePage from "@/features/article/ArticlePage";
+import { AuthProvider } from "../../features/auth/AuthProvider";
+import NavBar from "../navigation/NavBar";
 
 function RouteError() {
   const error = useRouteError();

@@ -15,7 +15,7 @@ import {
 import { createMemoryRouter, RouterProvider } from "react-router";
 import ProjectsPage from "./ProjectsPage";
 import type { Project } from "./project.types";
-import { AuthProvider } from "@/context/AuthProvider";
+import { AuthProvider } from "@/features/auth/AuthProvider";
 
 const defaultProjectName = "default project name";
 function createProject(overrides: Partial<Project> = {}): Project {

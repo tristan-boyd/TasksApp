@@ -12,7 +12,7 @@ import { articleTree } from "../features/article/content";
 import type { ArticleNode } from "../features/article/article.types";
 import { Fragment, type JSX } from "react";
 import { NavLink, useMatch } from "react-router";
-import { navLinkClass } from "./NavBar";
+import { navLinkClass } from "../app/navigation/NavBar";
 import { cn } from "cn";
 import { ChevronDown } from "lucide-react";
 

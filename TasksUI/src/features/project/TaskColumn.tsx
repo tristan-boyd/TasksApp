@@ -12,12 +12,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import StatusBadge from "@/components/StatusBadge";
 import {
   TASK_STATUSES,
   type TaskItem,
   type TaskStatus,
 } from "../task/tasks.types";
+import StatusBadge from "../task/StatusBadge";
 
 interface props {
   title: string;
