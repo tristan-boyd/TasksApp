@@ -15,3 +15,9 @@ To help organise the direction of work Claude was used to build out a plan of 10
 ## Articles overview
 
 These articles serve as project documentation going through the technologies and patterns used and reflecting on the processes and decisions involved. Part devlog, part ADR.
+
+## Project organisation
+
+The API is in a layered structure loosely following [Clean Architecture](https://milanjovanovic.tech/blog/clean-architecture-dotnet) with some liberties taken - all entities and DTOs are grouped together in the Models directory for example. There are improvements that could be made but they're low priority given the small project size.
+
+The UI is largely organised into a feature/ vertical slice layout.
