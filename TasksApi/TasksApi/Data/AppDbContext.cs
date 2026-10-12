@@ -18,6 +18,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
             .Property(t => t.Status)
             .HasConversion<string>();
 
+        builder.Entity<TaskItem>()
+            .HasOne(t => t.Project)
+            .WithMany(p => p.TaskItems)
+            .HasForeignKey(t => t.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.Entity<RefreshTokenEntity>()
             .HasOne(rte => rte.ApplicationUser)
             .WithMany()
