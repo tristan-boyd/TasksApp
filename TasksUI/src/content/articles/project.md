@@ -1,5 +1,13 @@
 # Project tools
 
+## Project development environment
+
+The project has been developed entirely on MacOS and all setup and tools are tailored for it. There is currently no support for developing on other operating systems.
+
+It's been built using VSCode, and requires Docker to host the development database.
+
+The UI is run locally with either the VSCode in-app browser or Firefox, with occasional valiation in Chrome.
+
 ## Source control
 
 GitHub was my natural choice for source control. Given it's a solo project I've pushed almost exclusively directly on the main branch, except when testing pipeline code where I chose not to preserve the history and squashed the finished code.
@@ -17,3 +25,5 @@ Once the project gained sufficient complexity I added prefixes to my commit mess
 ## Makefile
 
 The Makefile sits in the root directory and has a series of commonly used commands for the project. It was added early on to simplify running any commands across the repo including running and testing across both the UI and API.
+
+An all-in-one initial setup step was added to the makefile which creates all local secrets and sets up NSS for developing in Firefox.
