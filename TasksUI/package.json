@@ -19,6 +19,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.3.0",
     "lucide-react": "^1.28.0",
+    "mermaid": "^12.1.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.85.0",

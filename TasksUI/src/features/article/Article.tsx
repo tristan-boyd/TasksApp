@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import MermaidDiagram from "./MermaidDiagram";
 
 interface ArticleProps {
   markdownContent: string;
@@ -20,6 +21,23 @@ const articleComponents: Components = {
       {children}
     </p>
   ),
+  pre: ({ node, children, ...props }) => {
+    const code = node?.children[0];
+    if (
+      code?.type === "element" &&
+      (code.properties.className as string[] | undefined)?.includes(
+        "language-mermaid",
+      )
+    ) {
+      const text = code.children[0];
+      console.log("rendering diagram");
+      return (
+        <MermaidDiagram diagramCode={text?.type === "text" ? text.value : ""} />
+      );
+    }
+    console.log("failed to find diagram");
+    return <pre {...props}>{children}</pre>;
+  },
   code: ({ node, children, ...props }) => (
     <code
       className="bg-gray-100 text-red-600 px-1.5 py-0.5 rounded text-sm"
