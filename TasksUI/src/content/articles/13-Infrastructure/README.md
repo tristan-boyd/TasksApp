@@ -1,5 +1,19 @@
 # Infrastructure overview
 
+## CI/CD
+
+```mermaid
+flowchart LR
+  GIT([PR / merge to main]) --> GHA
+
+  subgraph GHA[GitHub Actions]
+    TF[Terraform<br/>plan & apply] --> DEP[Build, test<br/>& deploy]
+  end
+
+  TF -->|builds infrastructure| AZ[Azure]
+  DEP -->|deploys UI & API| AZ
+```
+
 ## Technology
 
 The stack includes a UI running on an Azure Static Web App (SWA), the API running on an Azure Web App (within Azure App Service) and the database hosted on Azure Sql Server. The SWA and API are behind a Cloudflare domain with a Worker managing the route.
