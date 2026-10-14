@@ -21,6 +21,24 @@ const articleComponents: Components = {
       {children}
     </p>
   ),
+  ul: ({ node, children, ...props }) => (
+    <ul className="list-disc pl-6 mb-4 text-gray-400 space-y-1" {...props}>
+      {children}
+    </ul>
+  ),
+  ol: ({ node, children, ...props }) => (
+    <ol className="list-decimal pl-6 mb-4 text-gray-400 space-y-1" {...props}>
+      {children}
+    </ol>
+  ),
+  li: ({ node, children, ...props }) => (
+    <li
+      className="leading-relaxed [&>ul]:mt-1 [&>ul]:mb-0 [&>ul]:list-[circle] [&>ol]:mt-1 [&>ol]:mb-0 [&>p]:mb-0"
+      {...props}
+    >
+      {children}
+    </li>
+  ),
   pre: ({ node, children, ...props }) => {
     const code = node?.children[0];
     if (
