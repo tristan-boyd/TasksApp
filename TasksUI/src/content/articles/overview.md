@@ -2,12 +2,43 @@
 
 ## System diagram
 
-TODO: create a diagram with the following components
-browser → Cloudflare Worker → Static Web App (UI) or App Service (API) → Azure SQL, with Key Vault. Consider CI/CD too...
+```mermaid
+flowchart LR
+  subgraph Runtime
+    B[Browser] --> CF[Cloudflare Worker]
+    CF -->|all other <br> paths| SWA[Static Web App<br/>UI]
+    CF -->|/Auth <br> /Projects <br> /Tasks| API[App Service<br/>API]
+    API --> SQL[(Azure SQL)]
+    API -.secrets.-> KV[Key Vault]
+  end
+```
 
 ## Life of a request - adding a project task
 
 The following summarises the flow of a happy path request where a user in the Project page creates a new task.
+
+```mermaid
+sequenceDiagram
+  participant UI as Browser (UI)
+  participant CF as Cloudflare Worker
+  participant MW as API middleware
+  participant C as TasksController
+  participant S as TaskService
+  participant DB as Azure SQL
+
+  UI->>CF: POST /tasks + cookies, X-CSRF-TOKEN
+  CF->>MW: forward (API prefix match)
+  Note over MW: HSTS, CORS, JWT auth,<br/>authorisation, CSRF
+  MW->>C: AddTask
+  Note over C: validate model,<br/>user ID from JWT, load project
+  C->>S: AddTaskAsync
+  S->>DB: INSERT TaskItem (EF Core)
+  DB-->>S: saved
+  S-->>C: TaskItem
+  C-->>CF: 200 TaskItem JSON
+  CF-->>UI: response
+  Note over UI: parse dates,<br/>update React Query cache
+```
 
 - User submits the Create Task form in UI
   - UI Adds `X-CSRF-TOKEN` header
@@ -20,17 +51,16 @@ The following summarises the flow of a happy path request where a user in the Pr
   - Authentication of JWT in `access-token`
   - Authorisation of user access
   - CSRF validation of cookie
-- API TaskController.AddTask receives request
+- API TasksController.AddTask receives request
   - Model validated
   - User ID read from JWT claims
-  - Get Product object via User ID and given Product ID
+  - Get Project object via User ID and given Project ID
 - API TaskService.AddTaskAsync
   - builds the TaskItem
   - EF Core inserts into Azure SQL
 - Response with 200 and built TaskItem json
-  - Returns through worker, routed to UI
 - UI receives response
-  - Parse dates
+  - Parses dates
   - Updates React Query cache
 
 ## Repo layout
