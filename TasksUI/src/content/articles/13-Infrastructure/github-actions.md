@@ -17,14 +17,41 @@ The pipeline code is in the GHA script within .github/workflows.
 - ui-test: runs all tests in the UI project
 - ui-build-deploy: deploys the UI to Azure Static Web Apps
 
-These run in the order:
+Terraform runs first when there are infra changes, then the API and UI paths run in parallel. On an open pull request only the checks run (plan, build and tests); anything that changes Azure only runs on a push to main or a merged PR.
 
-- detect changes -> terraform plan -> apply
+```mermaid
+---
+config:
+  elk:
+    mergeEdges: true
+---
+flowchart TD
+  T([push to main / pull request]) --> CH[changes<br/>paths-filter]
 
-Then simultaneously both paths:
+  CH --> |runs if infra/terraform/** changed <br> otherwise skips| TF
+  subgraph TF[Terraform]
+    PLAN[terraform-plan<br/>init, fmt -check,<br/>plan -detailed-exitcode]
+    PLAN -.PR only.-> PRC[/plan posted as PR comment/]
+    PLAN -->|plan has changes<br/>+ push or merged PR| APPLY[terraform-apply<br/>apply saved tfplan artifact]
+  end
 
-- API build/test -> migrate -> deploy
-- UI test -> build/deploy.
+  TF -->|runs if TasksApi/** changed| API
+  TF ---|runs if TasksUI/** changed| UI
+
+  subgraph API[API]
+    BUILD[api-build<br/>build, test,<br/>EF migration bundle, publish] -->|push or merged PR| MIG[api-migrate<br/>temp SQL firewall rule,<br/>run migration bundle]
+    MIG --> DEP[api-deploy<br/>Azure Web App]
+  end
+
+  subgraph UI[UI]
+    J@{ shape: junction }
+    style J fill:none,stroke:none
+    J -->|open PR| UIT[ui-test]
+    J -->|push or merge| UIB[ui-build-deploy<br/>test, build, deploy to SWA]
+  end
+
+  classDef note fill:none,stroke-dasharray:4 4
+```
 
 ## Organisation
 
