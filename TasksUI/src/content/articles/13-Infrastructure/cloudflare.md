@@ -8,6 +8,23 @@ An issue faced in deployment was that while the auth cookies when set to `SameSi
 
 The simplest fix for this while staying within the Azure free tier was to utilise Cloudflare's worker to set up a reverse proxy (specifically an edge proxy) so that the cookies could be set to `SameSite = Lax`. Other options included the costly (using Azure Front Door - out of the free tier list) or the insecure (not use HttpOnly cookies for Auth).
 
+```mermaid
+flowchart TD
+  subgraph BEFORE[Before: UI and API on different sites]
+    direction LR
+    B1[Browser<br/>page from<br/>*.azurestaticapps.net] --x|API call + cookie, SameSite=None<br/>third-party cookie:<br/>Chrome blocks it → 401| API1[App Service API<br/>*.azurewebsites.net]
+  end
+
+  subgraph AFTER[After: one site via the Worker]
+    direction LR
+    B2[Browser<br/>page from<br/>custom domain] -->|all requests + cookie, SameSite=Lax<br/>first-party cookie:<br/>sent by every browser| CF[Cloudflare Worker<br/>custom domain]
+    CF -->|/Auth, /Projects, /Tasks| API2[App Service API]
+    CF -->|everything else| SWA2[Static Web App UI]
+  end
+
+  BEFORE ~~~ AFTER
+```
+
 The worker was set up using the scripts in infra/edge-proxy, deployed via the [Cloudflare Wrangeler](https://developers.cloudflare.com/workers/wrangler/) CLI tool.
 
 Later the worker was additionally updated to force the request URL pathname to lowercase to fix a bug resulting in `405 Method Not Allowed` being returned on requests and protect against the bug going forward.
