@@ -26,6 +26,41 @@ This was an entirely new subject for me, so I took some turns before settling on
 
 The API provisions access tokens lasting 15 minutes and refresh tokens lasting 7 days. Refresh tokens are stored hashed as SHA-256, and are rotated each refresh request. If a revoked token used all active refresh tokens are revoked.
 
+```mermaid
+sequenceDiagram
+  participant UI as Browser (UI)
+  participant API
+  participant DB as Azure SQL<br/>(RefreshTokens)
+
+  Note over UI,DB: 1. Login
+  UI->>API: POST /auth/login (email, password)
+  Note right of API: check password<br/>(5 failures → 5 min lockout)
+  API->>DB: store SHA-256 hash of new refresh token
+  API-->>UI: cookies: access-token (JWT, 15 min)<br/>+ refresh-token (7 days), CSRF token
+
+  Note over UI,DB: 2. Normal use
+  UI->>API: API requests with access-token cookie
+  API-->>UI: 200
+
+  Note over UI,DB: 3. Access token expires → refresh rotates
+  UI->>API: API request
+  API-->>UI: 401
+  UI->>API: POST /auth/refresh (refresh-token cookie)
+  API->>DB: look up token hash
+  DB-->>API: active
+  API->>DB: revoke old token, store new one
+  API-->>UI: new access-token + refresh-token cookies
+  UI->>API: retry original request
+  API-->>UI: 200
+
+  Note over UI,DB: 4. Reuse of a revoked refresh token (e.g. stolen)
+  UI->>API: POST /auth/refresh (old, already rotated token)
+  API->>DB: look up token hash
+  DB-->>API: revoked
+  API->>DB: revoke ALL active refresh tokens for user
+  API-->>UI: 401 → user must log in again
+```
+
 After five failed login attempts accounts are locked for 5 minutes.
 
 The exposed endpoints Register, Login and Refresh, are all rate limited to 10 requests per minute per IP address.
