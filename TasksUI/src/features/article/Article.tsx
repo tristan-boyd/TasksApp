@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import { cn } from "@/lib/utils";
 import MermaidDiagram from "./MermaidDiagram";
 
 interface ArticleProps {
@@ -7,27 +8,65 @@ interface ArticleProps {
 
 const articleComponents: Components = {
   h1: ({ node, children, ...props }) => (
-    <h1 className="text-3xl font-bold mb-4 mt-6 text-gray-900" {...props}>
+    <h1
+      className="text-3xl font-bold tracking-tight mb-4 mt-6 text-foreground"
+      {...props}
+    >
       {children}
     </h1>
   ),
   h2: ({ node, children, ...props }) => (
-    <h2 className="mt-2 pt-4 border-t border-border" {...props}>
+    <h2
+      className="text-2xl font-semibold mt-8 mb-3 pt-6 border-t border-border text-foreground"
+      {...props}
+    >
       {children}
     </h2>
   ),
+  h3: ({ node, children, ...props }) => (
+    <h3 className="text-xl font-semibold mt-6 mb-2 text-foreground" {...props}>
+      {children}
+    </h3>
+  ),
+  h4: ({ node, children, ...props }) => (
+    <h4 className="text-lg font-semibold mt-4 mb-2 text-foreground" {...props}>
+      {children}
+    </h4>
+  ),
   p: ({ node, children, ...props }) => (
-    <p className="text-base leading-relaxed text-gray-400 mb-4" {...props}>
+    <p
+      className="text-base leading-relaxed text-muted-foreground mb-4"
+      {...props}
+    >
       {children}
     </p>
   ),
+  a: ({ node, children, ...props }) => (
+    <a
+      className="font-medium text-emerald-700 underline underline-offset-4 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
+      {...props}
+    >
+      {children}
+    </a>
+  ),
+  strong: ({ node, children, ...props }) => (
+    <strong className="font-semibold text-foreground" {...props}>
+      {children}
+    </strong>
+  ),
   ul: ({ node, children, ...props }) => (
-    <ul className="list-disc pl-6 mb-4 text-gray-400 space-y-1" {...props}>
+    <ul
+      className="list-disc pl-6 mb-4 text-muted-foreground space-y-1"
+      {...props}
+    >
       {children}
     </ul>
   ),
   ol: ({ node, children, ...props }) => (
-    <ol className="list-decimal pl-6 mb-4 text-gray-400 space-y-1" {...props}>
+    <ol
+      className="list-decimal pl-6 mb-4 text-muted-foreground space-y-1"
+      {...props}
+    >
       {children}
     </ol>
   ),
@@ -39,6 +78,38 @@ const articleComponents: Components = {
       {children}
     </li>
   ),
+  blockquote: ({ node, children, ...props }) => (
+    <blockquote
+      className="mb-4 border-l-4 border-border pl-4 italic [&>p]:mb-0"
+      {...props}
+    >
+      {children}
+    </blockquote>
+  ),
+  hr: ({ node, ...props }) => <hr className="my-8 border-border" {...props} />,
+  img: ({ node, ...props }) => (
+    <img className="my-4 rounded-lg border border-border" {...props} />
+  ),
+  table: ({ node, children, ...props }) => (
+    <div className="mb-4 overflow-x-auto">
+      <table className="w-full text-sm text-muted-foreground" {...props}>
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({ node, children, ...props }) => (
+    <th
+      className="border-b border-border px-3 py-2 text-left font-semibold text-foreground"
+      {...props}
+    >
+      {children}
+    </th>
+  ),
+  td: ({ node, children, ...props }) => (
+    <td className="border-b border-border px-3 py-2" {...props}>
+      {children}
+    </td>
+  ),
   pre: ({ node, children, ...props }) => {
     const code = node?.children[0];
     if (
@@ -48,17 +119,25 @@ const articleComponents: Components = {
       )
     ) {
       const text = code.children[0];
-      console.log("rendering diagram");
       return (
         <MermaidDiagram diagramCode={text?.type === "text" ? text.value : ""} />
       );
     }
-    console.log("failed to find diagram");
-    return <pre {...props}>{children}</pre>;
+    return (
+      <pre
+        className="mb-4 overflow-x-auto rounded-lg border border-border bg-muted p-4 text-sm leading-relaxed [&>code]:block [&>code]:border-0 [&>code]:bg-transparent [&>code]:p-0"
+        {...props}
+      >
+        {children}
+      </pre>
+    );
   },
-  code: ({ node, children, ...props }) => (
+  code: ({ node, className, children, ...props }) => (
     <code
-      className="bg-gray-100 text-red-600 px-1.5 py-0.5 rounded text-sm"
+      className={cn(
+        "inline rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.875em] text-foreground",
+        className,
+      )}
       {...props}
     >
       {children}
