@@ -148,7 +148,7 @@ const articleComponents: Components = {
 function Article({ markdownContent }: ArticleProps) {
   return (
     <>
-      <article className="max-w-2xl mx-auto p-6 rounded-lg shadow-md my-8 text-left">
+      <article className="max-w-2xl mx-auto p-6 rounded-lg border border-border bg-card shadow-sm my-8 text-left">
         <ReactMarkdown components={articleComponents}>
           {markdownContent}
         </ReactMarkdown>
