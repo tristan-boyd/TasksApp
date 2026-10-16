@@ -6,7 +6,7 @@ The project has been developed entirely on MacOS and all setup and tools are tai
 
 It's been built using VSCode, and requires Docker to host the development database.
 
-The UI is run locally with either the VSCode in-app browser or Firefox, with occasional valiation in Chrome.
+The UI is run locally with either the VSCode in-app browser or Firefox, with occasional validation in Chrome.
 
 ## Source control
 

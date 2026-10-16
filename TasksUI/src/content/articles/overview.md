@@ -45,7 +45,7 @@ sequenceDiagram
   - Browser sends request along with `access-token` and `csrf-token` cookies
 - Cloudflare Worker captures requst
   - matches the `/tasks` route and forwards to App Service
-- API middleware recieves
+- API middleware receives
   - Check forwarded headers and HSTS
   - CORS check (same origin via the Worker)
   - Authentication of JWT in `access-token`

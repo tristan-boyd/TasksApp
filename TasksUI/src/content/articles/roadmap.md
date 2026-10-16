@@ -6,7 +6,7 @@ These articles are all a work in progress and have to be expanded, checked and e
 
 A specific piece of functionality I'd like to expand is links within the documentation. I'd need to expand the content engine to enable linking to sub-headings, then go through and make links where appropriate. This would benefit a lot of articles, giving direct context to areas covered in other sections.
 
-Another major task as part of finishing up these articles is I'd like to convert my backlog (including the tasks listed in this roadmap) into a public task board using the app components to give a clearer view on my work and progress, while also udpatting the.
+Another major task as part of finishing up these articles is I'd like to convert my backlog (including the tasks listed in this roadmap and my private backlog) into a public task board using the app components to give a clearer view of my work and progress.
 
 ## UI layout
 
@@ -18,7 +18,7 @@ The page is currently set to run on dark/light based on the browser's settings b
 
 ## Expand tests
 
-Tests in this app were back-burnered in favour of playing with speed and getting to play with more new tech. I'd be valuable to return to expand the coverage of the tests to bring it more in line with my standards, and add some more tooling like coverage reporting.
+Tests in this app were deprioritised in favour of playing with speed and getting to play with more new tech. I'd be valuable to return to expand the coverage of the tests to bring it more in line with my standards, and add some more tooling like coverage reporting.
 
 ## Minimal APIs
 

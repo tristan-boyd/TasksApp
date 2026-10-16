@@ -39,7 +39,7 @@ flowchart TD
   TF ---|runs if TasksUI/** changed| UI
 
   subgraph API[API]
-    BUILD[api-build<br/>build, test,<br/>EF migration bundle, publish] -->|push or merged PR| MIG[api-migrate<br/>temp SQL firewall rule,<br/>run migration bundle]
+    BUILD[api-build<br/>build, test,<br/>EF migration bundle, publish] -->|push or merge| MIG[api-migrate<br/>temp SQL firewall rule,<br/>run migration bundle]
     MIG --> DEP[api-deploy<br/>Azure Web App]
   end
 
@@ -57,7 +57,7 @@ flowchart TD
 
 Separate workflows were merged into one because `needs:` only works between jobs in the same workflow. This was implemented to allow the Terraform steps to be dependencies on all downstream steps when it runs.
 
-Directory changes are tracked with [dorny/paths-filter](https://github.com/dorny/paths-filter) which allows each step to only run if there are relevent changes.
+Directory changes are tracked with [dorny/paths-filter](https://github.com/dorny/paths-filter) which allows each step to only run if there are relevant changes.
 
 ## Variables
 

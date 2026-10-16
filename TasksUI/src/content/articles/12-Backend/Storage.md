@@ -16,8 +16,8 @@ There is a task in the backlog to optimise it to only run when there are changes
 
 ### Enum storage
 
-Enums are stored as strings given the scope of this project; increased readability and safety in the unlikely event the enums are updated in a way that shifts or reorders them was preferred over the decreased storage size and very minor speed increase of storing the enums as ints.
+Enums are stored as strings given the scope of this project; increased readability and safety in the unlikely event the enums are updated in a way that shifts or reorders them was preferred over the decreased storage size and very minor speed increase of storing the enums as integers.
 
 ## Cascade delete
 
-Any foreign key constraints within the database relationships, inlcuding `TaskItem` to `ProjectId`, `Project` to `UserId` and `RefreshTokenEntity` to `UserId`, are configured within the DbContext so that if a parent is deleted all constrained records will also be deleted via cascade.
+Any foreign key constraints within the database relationships, including `TaskItem` to `ProjectId`, `Project` to `UserId` and `RefreshTokenEntity` to `UserId`, are configured within the DbContext so that if a parent is deleted all constrained records will also be deleted via cascade.

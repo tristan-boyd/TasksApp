@@ -16,9 +16,9 @@ The app uses access and refresh tokens within HTTPONLY cookies to authorise API 
 
 Requests made to the API enforce HTTPS implicitly through `UseHttpsRedirection()`, and the auth cookies `SameSite = Lax` configuration. Explicit enforcement is also provided through the `https_only` configuration of the Azure Web App in Terraform.
 
-Within the program setup currently the `UseHttpsRedirection()` method come after `UseCors()`, which could be inverted to add additional enforcement of HTTPS but at the tradeoff of various issues being obfuscated behind CORS errors, so this has been left as is.
+Within the program setup currently the `UseHttpsRedirection()` method come after `UseCors()`, which could be inverted to add additional enforcement of HTTPS but at the trade-off of various issues being obfuscated behind CORS errors, so this has been left as is.
 
-There's also the possiblitiy to tighten this further at the infra layer within in the Cloudflare Worker however given the multiple layers of enforcement that already exist this isn't a priority.
+There's also the possibility to tighten this further at the infra layer within in the Cloudflare Worker however given the multiple layers of enforcement that already exist this isn't a priority.
 
 ## Authentication
 

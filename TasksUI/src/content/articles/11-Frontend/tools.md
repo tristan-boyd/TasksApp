@@ -8,11 +8,11 @@ Oxlint is currently set up to lint the UI code. It was picked over other more po
 
 ## Routing
 
-Routing is handled by React Router V8, which suplants the need for the addition of react-router-dom.
+Routing is handled by React Router V8, which supplant the need for the addition of react-router-dom.
 
-The router uses a basic navigation fallback component in the event of unhandled page error. There is a backlog task to replace this component with a more sophisiticated error page with better communication of problems and solutions to users.
+The router uses a basic navigation fallback component in the event of unhandled page error. There is a backlog task to replace this component with a more sophisticated error page with better communication of problems and solutions to users.
 
-The router implements protected routes requiring users to be logged in in order to access certain pages otherwise rerouting them to the login page.
+The router implements protected routes requiring users to be logged in in order to access certain pages otherwise re-routing them to the login page.
 
 ## Azure SWA navigation fallback
 

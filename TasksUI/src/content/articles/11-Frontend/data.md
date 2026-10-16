@@ -4,7 +4,7 @@ The UI has logic to request and cache data, to manage the security and auth of t
 
 ## TanStack Query
 
-The UI uses TanStack Query to request and cache data from the API. Requests are follow the TanStack patterns (Todo: check) including splitting requests via query and mutation hooks and cache invalidation. There are query-key factiories to ensure consistent caching across various calls.
+The UI uses TanStack Query to request and cache data from the API. Requests are follow the TanStack patterns (Todo: check) including splitting requests via query and mutation hooks and cache invalidation. There are query-key factories to ensure consistent caching across various calls.
 
 ## Auth
 
