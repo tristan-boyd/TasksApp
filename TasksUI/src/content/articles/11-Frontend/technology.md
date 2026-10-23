@@ -10,7 +10,7 @@ Typescript was the only choice for me language wise. I first cut my teeth in the
 
 With the Create React App no longer maintained, Vite and Next.js were considered. Ultimately <strong>Vite</strong> was picked to match the smaller scale of the project for its faster development speed.
 
-For package manager I'd used both npm and yarn extensively so it was nice to try the newer popular <strong>pnpm</strong> especially given the reduced storage footprint and rapid installs.
+For package manager I'd used both npm and yarn extensively so it was nice to try the newer popular <strong>PNPM</strong> especially given the reduced storage footprint and rapid installs. PNPMs hot reload is enabled by FSEvents.
 
 ## Component library
 

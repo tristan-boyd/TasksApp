@@ -17,11 +17,15 @@ TODO: flesh out all of the below
 
 ## UI tests
 
-- Uses Vitest, Testing Library, jsdom and MSW
+- Uses Vitest, Testing Library, jsdom and
+
+FSEvents enables Vitest watch mode.
+Mock Service Worker (MSW) is used to mock API responses in front end tests.
+
 - Unit tests
 - Render tests
 
 ## Testing during CI
 
 - passing tests are required for both API and UI to build
-- TODO: does TF validation count as testsing? Check, it also post results to PR
+- TODO: does TF validation count as testing? Check, it also post results to PR

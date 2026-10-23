@@ -9,7 +9,7 @@ NOTE: partially in backend/auth, consider linking or consolidating.
 - rate limiting
 - lockout
 - password policy
-- Secruity headers (nosniff, X-Frame-Options, Referrer-Policy)
+- Security headers (nosniff, X-Frame-Options, Referrer-Policy)
 - HSTS
 - CORS
 - Cloudflare Worker to make cookies first-party
