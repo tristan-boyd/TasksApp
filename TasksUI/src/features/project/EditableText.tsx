@@ -45,7 +45,7 @@ function EditableText({ value, onSave }: EditableTextProps) {
       title="Click to edit"
       onClick={startEditing}
       onKeyDown={(e) => e.key === "Enter" && startEditing()}
-      className="cursor-text rounded-md px-1 -mx-1 hover:bg-gray-100"
+      className="cursor-text rounded-md px-1 -mx-1 hover:bg-muted"
     >
       {value}
     </span>

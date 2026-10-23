@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { router } from "./app/routes/Routes";
-import { ThemeProvider } from "./context/ThemeProvider";
+import { ThemeProvider } from "./features/theme/ThemeProvider";
 
 const queryClient = new QueryClient();
 

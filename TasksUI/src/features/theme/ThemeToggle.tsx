@@ -1,7 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/context/ThemeProvider";
+import { useTheme } from "@/features/theme/ThemeProvider";
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();

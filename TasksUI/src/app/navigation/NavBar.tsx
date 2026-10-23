@@ -4,7 +4,7 @@ import { buttonVariants } from "../../components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
 import ArticleDropdownMenu from "../../components/ArticleDropdownMenu";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "../../features/theme/ThemeToggle";
 import linkedInLogo from "@/assets/LI-In-Bug.png";
 
 export const navLinkClass = ({ isActive }: { isActive: boolean }) =>

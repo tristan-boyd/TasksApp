@@ -1,10 +1,12 @@
 import { useEffect, useId, useState } from "react";
-import { useTheme } from "@/context/ThemeProvider";
+import { useTheme } from "@/features/theme/ThemeProvider";
 
 // Load mermaid once when first diagram renders
 let mermaidPromise: Promise<typeof import("mermaid").default> | undefined;
 const loadMermaid = () =>
-  (mermaidPromise ??= import("mermaid").then(({ default: mermaid }) => mermaid));
+  (mermaidPromise ??= import("mermaid").then(
+    ({ default: mermaid }) => mermaid,
+  ));
 
 interface MermaidDiagramProps {
   diagramCode: string;
