@@ -4,6 +4,7 @@ import { buttonVariants } from "../../components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
 import ArticleDropdownMenu from "../../components/ArticleDropdownMenu";
+import ThemeToggle from "./ThemeToggle";
 import linkedInLogo from "@/assets/LI-In-Bug.png";
 
 export const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -67,6 +68,7 @@ function NavBar() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {auth?.user ? (
             <>
               <span className="text-sm text-muted-foreground">
