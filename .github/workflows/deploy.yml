@@ -22,7 +22,7 @@ on:
       - "TasksUI/**"
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
     paths:
       - "infra/terraform/**"
       - "TasksApi/**"
@@ -152,7 +152,7 @@ jobs:
     if: |
       needs.changes.outputs.terraform == 'true' &&
       needs.terraform-plan.outputs.tfplanExitCode == 2 &&
-      (github.event_name == 'push' || github.event.pull_request.merged == true)
+      github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: Production
     permissions:
@@ -244,7 +244,7 @@ jobs:
       needs.changes.result == 'success' &&
       needs.api-build.result == 'success' &&
       needs.changes.outputs.api == 'true' &&
-      (github.event_name == 'push' || github.event.pull_request.merged == true)
+      github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: Production
     permissions:
@@ -307,7 +307,7 @@ jobs:
       needs.changes.outputs.api == 'true' &&
       (needs.api-build.result == 'success') &&
       (needs.api-migrate.result == 'success' || needs.api-migrate.result == 'skipped') &&
-      (github.event_name == 'push' || github.event.pull_request.merged == true)
+      github.event_name == 'push'
     permissions:
       id-token: write
       contents: none
@@ -344,7 +344,7 @@ jobs:
       needs.changes.result == 'success' &&
       needs.changes.outputs.ui == 'true' &&
       (needs.terraform-apply.result == 'success' || needs.terraform-apply.result == 'skipped') &&
-      github.event_name == 'pull_request' && github.event.action != 'closed'
+      github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -370,10 +370,9 @@ jobs:
       needs.changes.result == 'success' &&
       needs.changes.outputs.ui == 'true' &&
       (needs.terraform-apply.result == 'success' || needs.terraform-apply.result == 'skipped') &&
-      (github.event_name == 'push' || github.event.pull_request.merged == true)
+      github.event_name == 'push'
     permissions:
       contents: read
-      pull-requests: write
     runs-on: ubuntu-latest
     defaults:
       run:
