@@ -114,6 +114,7 @@ jobs:
         with:
           name: tfplan
           path: infra/terraform/tfplan
+          retention-days: 1
       - name: Create String Output
         id: tf-plan-string
         run: |
@@ -239,6 +240,7 @@ jobs:
         with:
           name: efbundle
           path: ${{ github.workspace }}/efbundle
+          retention-days: 1
 
       - name: Publish
         run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/TasksApiPublish
@@ -247,6 +249,7 @@ jobs:
         with:
           name: TasksApi
           path: ${{env.DOTNET_ROOT}}/TasksApiPublish
+          retention-days: 1
 
   api-migrate:
     name: "Run DB Migration"
