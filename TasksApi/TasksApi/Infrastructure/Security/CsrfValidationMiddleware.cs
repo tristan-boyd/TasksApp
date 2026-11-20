@@ -8,7 +8,7 @@ public class CsrfValidationMiddleware(IAntiforgery antiforgery) : IMiddleware
     // first request of a session, and refresh is the session-bootstrap call fired on
     // every page load before any token has been hydrated client-side. Their security
     // boundary is the credentials/opaque refresh-token cookie they require, not CSRF.
-    private static readonly string[] TokenIssuingPaths = ["/Auth/register", "/Auth/login", "/Auth/refresh"];
+    private static readonly string[] TokenIssuingPaths = ["/api/Auth/register", "/api/Auth/login", "/api/Auth/refresh"];
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {

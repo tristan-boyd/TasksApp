@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Antiforgery;
 namespace TasksApi.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService, IAntiforgery antiforgery) : ControllerBase
 {
     [HttpPost("register")]

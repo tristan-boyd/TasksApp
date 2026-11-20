@@ -10,7 +10,7 @@ namespace TasksApi.Controllers;
 
 [Authorize]
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class ProjectsController(IProjectService projectService, ITaskService taskService) : ControllerBase
 {
 
