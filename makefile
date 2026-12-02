@@ -48,6 +48,8 @@ auditui:
 	pnpm -C $(uiDir) audit
 auditfixui:
 	pnpm -C $(uiDir) audit --fix=update
+lintui: 
+  pnpm -C $(uiDir) lint
 
 # ==============================================================================
 # SETUP METHODS
