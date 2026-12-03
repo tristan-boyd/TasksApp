@@ -1,47 +1,112 @@
-@TasksApi_HostAddress = http://localhost:5021
+@host = https://localhost:7293
+@email = dev@example.com
+@password = password
 
-# Note: this has not been maintained and is out of date.
-# Todo: update to handle auth and new models.
+# Run the API with the "https" launch profile: auth cookies are Secure, so plain http won't resend them.
+# Run "register" once per fresh database, then start from "login". Later requests reuse the cookies
+# it sets and read the CSRF token and created ids from named responses.
 
-GET {{TasksApi_HostAddress}}/health/
+### Health
+GET {{host}}/api/Health
 Accept: application/json
 
-###
-
-GET {{TasksApi_HostAddress}}/projects/
-Accept: application/json
-
-###
-
-GET {{TasksApi_HostAddress}}/projects/3fa85f64-5717-4562-b3fc-2c963f66afa6
-Accept: application/json
-
-###
-
-POST {{TasksApi_HostAddress}}/projects/
-content-type: application/json
+### Register (once per database; returns 400 if the email already exists)
+POST {{host}}/api/Auth/register
+Content-Type: application/json
 
 {
-  "name": "My test project from the .http tester",
-  "description": "this is a description",
-  "taskItems": []
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "firstName": "Dev",
+  "lastName": "User"
+}
+
+### Login
+# @name login
+POST {{host}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
 }
 
 ###
+@csrf = {{login.response.body.$.csrfToken}}
 
-GET {{TasksApi_HostAddress}}/tasks/
+### Refresh session
+POST {{host}}/api/Auth/refresh
+
+### Projects
+
+### List projects
+GET {{host}}/api/Projects
 Accept: application/json
 
-###
-
-POST {{TasksApi_HostAddress}}/tasks/
-content-type: application/json
+### Create project
+# @name createProject
+POST {{host}}/api/Projects
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
 
 {
-  "name": "Test task from the .http tester",
-  "description": "this is a description",
-  "isComplete": false,
-  "projectId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  "name": "Project from TasksApi.http"
 }
 
 ###
+@projectId = {{createProject.response.body.$.id}}
+
+### Get project
+GET {{host}}/api/Projects/{{projectId}}
+Accept: application/json
+
+### Update project
+PUT {{host}}/api/Projects/{{projectId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{
+  "name": "Project from TasksApi.http (updated)",
+  "description": "Updated description"
+}
+
+### Tasks
+
+### Create task
+# @name createTask
+POST {{host}}/api/Tasks
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{
+  "name": "Task from TasksApi.http",
+  "description": "A test task",
+  "projectId": "{{projectId}}"
+}
+
+###
+@taskId = {{createTask.response.body.$.id}}
+
+### Update task (status: Backlog | InProgress | Completed)
+PUT {{host}}/api/Tasks/{{taskId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{
+  "name": "Task from TasksApi.http (updated)",
+  "description": "Updated description",
+  "status": "InProgress",
+  "order": 0
+}
+
+### List tasks
+GET {{host}}/api/Tasks
+Accept: application/json
+
+### List tasks in project
+GET {{host}}/api/Projects/{{projectId}}/tasks
+Accept: application/json
+
+### Logout
+POST {{host}}/api/Auth/logout
+X-CSRF-TOKEN: {{csrf}}
