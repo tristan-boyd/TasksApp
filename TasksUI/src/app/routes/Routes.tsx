@@ -1,8 +1,4 @@
-import {
-  createBrowserRouter,
-  isRouteErrorResponse,
-  useRouteError,
-} from "react-router";
+import { createBrowserRouter } from "react-router";
 import TaskPage from "@/features/task/TasksPage";
 import ProjectsPage from "@/features/project/ProjectsPage";
 import ProjectPage from "@/features/project/ProjectPage";
@@ -13,23 +9,7 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import ArticlePage from "@/features/article/ArticlePage";
 import { AuthProvider } from "../../features/auth/AuthProvider";
 import NavBar from "../navigation/NavBar";
-
-function RouteError() {
-  const error = useRouteError();
-  const message = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : error instanceof Error
-      ? error.message
-      : "Something went wrong.";
-
-  return (
-    // Todo: replace with custom error component
-    <div role="alert">
-      <h1>Something went wrong.</h1>
-      <p>{message}</p>
-    </div>
-  );
-}
+import { RouteError } from "./RouteError";
 
 export const router = createBrowserRouter([
   {
