@@ -195,7 +195,6 @@ az webapp config appsettings set \
 
 # grant yourself management access (RBAC vault: no access until a role is assigned)
 # (MSA/gmail accounts do not resolve via --assignee <email> in Graph; use the object id instead)
-# TODO: when moving to terraform change this
 MY_OBJECT_ID=$(az ad signed-in-user show --query id -o tsv)
 az role assignment create --role "Key Vault Secrets Officer" --assignee-object-id $MY_OBJECT_ID --assignee-principal-type User --scope $(az keyvault show --name $KV --query id -o tsv)
 
