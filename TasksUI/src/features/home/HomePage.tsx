@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/useAuth";
+import MermaidDiagram from "../article/MermaidDiagram";
 
 interface Highlight {
   title: string;
@@ -48,13 +49,25 @@ const highlights: Highlight[] = [
   },
 ];
 
+const architectureDiagram = `flowchart LR
+    B[Browser] --> CF[Cloudflare Worker<br/>tristanboyd.dev]
+    CF -- "/api/*" --> API[ASP.NET Core API<br/>Azure App Service]
+    CF -- "everything else" --> UI[React SPA<br/>Azure Static Web Apps]
+    API --> DB[(Azure SQL<br/>serverless)]
+    API -- managed identity --> KV[Azure Key Vault]
+    GH[GitHub Actions] -- OIDC --> AZ[Azure]
+    GH -- Terraform --> AZ`;
+
 function HomePage() {
   const { user } = useAuth();
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-20 px-6 pb-24">
-      <section className="flex flex-col items-center pt-12 text-center">
-        <h1>TasksApp</h1>
+      <section
+        aria-labelledby="page-heading"
+        className="flex flex-col items-center pt-12 text-center"
+      >
+        <h1 id="page-heading">TasksApp</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
           A full-stack project board, built to show production-grade
           authentication, cloud infrastructure and CI/CD.
@@ -104,6 +117,21 @@ function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+      <section aria-labelledby="architecture-heading">
+        <h2 id="architecture-heading">Architecture</h2>
+        <span className="text-muted-foreground">
+          Built to run on Azure free tiers, so the UI and API are hosted
+          separately. A Cloudflare Worker puts both behind one domain to keep
+          auth cookies first-party.
+        </span>
+        <MermaidDiagram diagramCode={architectureDiagram} />
+        <Link
+          to="/articles/overview"
+          className="mt-auto pt-2 text-sm font-medium text-foreground"
+        >
+          See the life of a request →
+        </Link>
       </section>
     </main>
   );
