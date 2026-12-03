@@ -3,6 +3,51 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/useAuth";
 
+interface Highlight {
+  title: string;
+  description: string;
+  articleSlug: string;
+}
+
+const highlights: Highlight[] = [
+  {
+    title: "Cookie-based JWT auth",
+    description:
+      "Access and refresh tokens are stored in HttpOnly cookies. Refresh tokens are hashed and single use, with reuse logging the user out everywhere.",
+    articleSlug: "backend/auth",
+  },
+  {
+    title: "Infrastructure as code",
+    description:
+      "Azure resources are defined in Terraform. Secrets come from Key Vault and never touch the state file.",
+    articleSlug: "infrastructure/terraform",
+  },
+  {
+    title: "Passwordless CI/CD",
+    description:
+      "GitHub Actions signs in to Azure with OIDC, posts Terraform plans on pull requests and runs migrations as EF Core bundles.",
+    articleSlug: "infrastructure/github-actions",
+  },
+  {
+    title: "Layered security",
+    description:
+      "CSRF tokens on every state-changing request, rate limiting, account lockout and security headers.",
+    articleSlug: "security",
+  },
+  {
+    title: "Same-origin on free tiers",
+    description:
+      "A Cloudflare Worker serves the UI and the API from one domain, so auth cookies stay first-party.",
+    articleSlug: "infrastructure/cloudflare",
+  },
+  {
+    title: "Graceful cold starts",
+    description:
+      "When serverless Azure SQL is resuming, the API returns 503 with Retry-After instead of an opaque error.",
+    articleSlug: "backend/storage",
+  },
+];
+
 function HomePage() {
   const { user } = useAuth();
 
@@ -36,6 +81,29 @@ function HomePage() {
             Read how it's built
           </Link>
         </div>
+      </section>
+      <section aria-labelledby="highlights-heading">
+        <h2 id="highlights-heading">Engineering highlights</h2>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {highlights.map((highlight) => (
+            <li key={highlight.title}>
+              <Link
+                to={`/articles/${highlight.articleSlug}`}
+                className="flex h-full flex-col gap-2 rounded-lg border border-border p-5 transition-colors hover:bg-muted"
+              >
+                <span className="font-medium text-foreground">
+                  {highlight.title}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {highlight.description}
+                </span>
+                <span className="mt-auto pt-2 text-sm font-medium text-foreground">
+                  Read more →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );
