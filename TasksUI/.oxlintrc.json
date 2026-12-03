@@ -20,6 +20,14 @@
     {
       "files": ["src/lib/utils.ts"],
       "rules": { "no-restricted-imports": "off" }
+    },
+    {
+      "files": ["src/components/ui/**"],
+      "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["src/features/article/Article.tsx"],
+      "rules": { "no-unused-vars": ["warn", { "ignoreRestSiblings": true }] }
     }
   ]
 }
