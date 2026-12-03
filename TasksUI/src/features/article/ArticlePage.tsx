@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import Article from "./Article";
 import { getArticle } from "./content";
 
-function AritclePage() {
+function ArticlePage() {
   const { "*": articleSlug = "" } = useParams();
   return (
     <>
@@ -12,4 +12,4 @@ function AritclePage() {
     </>
   );
 }
-export default AritclePage;
+export default ArticlePage;

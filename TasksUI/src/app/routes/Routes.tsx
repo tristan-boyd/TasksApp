@@ -10,7 +10,7 @@ import HomePage from "@/features/home/HomePage";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import { ProtectedRoute } from "./ProtectedRoute";
-import AritclePage from "@/features/article/ArticlePage";
+import ArticlePage from "@/features/article/ArticlePage";
 import { AuthProvider } from "../../features/auth/AuthProvider";
 import NavBar from "../navigation/NavBar";
 
@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
         Component: NavBar,
         children: [
           { index: true, path: "/", Component: HomePage },
-          { path: "/articles/*", Component: AritclePage },
+          { path: "/articles/*", Component: ArticlePage },
           { path: "/login", Component: LoginPage },
           { path: "/register", Component: RegisterPage },
           {
