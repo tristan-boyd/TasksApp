@@ -8,11 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { articleTree } from "../features/article/content";
-import type { ArticleNode } from "../features/article/article.types";
+import { articleTree } from "../../features/article/content";
+import type { ArticleNode } from "../../features/article/article.types";
 import { Fragment, type JSX } from "react";
 import { NavLink, useMatch } from "react-router";
-import { navLinkClass } from "../app/navigation/NavBar";
+import { navLinkClass } from "./nav-link-class";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 

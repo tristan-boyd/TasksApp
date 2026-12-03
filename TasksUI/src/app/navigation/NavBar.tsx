@@ -3,17 +3,10 @@ import { useAuth } from "../../features/auth/useAuth";
 import { buttonVariants } from "../../components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router";
-import ArticleDropdownMenu from "../../components/ArticleDropdownMenu";
+import ArticleDropdownMenu from "./ArticleDropdownMenu";
 import ThemeToggle from "../../features/theme/ThemeToggle";
 import linkedInLogo from "@/assets/LI-In-Bug.png";
-
-export const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    "text-sm font-medium transition-colors",
-    isActive
-      ? "text-foreground"
-      : "text-muted-foreground hover:text-foreground",
-  );
+import { navLinkClass } from "./nav-link-class";
 
 function NavBar() {
   const auth = useAuth();
