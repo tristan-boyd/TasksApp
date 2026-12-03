@@ -10,11 +10,31 @@ Another major task as part of finishing up these articles is I'd like to convert
 
 ## UI layout
 
-The UI layout is still very plane and barely functional in some circumstances. There are many changes that could be made to improve it, some very quick and easy. A particular page in dire need is the article page formatting itself.
+The UI layout is still very plane and barely functional in some circumstances. There are many changes that could be made to improve it, some quick and easy and others much larger. Some tasks include:
+
+- Update the general app styles more generally as the current style is very utilitarian and doesn't have much personality.
+- Improve responsiveness over different resolutions and screen sizes. The tasks lists in the project page are handled especially poorly in some resolutions.
+- Update the article page for better readability.
+
+## User input field validation
+
+The input fields currently accept entirely invalid data (such as inappropriate passwords) without warning, leading to substandard user experiences. There are multiple TODOs within the code itself marking some of the areas where validation is needed. The react-hook-form library was added for this purpose but has not yet been implemented.
 
 ## Dark mode toggle
 
 The page is currently set to run on dark/light based on the browser's settings but this hasn't been validated and a toggle would be a very easy piece of work which would enable both validation and user customisation.
+
+## Increase observability in API
+
+Structured logging and telemetry need to be added. They were not a high priority while the app was simple with easily identifiable problems, however the app has grown to where logging would greatly benefit future work.
+
+## Fix + test rate-limiting
+
+There is a known issue with my implementation of Cloudflare clashes with the ratelimiting.
+
+## Update local testing of API
+
+Currently the TasksApi.http file is out of date and won't work.
 
 ## Expand tests
 
@@ -27,3 +47,11 @@ Ultimately a pretty small task, I'd like to convert all of my controllers into m
 ## AOT compilation
 
 This is more for practice and the challenge than for the benefit it would provide. Converting the API to Ahead Of Time (AOT) compilation would allow me to deploy it as an Azure Function and ideally drastically reduce the cold start time of the app.
+
+## Fix outstanding todos:
+
+I've added many TODOs through the process of working on this app, often when I find something that needs doing that's lower priority than the current tasks I'm working on. Being a personal project I've often prioritised more interesting work or immediate progress over tasks that would be necessary in a more professional context. Some of the types of tasks I've added TODOs for:
+
+- Improving observability, such as adding logging across unhappy paths
+- Adding custom error components within the ErrorBoundary and Routes classes
+- Expanding test classes with only partial coverage
