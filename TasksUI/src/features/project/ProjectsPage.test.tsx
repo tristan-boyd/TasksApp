@@ -131,13 +131,13 @@ describe("ProjectsPage", () => {
   });
 
   it("renders loading text when waiting for server", async () => {
-    (server.use(
+    server.use(
       http.get("*/projects", async () => {
         await delay(500);
         return HttpResponse.json([createProject({ name: defaultProjectName })]);
       }),
-    ),
-      renderWithClientAndAuthProvider(<ProjectsPage />));
+    );
+    renderWithClientAndAuthProvider(<ProjectsPage />);
 
     expect(await screen.findByText("Loading tasks...")).toBeInTheDocument();
   });
