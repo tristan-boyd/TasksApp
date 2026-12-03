@@ -36,6 +36,7 @@ formatapicheck:
 	dotnet format $(slnDir) --verify-no-changes --verbosity diagnostic
 testapi:
 	dotnet test $(testDir)
+
 # ==============================================================================
 # UI COMMANDS 
 # ==============================================================================
@@ -49,7 +50,7 @@ auditui:
 auditfixui:
 	pnpm -C $(uiDir) audit --fix=update
 lintui: 
-  pnpm -C $(uiDir) lint
+	pnpm -C $(uiDir) lint
 
 # ==============================================================================
 # SETUP METHODS
