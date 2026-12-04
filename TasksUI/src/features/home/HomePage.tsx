@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/useAuth";
 import MermaidDiagram from "../article/MermaidDiagram";
+import { Badge } from "@/components/ui/badge";
 
 interface Highlight {
   title: string;
@@ -58,6 +59,21 @@ const architectureDiagram = `flowchart LR
     GH[GitHub Actions] -- OIDC --> AZ[Azure]
     GH -- Terraform --> AZ`;
 
+const techStack = [
+  ".NET 10",
+  "ASP.NET Core",
+  "EF Core",
+  "React 19",
+  "TypeScript",
+  "TanStack Query",
+  "Tailwind CSS",
+  "React Router",
+  "Azure SQL",
+  "Terraform",
+  "GitHub Actions",
+  "Cloudflare Workers",
+];
+
 function HomePage() {
   const { user } = useAuth();
 
@@ -104,15 +120,15 @@ function HomePage() {
                 to={`/articles/${highlight.articleSlug}`}
                 className="flex h-full flex-col gap-2 rounded-lg border border-border p-5 transition-colors hover:bg-muted"
               >
-                <span className="font-medium text-foreground">
+                <h3 className="font-medium text-foreground">
                   {highlight.title}
-                </span>
-                <span className="text-sm text-muted-foreground">
+                </h3>
+                <p className="text-sm text-muted-foreground">
                   {highlight.description}
-                </span>
-                <span className="mt-auto pt-2 text-sm font-medium text-foreground">
+                </p>
+                <p className="mt-auto pt-2 text-sm font-medium text-foreground">
                   Read more →
-                </span>
+                </p>
               </Link>
             </li>
           ))}
@@ -120,11 +136,11 @@ function HomePage() {
       </section>
       <section aria-labelledby="architecture-heading">
         <h2 id="architecture-heading">Architecture</h2>
-        <span className="text-muted-foreground">
+        <p className="text-muted-foreground">
           Built to run on Azure free tiers, so the UI and API are hosted
           separately. A Cloudflare Worker puts both behind one domain to keep
           auth cookies first-party.
-        </span>
+        </p>
         <MermaidDiagram diagramCode={architectureDiagram} />
         <Link
           to="/articles/overview"
@@ -132,6 +148,28 @@ function HomePage() {
         >
           See the life of a request →
         </Link>
+      </section>
+
+      <section aria-labelledby="tech-stack-heading">
+        <h2 id="tech-stack-heading">Built with</h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {techStack.map((tech) => (
+            <li key={tech}>
+              <Badge variant="outline">{tech}</Badge>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-muted-foreground">
+          This is an active project prioritising personal development experience
+          with known gaps.{" "}
+          <Link
+            to="/articles/roadmap"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            See the roadmap
+          </Link>
+          .
+        </p>
       </section>
     </main>
   );
