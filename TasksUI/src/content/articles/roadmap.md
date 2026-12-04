@@ -52,6 +52,10 @@ Tests in this app were deprioritised in favour of playing with speed and getting
 
 There's currently no accessibility support across the UI. The app would greatly benefit from an assessment and for at least major issues to be resolved.
 
+## Port the app to AWS
+
+Now that the project's running well on Azure I plan to port it to similarly run on AWS in the future.
+
 ## Minimal APIs
 
 I'd like to convert all of my controllers into minimal APIs for practice and to bring the in line with more modern ASP.NET standards. This is also a step required to convert the API to AOT compilation.
