@@ -24,7 +24,7 @@ The app was first manually deployed to Azure using AZCLI commands which were pre
 
 Terraform scripts covering each component were then written based off the AZCLI commands, and finally a CI/CD pipeline using GitHub Actions was added.
 
-The Cloudflare Worker was linked to the domain, and was configured to enable the CORS cookies <em> TODO: add details</em>
+The Cloudflare Worker was linked to my domain and configured to prevent cross-origin issues.
 
 ## Decisions
 
@@ -36,8 +36,12 @@ Both AWS and Azure offer very similar services and packages for what the app nee
 
 Terraform was largely picked over the more obvious Bicep for my personal experience; I've used ARM templates before so this provided an opportunity to test the platform agnostic IAC tool.
 
-Additionally there's a task in the backlog to convert the project to run on AWS which will allow me to take full advantage of Terraform.
+Additionally there's a task in the backlog to convert the project to run on AWS which would allow me to take full advantage of Terraform.
 
 ### Why GitHub Actions?
 
-GitHub Actions was picked for its popularity, fit for my project scope and to remain flexible between cloud platforms.
+GitHub Actions was picked for its popularity and for its portability, so the pipeline can carry over if the app is later deployed to other platforms such as AWS.
+
+### Why Cloudflare?
+
+Cloudflare solves two problems: it provides domain management, and it lets the UI and API be served from a single origin. An edge-proxy Worker handles every request to the domain and forwards it to the API (paths starting `/api/`) or to the Static Web App (everything else). Because the browser only talks to one site, the auth cookies are first-party and the UI's API calls are no longer cross-origin.

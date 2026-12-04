@@ -18,7 +18,7 @@ flowchart TD
   subgraph AFTER[After: one site via the Worker]
     direction LR
     B2[Browser<br/>page from<br/>custom domain] -->|all requests + cookie, SameSite=Lax<br/>first-party cookie:<br/>sent by every browser| CF[Cloudflare Worker<br/>custom domain]
-    CF -->|/Auth, /Projects, /Tasks| API2[App Service API]
+    CF -->|/api/*| API2[App Service API]
     CF -->|everything else| SWA2[Static Web App UI]
   end
 
@@ -26,5 +26,3 @@ flowchart TD
 ```
 
 The worker was set up using the scripts in infra/edge-proxy, deployed via the [Cloudflare Wrangeler](https://developers.cloudflare.com/workers/wrangler/) CLI tool.
-
-Later the worker was additionally updated to force the request URL pathname to lowercase to fix a bug resulting in `405 Method Not Allowed` being returned on requests and protect against the bug going forward.
