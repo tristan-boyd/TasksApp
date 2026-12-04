@@ -35,4 +35,5 @@ export const authApi = {
         method: "POST",
       }),
     ),
+  logout: () => apiFetch<void>("/auth/logout", { method: "POST" }),
 };

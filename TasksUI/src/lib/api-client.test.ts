@@ -19,12 +19,24 @@ describe("api fetch ", () => {
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve(response),
+      text: () => Promise.resolve(JSON.stringify(response)),
     } as Response);
 
     const result = await apiFetch("apiPath");
 
     expect(result).toEqual(response);
+  });
+
+  it("on a successful request with 200 and empty body return undefined", async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: () => Promise.resolve(""),
+    } as Response);
+
+    const result = await apiFetch("apiPath");
+
+    expect(result).toBeUndefined();
   });
 
   it("on a successful request with 204 return undefined", async () => {

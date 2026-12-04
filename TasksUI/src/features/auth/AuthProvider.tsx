@@ -3,9 +3,12 @@ import { useNavigate, Outlet } from "react-router";
 import { AuthContext } from "./useAuth";
 import type { UserDetails } from "@/features/auth/auth.types";
 import { useRefreshSession } from "@/features/auth/useQueryAuth";
+import { authApi } from "@/features/auth/authApi";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const AuthProvider = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const refreshSession = useRefreshSession();
   const [latestUserDetails, setLatestUserDetails] = useState<
     UserDetails | null | undefined
@@ -27,13 +30,21 @@ export const AuthProvider = () => {
       navigate("/projects");
     };
 
-    const logout = () => {
-      setLatestUserDetails(null);
-      navigate("/", { replace: true });
+    const logout = async () => {
+      try {
+        await authApi.logout();
+      } catch (error) {
+        // Still clear local state if the server call fails (e.g. session already expired)
+        console.error("Logout request failed", error);
+      } finally {
+        queryClient.clear();
+        setLatestUserDetails(null);
+        navigate("/", { replace: true });
+      }
     };
 
     return { user, login, logout, loading };
-  }, [user, navigate, loading]);
+  }, [user, navigate, loading, queryClient]);
   return (
     <AuthContext.Provider value={value}>
       <Outlet />

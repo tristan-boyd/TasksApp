@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 export interface AuthData {
   user: UserDetails | null | undefined;
   login(data: UserDetails): Promise<void>;
-  logout(): void;
+  logout(): Promise<void>;
   loading: boolean;
 }
 

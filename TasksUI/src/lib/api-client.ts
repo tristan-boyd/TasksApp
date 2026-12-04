@@ -55,5 +55,6 @@ export async function apiFetch<T>(
   }
 
   if (response.status === 204) return undefined as T;
-  return response.json();
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
