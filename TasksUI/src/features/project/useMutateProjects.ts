@@ -23,11 +23,11 @@ export function useUpdateProject() {
   return useMutation({
     mutationFn: ({
       id,
-      udpateProjectRequest,
+      updateProjectRequest: updateProjectRequest,
     }: {
       id: string;
-      udpateProjectRequest: UpdateProjectRequest;
-    }) => projectsApi.update(id, udpateProjectRequest),
+      updateProjectRequest: UpdateProjectRequest;
+    }) => projectsApi.update(id, updateProjectRequest),
     onSuccess: (updatedProject) => {
       queryClient.invalidateQueries({ queryKey: projectKeys.all });
       queryClient.setQueryData(

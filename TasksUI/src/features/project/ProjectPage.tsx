@@ -36,7 +36,7 @@ function ProjectPage() {
     return projectId;
   };
 
-  const handleAddNewtask = (newTaskName: string) => {
+  const handleAddNewTask = (newTaskName: string) => {
     const validProjectId = getValidProjectId(projectId);
     createTask.mutate(
       { name: newTaskName, projectId: validProjectId },
@@ -52,7 +52,7 @@ function ProjectPage() {
     }
     updateProject.mutate({
       id: validProjectId,
-      udpateProjectRequest: {
+      updateProjectRequest: {
         name: newName,
         description: data?.description ?? "",
       },
@@ -63,7 +63,7 @@ function ProjectPage() {
     const validProjectId = getValidProjectId(projectId);
     updateProject.mutate({
       id: validProjectId,
-      udpateProjectRequest: {
+      updateProjectRequest: {
         name: data?.name ?? "",
         description: newDescription,
       },
@@ -71,9 +71,6 @@ function ProjectPage() {
   };
 
   const handleUpdateTaskStatus = (newStatus: TaskStatus, task: TaskItem) => {
-    console.log(
-      `attempting to update status... id: ${newStatus}, task: ${task.id}`,
-    );
     updateTask.mutate({
       id: task.id,
       updateTaskRequest: {
@@ -144,7 +141,7 @@ function ProjectPage() {
         <div className="flex w-full max-w-xs flex-col mt-10">
           <AddNewComponent
             addNewDisplayName="task"
-            handleAddNew={handleAddNewtask}
+            handleAddNew={handleAddNewTask}
             isOpen={isAddNewOpen}
             setIsOpen={setIsAddNewOpen}
           />
