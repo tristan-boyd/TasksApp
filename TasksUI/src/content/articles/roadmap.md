@@ -4,9 +4,21 @@
 
 These articles are all a work in progress and have to be expanded, checked and edited before I'm happy to call them complete. There's plenty of specific tasks within this including go through my git history to check I'm not missing anything major, fact-check my statements, and expand many sections.
 
-A specific piece of functionality I'd like to expand is links within the documentation. I'd need to expand the content engine to enable linking to sub-headings, then go through and make links where appropriate. This would benefit a lot of articles, giving direct context to areas covered in other sections.
+## Public task board to show project backlog
 
 Another major task as part of finishing up these articles is I'd like to convert my backlog (including the tasks listed in this roadmap and my private backlog) into a public task board using the app components to give a clearer view of my work and progress.
+
+## Article sub-heading links
+
+A specific piece of functionality I'd like to expand is links within the documentation. I'd need to expand the content engine to enable linking to sub-headings, then go through and make links where appropriate. This would benefit a lot of articles, giving direct context to areas covered in other sections.
+
+## Demo project board
+
+Since this is designed first and foremost to be a low-friction demonstration of technology instead of a fully functioning project management application I'd like to add a demo project account. This would be accessible without creating an account to show the app's features more easily.
+
+## Warm database on homepage load
+
+With the current cold-start taking roughly a minute it would be great to get that loading as soon as a user lands on the homepage. The current plan is to add a simple database request to a health endpoint and hit that when the homepage is loaded.
 
 ## UI layout
 
@@ -28,21 +40,21 @@ The page is currently set to run on dark/light based on the browser's settings b
 
 Structured logging and telemetry need to be added. They were not a high priority while the app was simple with easily identifiable problems, however the app has grown to where logging would greatly benefit future work.
 
-## Fix + test rate-limiting
+## Fix and test rate-limiting
 
 There is a known issue with my implementation of Cloudflare clashes with the ratelimiting.
-
-## Update local testing of API
-
-Currently the TasksApi.http file is out of date and won't work.
 
 ## Expand tests
 
 Tests in this app were deprioritised in favour of playing with speed and getting to play with more new tech. I'd be valuable to return to expand the coverage of the tests to bring it more in line with my standards, and add some more tooling like coverage reporting.
 
+## Add accessibility
+
+There's currently no accessibility support across the UI. The app would greatly benefit from an assessment and for at least major issues to be resolved.
+
 ## Minimal APIs
 
-Ultimately a pretty small task, I'd like to convert all of my controllers into minimal APIs for practice and to bring the in line with more modern .NET technologies. This would also enable converting the API to AOT compilation.
+I'd like to convert all of my controllers into minimal APIs for practice and to bring the in line with more modern ASP.NET standards. This is also a step required to convert the API to AOT compilation.
 
 ## AOT compilation
 
