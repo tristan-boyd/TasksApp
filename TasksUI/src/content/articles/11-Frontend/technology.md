@@ -1,4 +1,4 @@
-# tech overview
+# UI technology overview
 
 ## React + Typescript
 

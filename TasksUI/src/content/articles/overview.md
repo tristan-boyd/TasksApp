@@ -5,9 +5,9 @@
 ```mermaid
 flowchart LR
   subgraph Runtime
-    B[Browser] --> CF[Cloudflare Worker]
+    B[Browser] --> CF[Cloudflare Worker<br/>tristanboyd.dev]
     CF -->|all other <br> paths| SWA[Static Web App<br/>UI]
-    CF -->|/Auth <br> /Projects <br> /Tasks| API[App Service<br/>API]
+    CF -->|/api/*| API[App Service<br/>API]
     API --> SQL[(Azure SQL)]
     API -.secrets.-> KV[Key Vault]
   end
@@ -43,7 +43,7 @@ sequenceDiagram
 - User submits the Create Task form in UI
   - UI Adds `X-CSRF-TOKEN` header
   - Browser sends request along with `access-token` and `csrf-token` cookies
-- Cloudflare Worker captures requst
+- Cloudflare Worker captures request
   - matches the `/tasks` route and forwards to App Service
 - API middleware receives
   - Check forwarded headers and HSTS
