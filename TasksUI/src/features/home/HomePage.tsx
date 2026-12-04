@@ -149,7 +149,6 @@ function HomePage() {
           See the life of a request →
         </Link>
       </section>
-
       <section aria-labelledby="tech-stack-heading">
         <h2 id="tech-stack-heading">Built with</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
