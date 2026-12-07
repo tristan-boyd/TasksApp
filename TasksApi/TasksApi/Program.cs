@@ -112,6 +112,9 @@ builder.Services.AddAntiforgery(options =>
 
 builder.Services.AddTransient<CsrfValidationMiddleware>();
 
+builder.Services.Configure<EdgeProxyOptions>(builder.Configuration.GetSection("EdgeProxy"));
+builder.Services.AddSingleton<EdgeProxyClientIpMiddleware>();
+
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -176,6 +179,9 @@ if (!app.Environment.IsDevelopment())
 
     app.UseHsts();
 }
+
+// Must run after UseForwardedHeaders (which would otherwise overwrite it) and before UseRateLimiter.
+app.UseMiddleware<EdgeProxyClientIpMiddleware>();
 
 app.UseCors(CorsPolicy);
 
