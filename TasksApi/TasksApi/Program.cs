@@ -112,8 +112,16 @@ builder.Services.AddAntiforgery(options =>
 
 builder.Services.AddTransient<CsrfValidationMiddleware>();
 
-builder.Services.Configure<EdgeProxyOptions>(builder.Configuration.GetSection("EdgeProxy"));
+var edgeProxySection = builder.Configuration.GetSection("EdgeProxy");
+var edgeProxyOptions = edgeProxySection.Get<EdgeProxyOptions>() ?? new EdgeProxyOptions();
+if (edgeProxyOptions.RequireProxy && string.IsNullOrEmpty(edgeProxyOptions.SharedSecret))
+{
+    throw new InvalidOperationException("EdgeProxy:RequireProxy is enabled but EdgeProxy:SharedSecret is not set.");
+}
+builder.Services.Configure<EdgeProxyOptions>(edgeProxySection);
+builder.Services.AddSingleton<EdgeProxyVerifier>();
 builder.Services.AddSingleton<EdgeProxyClientIpMiddleware>();
+builder.Services.AddSingleton<EdgeProxySourceVerificationMiddleware>();
 
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -178,6 +186,12 @@ if (!app.Environment.IsDevelopment())
     app.UseForwardedHeaders(forwardedHeadersOptions);
 
     app.UseHsts();
+}
+
+// Reject direct calls to the App Service before any other work is done on them.
+if (edgeProxyOptions.RequireProxy)
+{
+    app.UseMiddleware<EdgeProxySourceVerificationMiddleware>();
 }
 
 // Must run after UseForwardedHeaders (which would otherwise overwrite it) and before UseRateLimiter.
