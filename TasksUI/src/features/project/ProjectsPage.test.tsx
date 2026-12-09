@@ -23,7 +23,6 @@ function createProject(overrides: Partial<Project> = {}): Project {
     id: "1",
     name: "Test Project",
     description: "",
-    tasks: [],
     createdAt: new Date(),
     ...overrides,
   };
