@@ -66,8 +66,8 @@ public class ProjectsControllerTests
         var mockTaskService = new Mock<ITaskService>();
         var controller = GetProjectsControllerWithContext(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
-        var project = new Project { Id = projectId };
-        mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId, It.IsAny<Guid>())).ReturnsAsync(project);
+        var projectResponse = new ProjectResponse(projectId, "name", "description", DateTime.Now);
+        mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId, It.IsAny<Guid>())).ReturnsAsync(projectResponse);
 
         var result = await controller.GetProjectById(projectId);
 
@@ -81,7 +81,7 @@ public class ProjectsControllerTests
         var mockTaskService = new Mock<ITaskService>();
         var controller = GetProjectsControllerWithContext(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
-        mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId, It.IsAny<Guid>())).ReturnsAsync((Project?)null);
+        mockProjectService.Setup(service => service.GetProjectByIdAsync(projectId, It.IsAny<Guid>())).ReturnsAsync((ProjectResponse?)null);
 
         var result = await controller.GetProjectById(projectId);
 
@@ -109,12 +109,13 @@ public class ProjectsControllerTests
         var mockProjectService = new Mock<IProjectService>();
         var mockTaskService = new Mock<ITaskService>();
         var controller = GetProjectsControllerWithContext(mockProjectService.Object, mockTaskService.Object);
-        mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>(), It.IsAny<Guid>())).ReturnsAsync(new Project());
+        var projectResponse = new ProjectResponse(Guid.NewGuid(), "name", "description", DateTime.Now);
+        mockProjectService.Setup(service => service.AddProjectAsync(It.IsAny<CreateProjectRequest>(), It.IsAny<Guid>())).ReturnsAsync(projectResponse);
 
         var result = await controller.AddProject(new CreateProjectRequest() { Name = "Test Project" });
 
         Assert.IsType<OkObjectResult>(result);
-        Assert.IsType<Project>(((OkObjectResult)result).Value);
+        Assert.IsType<ProjectResponse>(((OkObjectResult)result).Value);
     }
 
     [Fact]

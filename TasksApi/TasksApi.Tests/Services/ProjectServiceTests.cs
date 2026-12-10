@@ -55,13 +55,14 @@ public class ProjectServiceTests
     public async Task GetAllProjects_OneProjectByUserOneNot_ReturnsUserProject()
     {
         var projectService = new ProjectService(_context);
+        var projectName = "correct project name";
         var userId = Guid.NewGuid();
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 1"), userId);
-        await projectService.AddProjectAsync(CreateTestProjectRequest("Project 2"), Guid.NewGuid());
+        await projectService.AddProjectAsync(CreateTestProjectRequest(projectName), userId);
+        await projectService.AddProjectAsync(CreateTestProjectRequest("incorrect project name"), Guid.NewGuid());
         var result = await projectService.GetAllProjectsAsync(userId);
 
         Assert.Single(result);
-        Assert.Equal(userId, result.FirstOrDefault()?.UserId);
+        Assert.Equal(projectName, result.FirstOrDefault()?.Name);
     }
 
     [Fact]
@@ -123,10 +124,11 @@ public class ProjectServiceTests
 
         var createdProject = await projectService.AddProjectAsync(createProjectRequest, userId);
 
+        Assert.NotNull(await projectService.GetProjectByIdAsync(createdProject.Id, userId));
+        Assert.Null(await projectService.GetProjectByIdAsync(createdProject.Id, Guid.NewGuid()));
         Assert.NotNull(createdProject);
         Assert.Equal(createProjectRequest.Name, createdProject.Name);
         Assert.NotEqual(Guid.Empty, createdProject.Id);
-        Assert.Equal(userId, createdProject.UserId);
         Assert.NotEqual(default, createdProject.CreatedAt);
     }
 }
