@@ -44,6 +44,7 @@ testapi:
 runui: 
 	pnpm -C $(uiDir) run dev 
 testui: 
+	pnpm -C $(uiDir) typecheck
 	pnpm -C $(uiDir) test
 auditui:
 	pnpm -C $(uiDir) audit
