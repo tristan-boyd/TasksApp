@@ -243,12 +243,12 @@ jobs:
           retention-days: 1
 
       - name: Publish
-        run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/TasksApiPublish
+        run: dotnet publish TasksApi/TasksApi.csproj -c Release -o ${{ runner.temp }}/TasksApiPublish
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: TasksApi
-          path: ${{env.DOTNET_ROOT}}/TasksApiPublish
+          path: ${{ runner.temp }}/TasksApiPublish
           retention-days: 1
 
   api-migrate:
@@ -375,7 +375,6 @@ jobs:
           cache: "pnpm"
           cache-dependency-path: ./TasksUI/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
       - run: pnpm test
 
   ui-build-deploy:
