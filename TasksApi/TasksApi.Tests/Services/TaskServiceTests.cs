@@ -2,21 +2,33 @@ using Microsoft.EntityFrameworkCore;
 using TasksApi.Data;
 using TasksApi.Services;
 using TasksApi.Models;
+using Microsoft.Data.Sqlite;
 
 namespace TasksApi.Tests.Services;
 
-public class TaskServiceTests
+public class TaskServiceTests : IDisposable
 {
+    private readonly SqliteConnection _connection;
     private readonly AppDbContext _context;
 
     public TaskServiceTests()
     {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseSqlite(_connection)
             .Options;
 
         _context = new AppDbContext(options);
         _context.Database.EnsureCreated();
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        _connection.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private const string defaultTaskName = "Default test task name";
@@ -28,6 +40,17 @@ public class TaskServiceTests
             Description = "Default test task description",
             ProjectId = projectId,
         };
+    }
+    private async Task<Guid> CreateUserAsync()
+    {
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = $"user-{Guid.NewGuid()}",
+        };
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+        return user.Id;
     }
 
     [Fact]
@@ -45,7 +68,7 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
         var projectService = new ProjectService(_context);
-        var userId = Guid.NewGuid();
+        var userId = await CreateUserAsync();
         var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
         var project = await projectService.AddProjectAsync(createProjectRequest, userId);
 
@@ -61,11 +84,12 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
         var projectService = new ProjectService(_context);
-        var userId = Guid.NewGuid();
+        var userId = await CreateUserAsync();
         var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
         var project = await projectService.AddProjectAsync(createProjectRequest, userId);
+        var projectFromOtherUser = await projectService.AddProjectAsync(createProjectRequest, await CreateUserAsync());
         await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 1"));
-        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(Guid.NewGuid(), "Task 2"));
+        await taskService.AddTaskAsync(CreateTestCreateTaskRequest(projectFromOtherUser.Id, "Task 2"));
 
         var result = await taskService.GetAllTasksAsync(userId);
 
@@ -77,7 +101,7 @@ public class TaskServiceTests
     {
         var taskService = new TaskService(_context);
         var projectService = new ProjectService(_context);
-        var userId = Guid.NewGuid();
+        var userId = await CreateUserAsync();
         var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
         var project = await projectService.AddProjectAsync(createProjectRequest, userId);
         await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id, "Task 1"));
@@ -95,7 +119,7 @@ public class TaskServiceTests
         var projectService = new ProjectService(_context);
 
         var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
-        var project = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        var project = await projectService.AddProjectAsync(createProjectRequest, await CreateUserAsync());
         await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id));
         var taskItemsFromDb = await _context.TaskItems.FirstOrDefaultAsync(t => t.Name == defaultTaskName);
 
@@ -109,7 +133,7 @@ public class TaskServiceTests
         var taskService = new TaskService(_context);
         var projectService = new ProjectService(_context);
         var createProjectRequest = new CreateProjectRequest() { Name = "test project name" };
-        var project = await projectService.AddProjectAsync(createProjectRequest, Guid.NewGuid());
+        var project = await projectService.AddProjectAsync(createProjectRequest, await CreateUserAsync());
         var createdTask = await taskService.AddTaskAsync(CreateTestCreateTaskRequest(project.Id));
 
         Assert.NotNull(createdTask);

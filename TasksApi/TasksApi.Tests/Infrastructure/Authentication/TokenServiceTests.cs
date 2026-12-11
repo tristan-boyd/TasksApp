@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -8,18 +9,29 @@ using TasksApi.Models;
 
 namespace TasksApi.Tests.Infrastructure.Authentication;
 
-public class TokenServiceTests
+public class TokenServiceTests : IDisposable
 {
-
+    private readonly SqliteConnection _connection;
     private readonly AppDbContext _context;
+
     public TokenServiceTests()
     {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseSqlite(_connection)
             .Options;
 
         _context = new AppDbContext(options);
         _context.Database.EnsureCreated();
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        _connection.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private static Mock<IOptions<JwtOptions>> MockJwtOptions(int accessTokenExpiryMinutes = 5)
@@ -27,7 +39,7 @@ public class TokenServiceTests
         var mockIOptionsJwtOptions = new Mock<IOptions<JwtOptions>>();
         mockIOptionsJwtOptions.Setup(mock => mock.Value).Returns(new JwtOptions()
         {
-            SigningKey = "signingKey artificial lenght + artificial lenght + artificial lenght + artificial lenght",
+            SigningKey = "signingKey artificial length + artificial length + artificial length + artificial length",
             Issuer = "Issuer",
             Audience = "Audience",
             AccessTokenExpiryMinutes = accessTokenExpiryMinutes
@@ -41,7 +53,7 @@ public class TokenServiceTests
         var mockIOptionsJwtOptions = new Mock<IOptions<JwtOptions>>();
         var jwtOptions = new JwtOptions()
         {
-            SigningKey = "signingKey artificial lenght + artificial lenght + artificial lenght + artificial lenght",
+            SigningKey = "signingKey artificial length + artificial length + artificial length + artificial length",
             Issuer = "Issuer",
             Audience = "Audience",
             AccessTokenExpiryMinutes = 5
