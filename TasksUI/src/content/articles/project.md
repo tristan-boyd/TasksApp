@@ -27,3 +27,7 @@ Once the project gained sufficient complexity I added prefixes to my commit mess
 The Makefile sits in the root directory and has a series of commonly used commands for the project. It was added early on to simplify running any commands across the repo including running and testing across both the UI and API.
 
 An all-in-one initial setup step was added to the makefile which creates all local secrets and sets up NSS for developing in Firefox.
+
+## Git pre-commit hooks
+
+A pre-commit hook runs the relevant checks based on which directories the staged changes are in: the .NET tests for API changes, and a type check plus the Vitest suite for UI changes. Since it's a personal project and I'm commit directly to main, this catches failures before they reach the deployment pipeline. The hook is installed as part of make setup step.
