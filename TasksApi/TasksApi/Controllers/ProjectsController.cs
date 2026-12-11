@@ -56,4 +56,11 @@ public class ProjectsController(IProjectService projectService, ITaskService tas
         if (updatedProject == null) return NotFound();
         return Ok(updatedProject);
     }
+
+    [HttpDelete("{projectId}")]
+    public async Task<IActionResult> DeleteProject(Guid projectId)
+    {
+        var deleted = await projectService.DeleteProjectAsync(projectId, User.GetUserId());
+        return deleted ? NoContent() : NotFound();
+    }
 }

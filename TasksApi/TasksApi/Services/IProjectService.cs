@@ -8,5 +8,6 @@ public interface IProjectService
     Task<ProjectResponse?> GetProjectByIdAsync(Guid projectId, Guid userId);
     Task<ProjectResponse> AddProjectAsync(CreateProjectRequest createProjectRequest, Guid userId);
     Task<ProjectResponse?> UpdateProjectAsync(Guid projectId, UpdateProjectRequest updatedProject, Guid userId);
+    Task<bool> DeleteProjectAsync(Guid projectId, Guid userId);
 
 }

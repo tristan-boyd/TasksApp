@@ -45,4 +45,12 @@ public class ProjectService(AppDbContext context) : IProjectService
         await _context.SaveChangesAsync();
         return existing.ToResponse();
     }
+
+    public async Task<bool> DeleteProjectAsync(Guid projectId, Guid userId)
+    {
+        var deleted = await _context.Projects
+            .Where(p => p.Id == projectId && p.UserId == userId)
+            .ExecuteDeleteAsync();
+        return deleted > 0;
+    }
 }
