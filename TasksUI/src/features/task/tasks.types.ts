@@ -6,7 +6,7 @@ export interface TaskItem {
   updatedAt: Date;
   projectId: string;
   status: TaskStatus;
-  order: number | undefined;
+  order: number | null;
 }
 
 export const TASK_STATUSES = ["Backlog", "InProgress", "Completed"] as const;
