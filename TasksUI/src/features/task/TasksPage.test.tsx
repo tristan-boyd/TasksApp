@@ -16,7 +16,7 @@ const mockTasks: TaskItem[] = [
     updatedAt: new Date(),
     projectId: "randomUuid",
     status: "Backlog",
-    order: undefined,
+    order: null,
   },
 ];
 

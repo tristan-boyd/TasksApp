@@ -21,7 +21,7 @@ export interface UpdateTaskRequest {
   name: string;
   description: string;
   status: TaskStatus;
-  order: number | undefined;
+  order: number | null;
 }
 export interface TaskFilters {
   projectId?: string;
