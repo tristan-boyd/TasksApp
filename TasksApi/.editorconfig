@@ -1,3 +1,6 @@
 [*.cs]
 dotnet_analyzer_diagnostic.category-Roslynator.severity = suggestion
 csharp_style_namespace_declarations = file_scoped:warning
+
+[**/Migrations/*.cs]
+generated_code = true
