@@ -95,7 +95,7 @@ public class ProjectsControllerTests
         var mockTaskService = new Mock<ITaskService>();
         var controller = GetProjectsControllerWithContext(mockProjectService.Object, mockTaskService.Object);
         var projectId = Guid.NewGuid();
-        var tasks = new List<TaskItem> { new() { Id = Guid.NewGuid(), ProjectId = projectId } };
+        var tasks = new List<TaskItemResponse> { new(Guid.NewGuid(), "name", "description", DateTime.UtcNow, DateTime.UtcNow, projectId, TaskItemStatus.InProgress, 0) };
         mockTaskService.Setup(service => service.GetTasksByProjectIdAsync(projectId, It.IsAny<Guid>())).ReturnsAsync(tasks);
 
         var result = await controller.GetTasksByProjectId(projectId);

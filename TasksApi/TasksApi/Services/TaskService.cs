@@ -8,19 +8,19 @@ public class TaskService(AppDbContext context) : ITaskService
 {
     private readonly AppDbContext _context = context;
 
-    public async Task<List<TaskItem>> GetAllTasksAsync(Guid userId)
+    public async Task<List<TaskItemResponse>> GetAllTasksAsync(Guid userId)
     {
         return await _context.TaskItems
-        .Where(t => t.Project.UserId == userId)
+        .Where(t => t.Project.UserId == userId).Select(TaskItemMappings.SelectAsResponse)
         .ToListAsync();
     }
 
-    public async Task<List<TaskItem>> GetTasksByProjectIdAsync(Guid projectId, Guid userId)
+    public async Task<List<TaskItemResponse>> GetTasksByProjectIdAsync(Guid projectId, Guid userId)
     {
-        return await _context.TaskItems.Where(t => t.ProjectId == projectId && t.Project.UserId == userId).ToListAsync();
+        return await _context.TaskItems.Where(t => t.ProjectId == projectId && t.Project.UserId == userId).Select(TaskItemMappings.SelectAsResponse).ToListAsync();
     }
 
-    public async Task<TaskItem> AddTaskAsync(CreateTaskItemRequest task)
+    public async Task<TaskItemResponse> AddTaskAsync(CreateTaskItemRequest task)
     {
         if (task.ProjectId == Guid.Empty)
         {
@@ -37,10 +37,10 @@ public class TaskService(AppDbContext context) : ITaskService
         };
         _context.TaskItems.Add(taskItem);
         await _context.SaveChangesAsync();
-        return taskItem;
+        return taskItem.ToResponse();
     }
 
-    public async Task<TaskItem?> UpdateTaskAsync(Guid taskId, UpdateTaskItemRequest updatedTask, Guid userId)
+    public async Task<TaskItemResponse?> UpdateTaskAsync(Guid taskId, UpdateTaskItemRequest updatedTask, Guid userId)
     {
         var existing = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId && t.Project.UserId == userId);
         // Todo: log warning
@@ -52,6 +52,6 @@ public class TaskService(AppDbContext context) : ITaskService
         existing.Status = updatedTask.Status;
         existing.Order = updatedTask.Order;
         await _context.SaveChangesAsync();
-        return existing;
+        return existing.ToResponse();
     }
 }

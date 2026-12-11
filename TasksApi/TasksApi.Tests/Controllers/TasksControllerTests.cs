@@ -39,7 +39,7 @@ public class TasksControllerTests
         var result = await controller.GetTasks();
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var taskList = Assert.IsType<List<TaskItem>>(okResult.Value);
+        var taskList = Assert.IsType<List<TaskItemResponse>>(okResult.Value);
         Assert.Empty(taskList);
     }
 
@@ -49,14 +49,14 @@ public class TasksControllerTests
         var _taskService = new Mock<ITaskService>();
         var _projectService = new Mock<IProjectService>();
         var taskItemId = Guid.NewGuid();
-        var taskItems = new List<TaskItem>() { new() { Id = taskItemId } };
+        var taskItems = new List<TaskItemResponse> { new(taskItemId, "name", "description", DateTime.UtcNow, DateTime.UtcNow, Guid.NewGuid(), TaskItemStatus.InProgress, 0) };
         _taskService.Setup(service => service.GetAllTasksAsync(It.IsAny<Guid>())).ReturnsAsync(taskItems);
         var controller = GetTasksControllerWithContext(_taskService.Object, _projectService.Object);
 
         var result = await controller.GetTasks();
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var taskList = Assert.IsType<List<TaskItem>>(okResult.Value);
+        var taskList = Assert.IsType<List<TaskItemResponse>>(okResult.Value);
         Assert.Single(taskList);
         Assert.Equal(taskItemId, taskList[0].Id);
     }
