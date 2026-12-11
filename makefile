@@ -12,7 +12,7 @@ uiDir = TasksUI/
 # SETUP 
 # ==============================================================================
 
-setup: restoreapi setupdb setupjwt setupnss
+setup: restoreapi setupdb setupjwt setupnss setupgithooks
 	dotnet dev-certs https --trust
 	pnpm -C $(uiDir) install
 
@@ -45,7 +45,7 @@ runui:
 	pnpm -C $(uiDir) run dev 
 testui: 
 	pnpm -C $(uiDir) typecheck
-	pnpm -C $(uiDir) test
+	pnpm -C $(uiDir) test --run
 auditui:
 	pnpm -C $(uiDir) audit
 auditfixui:
@@ -76,3 +76,7 @@ setupjwt: usersecrets
 # install Network Security Services - needed for the dev UI cert on Firefox
 setupnss:
 	brew install nss
+
+setupgithooks:
+	chmod +x .githooks/pre-commit
+	git config core.hooksPath .githooks

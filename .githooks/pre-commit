@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$staged" | grep -q '^TasksUI/'; then
+  echo "UI changes detected: type-checking and testing..."
+  (cd TasksUI && pnpm typecheck && pnpm test --run)
+fi
+
+
+if echo "$staged" | grep -q '^TasksApi/'; then
+  echo "API changes detected: running tests..."
+  (cd TasksApi && dotnet test)
+fi
