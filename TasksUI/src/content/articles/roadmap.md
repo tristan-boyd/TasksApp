@@ -1,5 +1,7 @@
 # Roadmap
 
+There's always more I want to do, and often features and improvements I haven't had capacity to finish yep. Some tasks are too big to do casually, and others were passed over for work I felt was more valuable to my own development in the moment. This article is a list of tasks I'd like to complete in the project in no particular order.
+
 ## Finish articles
 
 These articles are all a work in progress and have to be expanded, checked and edited before I'm happy to call them complete. There's plenty of specific tasks within this including go through my git history to check I'm not missing anything major, fact-check my statements, and expand many sections.
@@ -39,10 +41,6 @@ The page is currently set to run on dark/light based on the browser's settings b
 ## Increase observability in API
 
 Structured logging and telemetry need to be added. They were not a high priority while the app was simple with easily identifiable problems, however the app has grown to where logging would greatly benefit future work.
-
-## Fix and test rate-limiting
-
-There is a known issue with my implementation of Cloudflare clashes with the ratelimiting.
 
 ## Expand tests
 
