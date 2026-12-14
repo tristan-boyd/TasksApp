@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { useAuth } from "../../features/auth/useAuth";
 import { buttonVariants } from "../../components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,23 @@ import ArticleDropdownMenu from "./ArticleDropdownMenu";
 import ThemeToggle from "../../features/theme/ThemeToggle";
 import linkedInLogo from "@/assets/LI-In-Bug.png";
 import { navLinkClass } from "./nav-link-class";
+
+// Every page load from outside the app shares the history key "default", so ScrollRestoration
+// would open a direct link wherever the last directly loaded page was left. Forget that position
+// on fresh loads so they open at the top (or the #hash), but keep it for refresh and back/forward.
+const [pageLoad] = performance.getEntriesByType(
+  "navigation",
+) as PerformanceNavigationTiming[];
+if (pageLoad?.type === "navigate") {
+  try {
+    const key = "react-router-scroll-positions";
+    const positions = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+    delete positions.default;
+    sessionStorage.setItem(key, JSON.stringify(positions));
+  } catch {
+    // sessionStorage unavailable: nothing saved to forget
+  }
+}
 
 function NavBar() {
   const auth = useAuth();
@@ -97,6 +114,7 @@ function NavBar() {
         </div>
       </nav>
       <Outlet />
+      <ScrollRestoration />
     </>
   );
 }
