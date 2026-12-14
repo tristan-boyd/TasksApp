@@ -54,4 +54,12 @@ public class TaskService(AppDbContext context) : ITaskService
         await _context.SaveChangesAsync();
         return existing.ToResponse();
     }
+
+    public async Task<bool> DeleteTaskAsync(Guid taskId, Guid userId)
+    {
+        var deleted = await _context.TaskItems
+            .Where(t => t.Id == taskId && t.Project.UserId == userId)
+            .ExecuteDeleteAsync();
+        return deleted > 0;
+    }
 }

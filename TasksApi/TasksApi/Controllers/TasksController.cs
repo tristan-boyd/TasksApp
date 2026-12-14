@@ -37,4 +37,11 @@ public class TasksController(ITaskService taskService, IProjectService projectSe
         if (updatedTask == null) return NotFound();
         return Ok(updatedTask);
     }
+
+    [HttpDelete("{taskId}")]
+    public async Task<IActionResult> DeleteTask(Guid taskId)
+    {
+        var deleted = await taskService.DeleteTaskAsync(taskId, User.GetUserId());
+        return deleted ? NoContent() : NotFound();
+    }
 }

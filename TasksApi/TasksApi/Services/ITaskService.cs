@@ -9,4 +9,5 @@ public interface ITaskService
     Task<TaskItemResponse> AddTaskAsync(CreateTaskItemRequest task);
     Task<List<TaskItemResponse>> GetTasksByProjectIdAsync(Guid projectId, Guid userId);
     Task<TaskItemResponse?> UpdateTaskAsync(Guid taskId, UpdateTaskItemRequest updatedTask, Guid userId);
+    Task<bool> DeleteTaskAsync(Guid taskId, Guid userId);
 }
