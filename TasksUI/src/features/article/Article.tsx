@@ -1,9 +1,56 @@
-import ReactMarkdown, { type Components } from "react-markdown";
+import type { ComponentProps } from "react";
+import ReactMarkdown, {
+  type Components,
+  type ExtraProps,
+} from "react-markdown";
 import { cn } from "@/lib/utils";
 import MermaidDiagram from "./MermaidDiagram";
 
 interface ArticleProps {
   markdownContent: string;
+}
+
+type HastElement = NonNullable<ExtraProps["node"]>;
+type HastNode = HastElement | HastElement["children"][number];
+
+function textOf(node: HastNode): string {
+  if (node.type === "text") return node.value;
+  if ("children" in node) return node.children.map(textOf).join("");
+  return "";
+}
+
+// Matches GitHub's heading anchors, so links also work when viewing the .md on GitHub
+function headingToSlug(node: HastElement): string {
+  return textOf(node)
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+type HeadingTag = "h2" | "h3" | "h4";
+
+function linkedHeading(Tag: HeadingTag, className: string) {
+  return function LinkedHeading({
+    node,
+    children,
+    ...props
+  }: ComponentProps<HeadingTag> & ExtraProps) {
+    const id = node ? headingToSlug(node) : undefined;
+    return (
+      <Tag {...props} id={id} className={cn("group scroll-mt-4", className)}>
+        <a href={`#${id}`} className="text-inherit no-underline">
+          {children}
+          <span
+            aria-hidden="true"
+            className="ml-2 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+          >
+            #
+          </span>
+        </a>
+      </Tag>
+    );
+  };
 }
 
 const articleComponents: Components = {
@@ -15,24 +62,12 @@ const articleComponents: Components = {
       {children}
     </h1>
   ),
-  h2: ({ node, children, ...props }) => (
-    <h2
-      className="text-2xl font-semibold mt-8 mb-3 pt-6 border-t border-border text-foreground"
-      {...props}
-    >
-      {children}
-    </h2>
+  h2: linkedHeading(
+    "h2",
+    "text-2xl font-semibold mt-8 mb-3 pt-6 border-t border-border text-foreground",
   ),
-  h3: ({ node, children, ...props }) => (
-    <h3 className="text-xl font-semibold mt-6 mb-2 text-foreground" {...props}>
-      {children}
-    </h3>
-  ),
-  h4: ({ node, children, ...props }) => (
-    <h4 className="text-lg font-semibold mt-4 mb-2 text-foreground" {...props}>
-      {children}
-    </h4>
-  ),
+  h3: linkedHeading("h3", "text-xl font-semibold mt-6 mb-2 text-foreground"),
+  h4: linkedHeading("h4", "text-lg font-semibold mt-4 mb-2 text-foreground"),
   p: ({ node, children, ...props }) => (
     <p
       className="text-base leading-relaxed text-muted-foreground mb-4"
