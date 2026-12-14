@@ -5,8 +5,15 @@ import { devtools } from "@tanstack/devtools-vite";
 import mkcert from "vite-plugin-mkcert";
 import path from "path";
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), devtools(), mkcert()],
+export default defineConfig(({ command, mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    devtools(),
+    // Local HTTPS for the dev server only; skipping it in build/test avoids
+    // the plugin's GitHub API call to download mkcert (rate-limited in CI).
+    command === "serve" && mode !== "test" && mkcert(),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -15,4 +22,4 @@ export default defineConfig({
   test: {
     environment: "jsdom",
   },
-});
+}));
