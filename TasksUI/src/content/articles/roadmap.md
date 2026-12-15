@@ -1,6 +1,6 @@
 # Roadmap
 
-There's always more I want to do, and often features and improvements I haven't had capacity to finish yep. Some tasks are too big to do casually, and others were passed over for work I felt was more valuable to my own development in the moment. This article is a list of tasks I'd like to complete in the project in no particular order.
+There's always more I want to do, and often features and improvements I haven't had capacity to finish yet. Some tasks are too big to do casually, and others were passed over for work I felt was more valuable to my own development in the moment. This article is a list of tasks I'd like to complete in the project in no particular order.
 
 ## Finish articles
 
@@ -9,10 +9,6 @@ These articles are all a work in progress and have to be expanded, checked and e
 ## Public task board to show project backlog
 
 Another major task as part of finishing up these articles is I'd like to convert my backlog (including the tasks listed in this roadmap and my private backlog) into a public task board using the app components to give a clearer view of my work and progress.
-
-## Article sub-heading links
-
-A specific piece of functionality I'd like to expand is links within the documentation. I'd need to expand the content engine to enable linking to sub-headings, then go through and make links where appropriate. This would benefit a lot of articles, giving direct context to areas covered in other sections.
 
 ## Demo project board
 
@@ -24,7 +20,7 @@ With the current cold-start taking roughly a minute it would be great to get tha
 
 ## UI layout
 
-The UI layout is still very plane and barely functional in some circumstances. There are many changes that could be made to improve it, some quick and easy and others much larger. Some tasks include:
+The UI layout is still very plain and barely functional in some circumstances. There are many changes that could be made to improve it, some quick and easy and others much larger. Some tasks include:
 
 - Update the general app styles more generally as the current style is very utilitarian and doesn't have much personality.
 - Improve responsiveness over different resolutions and screen sizes. The tasks lists in the project page are handled especially poorly in some resolutions.
@@ -44,7 +40,7 @@ Structured logging and telemetry need to be added. They were not a high priority
 
 ## Expand tests
 
-Tests in this app were deprioritised in favour of playing with speed and getting to play with more new tech. I'd be valuable to return to expand the coverage of the tests to bring it more in line with my standards, and add some more tooling like coverage reporting.
+Tests in this app were deprioritised in favour of playing with speed and getting to play with more new tech. It'd be valuable to return to expand the coverage of the tests to bring it more in line with my standards, and add some more tooling like coverage reporting.
 
 ## Add accessibility
 
