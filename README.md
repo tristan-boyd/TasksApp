@@ -115,13 +115,13 @@ The [articles](./TasksUI/src/content/articles/README.md) explain the reasoning b
 
 This is an active personal project. These gaps are known:
 
-- **Features:** app functionality is still limited, for example there is not delete option for projects or tasks yet.
-- **Validation:** request validation is minimal. A validation layer and database column length limits are in the backlog.
-- **Testing:** test coverage is low for both the front end and backend. Database tests are only currently unit-level against EF Core; InMemory Integration tests against a real SQL Server, using `WebApplicationFactory`, are planned.
-- **Observability:** structured logging and telemetry have not yet been implemented and is planned.
+- **Features:** app functionality is still limited, e.g. there is no delete option for projects or tasks.
+- **Validation:** request validation is minimal. A validation layer and database column length limits are in the backlog, along with better error notification.
+- **Testing:** test coverage is low for both the frontend and backend. Database tests are only currently unit-level against EF Core; integration tests against a real SQL Server, using `WebApplicationFactory`, are planned.
+- **Observability:** structured logging and telemetry have not yet been implemented.
 - **Least privilege:** the API connects to the database with the SQL admin login. Moving to a managed identity with a scoped database user is planned.
 
-The full plan is in the [roadmap](./TasksUI/src/content/articles/roadmap.md).
+A more detailed write-up of known issues and future work can be found in the [roadmap](./TasksUI/src/content/articles/roadmap.md).
 
 ## Contact
 
