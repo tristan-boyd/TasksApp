@@ -14,10 +14,6 @@ Another major task as part of finishing up these articles is I'd like to convert
 
 Since this is designed first and foremost to be a low-friction demonstration of technology instead of a fully functioning project management application I'd like to add a demo project account. This would be accessible without creating an account to show the app's features more easily.
 
-## Warm database on homepage load
-
-With the current cold-start taking roughly a minute it would be great to get that loading as soon as a user lands on the homepage. The current plan is to add a simple database request to a health endpoint and hit that when the homepage is loaded.
-
 ## UI layout
 
 The UI layout is still very plain and barely functional in some circumstances. There are many changes that could be made to improve it, some quick and easy and others much larger. Some tasks include:
