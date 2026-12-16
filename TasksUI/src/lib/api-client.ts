@@ -23,6 +23,14 @@ async function refreshAccessToken(): Promise<boolean> {
   return refreshPromise;
 }
 
+// Fire-and-forget ping so a cold API and an auto-paused database start waking up
+// as soon as the site loads, before the user's first real request needs them.
+export function warmUpApi(): void {
+  fetch(`${import.meta.env.VITE_API_URL}/Health/ready`, {
+    cache: "no-store",
+  }).catch(() => {});
+}
+
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit,

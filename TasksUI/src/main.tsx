@@ -6,6 +6,9 @@ import { RouterProvider } from "react-router";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { router } from "./app/routes/Routes";
 import { ThemeProvider } from "./features/theme/ThemeProvider";
+import { warmUpApi } from "./lib/api-client";
+
+warmUpApi();
 
 const queryClient = new QueryClient();
 

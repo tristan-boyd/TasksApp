@@ -1,5 +1,5 @@
 import { expect, vi, describe, beforeEach, afterEach, it } from "vitest";
-import { apiFetch } from "./api-client";
+import { apiFetch, warmUpApi } from "./api-client";
 
 const apiUrl = "http://localhost:5000";
 
@@ -61,5 +61,35 @@ describe("api fetch ", () => {
     await expect(apiFetch("apiPath")).rejects.toThrow(
       `Request failed: ${status}`,
     );
+  });
+});
+
+describe("warmUpApi", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL", apiUrl);
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("pings the readiness endpoint without caching", () => {
+    vi.mocked(fetch).mockResolvedValue({ ok: true, status: 200 } as Response);
+
+    warmUpApi();
+
+    expect(fetch).toHaveBeenCalledWith(`${apiUrl}/Health/ready`, {
+      cache: "no-store",
+    });
+  });
+
+  it("swallows network failures", async () => {
+    vi.mocked(fetch).mockRejectedValue(new Error("network down"));
+
+    expect(() => warmUpApi()).not.toThrow();
+    // Let the rejected promise settle; an unhandled rejection would fail the run.
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 });
