@@ -7,7 +7,12 @@
   README.md becomes the section's first child, titled from its first #
  */
 
-import type { ArticleFile, ArticleNode } from "./article.types";
+import type {
+  ArticleFile,
+  ArticleHeading,
+  ArticleNode,
+} from "./article.types";
+import { extractHeadings } from "./headings";
 
 // Discovery - Vite runs at build time
 const CONTENT_ROOT = "/src/content/articles/";
@@ -149,4 +154,19 @@ export const articleTree = buildTree();
 
 export function getArticle(slug: string): string | undefined {
   return articleFilesBySlug.get(normaliseSlug(slug))?.markdown;
+}
+
+// Parsed on first request, then cached
+const headingsBySlug = new Map<string, ArticleHeading[]>();
+
+export function getArticleHeadings(slug: string): ArticleHeading[] {
+  const key = normaliseSlug(slug);
+  let headings = headingsBySlug.get(key);
+  if (!headings) {
+    const markdown = articleFilesBySlug.get(key)?.markdown;
+    if (markdown === undefined) return [];
+    headings = extractHeadings(markdown);
+    headingsBySlug.set(key, headings);
+  }
+  return headings;
 }

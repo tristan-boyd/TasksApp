@@ -35,6 +35,15 @@ describe("Article heading links", () => {
     );
   });
 
+  it("gives repeated sub-headings unique ids", () => {
+    render(<Article markdownContent={"## Setup\n\n## Setup"} />);
+
+    expect(screen.getAllByRole("heading").map((h) => h.id)).toEqual([
+      "setup",
+      "setup-1",
+    ]);
+  });
+
   it("leaves the article title unlinked", () => {
     render(<Article markdownContent="# App overview" />);
 

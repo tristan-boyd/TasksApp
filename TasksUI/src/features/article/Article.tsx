@@ -4,39 +4,23 @@ import ReactMarkdown, {
   type ExtraProps,
 } from "react-markdown";
 import { cn } from "@/lib/utils";
+import { remarkHeadingIds } from "./headings";
 import MermaidDiagram from "./MermaidDiagram";
 
 interface ArticleProps {
   markdownContent: string;
 }
 
-type HastElement = NonNullable<ExtraProps["node"]>;
-type HastNode = HastElement | HastElement["children"][number];
-
-function textOf(node: HastNode): string {
-  if (node.type === "text") return node.value;
-  if ("children" in node) return node.children.map(textOf).join("");
-  return "";
-}
-
-// Matches GitHub's heading anchors, so links also work when viewing the .md on GitHub
-function headingToSlug(node: HastElement): string {
-  return textOf(node)
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s/g, "-");
-}
-
 type HeadingTag = "h2" | "h3" | "h4";
 
 function linkedHeading(Tag: HeadingTag, className: string) {
+  // id is set by remarkHeadingIds
   return function LinkedHeading({
     node,
+    id,
     children,
     ...props
   }: ComponentProps<HeadingTag> & ExtraProps) {
-    const id = node ? headingToSlug(node) : undefined;
     return (
       <Tag {...props} id={id} className={cn("group scroll-mt-4", className)}>
         <a href={`#${id}`} className="text-inherit no-underline">
@@ -180,11 +164,16 @@ const articleComponents: Components = {
   ),
 };
 
+const remarkPlugins = [remarkHeadingIds];
+
 function Article({ markdownContent }: ArticleProps) {
   return (
     <>
       <article className="max-w-2xl mx-auto p-6 rounded-lg border border-border bg-card shadow-sm my-8 text-left">
-        <ReactMarkdown components={articleComponents}>
+        <ReactMarkdown
+          remarkPlugins={remarkPlugins}
+          components={articleComponents}
+        >
           {markdownContent}
         </ReactMarkdown>
       </article>
