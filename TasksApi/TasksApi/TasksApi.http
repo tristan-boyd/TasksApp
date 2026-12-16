@@ -10,6 +10,10 @@
 GET {{host}}/api/Health
 Accept: application/json
 
+### Health (readiness; touches the database)
+GET {{host}}/api/Health/ready
+Accept: application/json
+
 ### Register (once per database; returns 400 if the email already exists)
 POST {{host}}/api/Auth/register
 Content-Type: application/json
