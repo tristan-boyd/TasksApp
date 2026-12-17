@@ -3,6 +3,7 @@ import ReactMarkdown, {
   type Components,
   type ExtraProps,
 } from "react-markdown";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { remarkHeadingIds } from "./headings";
 import MermaidDiagram from "./MermaidDiagram";
@@ -10,6 +11,12 @@ import MermaidDiagram from "./MermaidDiagram";
 interface ArticleProps {
   markdownContent: string;
 }
+
+// In-page links: use a router Link to a hash, never a plain <a href="#…">.
+// The browser's own hash jump adds a history entry the router didn't make, which it keys
+// "default" and treats as back/forward, so ScrollRestoration restores the position saved for
+// "default" (the first page loaded) and the page jumps away from the heading.
+// A Link pushes a fresh entry, so ScrollRestoration scrolls to the hash, and Back works.
 
 type HeadingTag = "h2" | "h3" | "h4";
 
@@ -23,7 +30,7 @@ function linkedHeading(Tag: HeadingTag, className: string) {
   }: ComponentProps<HeadingTag> & ExtraProps) {
     return (
       <Tag {...props} id={id} className={cn("group scroll-mt-4", className)}>
-        <a href={`#${id}`} className="text-inherit no-underline">
+        <Link to={{ hash: `#${id}` }} className="text-inherit no-underline">
           {children}
           <span
             aria-hidden="true"
@@ -31,7 +38,7 @@ function linkedHeading(Tag: HeadingTag, className: string) {
           >
             #
           </span>
-        </a>
+        </Link>
       </Tag>
     );
   };
@@ -60,14 +67,23 @@ const articleComponents: Components = {
       {children}
     </p>
   ),
-  a: ({ node, children, ...props }) => (
-    <a
-      className="font-medium text-emerald-700 underline underline-offset-4 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
-      {...props}
-    >
-      {children}
-    </a>
-  ),
+  a: ({ node, children, href, ...props }) => {
+    const className =
+      "font-medium text-emerald-700 underline underline-offset-4 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300";
+    // See the in-page link note above
+    if (href?.startsWith("#")) {
+      return (
+        <Link to={{ hash: href }} className={className} {...props}>
+          {children}
+        </Link>
+      );
+    }
+    return (
+      <a href={href} className={className} {...props}>
+        {children}
+      </a>
+    );
+  },
   strong: ({ node, children, ...props }) => (
     <strong className="font-semibold text-foreground" {...props}>
       {children}

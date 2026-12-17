@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { MemoryRouter } from "react-router";
 import { extractHeadings } from "./headings";
 import TableOfContents from "./TableOfContents";
 
@@ -15,21 +16,26 @@ afterEach(() => {
   document.body.innerHTML = ""; // headings placed by hand
 });
 
+// The links are router Links, so render on an article's page
 function renderToc(markdown: string) {
-  render(<TableOfContents headings={extractHeadings(markdown)} />);
+  render(
+    <MemoryRouter initialEntries={["/articles/guide"]}>
+      <TableOfContents headings={extractHeadings(markdown)} />
+    </MemoryRouter>,
+  );
 }
 
 describe("TableOfContents", () => {
-  it("links each sub-heading to its anchor", () => {
+  it("links each sub-heading to its anchor, on the same page", () => {
     renderToc("## Repo layout\n\n### Using `useQuery`");
 
     expect(screen.getByRole("link", { name: "Repo layout" })).toHaveAttribute(
       "href",
-      "#repo-layout",
+      "/articles/guide#repo-layout",
     );
     expect(
       screen.getByRole("link", { name: "Using useQuery" }),
-    ).toHaveAttribute("href", "#using-usequery");
+    ).toHaveAttribute("href", "/articles/guide#using-usequery");
   });
 
   it("leaves out the title and headings below h4", () => {
@@ -71,7 +77,11 @@ describe("TableOfContents", () => {
   describe("after clicking a link", () => {
     // All three are above the line, as when the final sections are too short to reach it
     function placeShortFinalSections() {
-      for (const [id, top] of Object.entries({ one: -800, two: 20, three: 60 })) {
+      for (const [id, top] of Object.entries({
+        one: -800,
+        two: 20,
+        three: 60,
+      })) {
         const heading = document.createElement("h2");
         heading.id = id;
         heading.getBoundingClientRect = () => ({ top }) as DOMRect;
@@ -129,6 +139,15 @@ describe("TableOfContents", () => {
     expect(screen.getByRole("link", { name: "One" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("indents each level below the article's top heading level", () => {
+    renderToc("### Top\n\n#### Sub");
+
+    const item = (name: string) =>
+      screen.getByRole("link", { name }).closest("li");
+    expect(item("Top")).toHaveClass("pl-0");
+    expect(item("Sub")).toHaveClass("pl-4");
   });
 
   it("renders nothing when there are no sub-headings", () => {

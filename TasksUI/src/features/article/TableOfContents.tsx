@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import type { ArticleHeading } from "./article.types";
 import { useActiveHeading } from "./useActiveHeading";
@@ -7,14 +8,9 @@ interface TableOfContentsProps {
   headings: ArticleHeading[];
 }
 
-// Indent sub-headings under their parent section
-const depthIndent: Partial<Record<ArticleHeading["depth"], string>> = {
-  3: "pl-3",
-  4: "pl-6",
-};
+const levelIndent = ["pl-0", "pl-4", "pl-8"];
 
 function TableOfContents({ headings }: TableOfContentsProps) {
-  // h1 is the article title, and only h2–h4 get linkable ids in Article
   const entries = useMemo(
     () => headings.filter((h) => h.depth >= 2 && h.depth <= 4),
     [headings],
@@ -23,28 +19,33 @@ function TableOfContents({ headings }: TableOfContentsProps) {
   const [activeId, setPinnedId] = useActiveHeading(ids);
 
   if (entries.length === 0) return null;
+  const topDepth = Math.min(...entries.map((h) => h.depth));
 
   return (
-    <nav aria-label="Table of contents" className="text-sm">
+    // text-left overrides the app-wide centring in index.css
+    <nav aria-label="Table of contents" className="text-left text-sm">
       <p className="mb-2 font-semibold text-foreground">On this page</p>
-      <ul className="space-y-1">
+      <ul className="space-y-1.5">
         {entries.map((heading) => {
           const active = heading.id === activeId;
           return (
-            <li key={heading.id} className={depthIndent[heading.depth]}>
-              <a
-                href={`#${heading.id}`}
+            <li
+              key={heading.id}
+              className={levelIndent[heading.depth - topDepth]}
+            >
+              <Link
+                to={{ hash: `#${heading.id}` }}
                 aria-current={active ? "location" : undefined}
                 onClick={() => setPinnedId(heading.id)}
                 className={cn(
-                  "transition-colors",
+                  "block leading-snug transition-colors",
                   active
-                    ? "font-medium text-emerald-700 dark:text-emerald-400"
+                    ? "font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {heading.text}
-              </a>
+              </Link>
             </li>
           );
         })}
