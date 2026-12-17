@@ -23,7 +23,7 @@ export function useUpdateProject() {
   return useMutation({
     mutationFn: ({
       id,
-      updateProjectRequest: updateProjectRequest,
+      updateProjectRequest,
     }: {
       id: string;
       updateProjectRequest: UpdateProjectRequest;
