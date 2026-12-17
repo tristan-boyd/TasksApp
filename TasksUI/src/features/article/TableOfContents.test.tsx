@@ -68,6 +68,54 @@ describe("TableOfContents", () => {
     );
   });
 
+  describe("after clicking a link", () => {
+    // All three are above the line, as when the final sections are too short to reach it
+    function placeShortFinalSections() {
+      for (const [id, top] of Object.entries({ one: -800, two: 20, three: 60 })) {
+        const heading = document.createElement("h2");
+        heading.id = id;
+        heading.getBoundingClientRect = () => ({ top }) as DOMRect;
+        document.body.appendChild(heading);
+      }
+      renderToc("## One\n\n## Two\n\n## Three");
+    }
+
+    const isCurrent = (name: string) =>
+      expect(screen.getByRole("link", { name })).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+
+    it("keeps the clicked heading highlighted through the scroll it causes", async () => {
+      placeShortFinalSections();
+
+      fireEvent.click(screen.getByRole("link", { name: "Two" }));
+      fireEvent.scroll(window);
+      await new Promise(requestAnimationFrame);
+
+      isCurrent("Two");
+    });
+
+    it("follows the scroll position again once the reader scrolls", async () => {
+      placeShortFinalSections();
+      fireEvent.click(screen.getByRole("link", { name: "Two" }));
+
+      fireEvent.wheel(window);
+
+      await waitFor(() => isCurrent("Three"));
+    });
+
+    it("ignores keys that don't scroll", async () => {
+      placeShortFinalSections();
+      fireEvent.click(screen.getByRole("link", { name: "Two" }));
+
+      fireEvent.keyDown(window, { key: "Tab" });
+      await new Promise(requestAnimationFrame);
+
+      isCurrent("Two");
+    });
+  });
+
   it("highlights nothing above the first heading", async () => {
     const heading = document.createElement("h2");
     heading.id = "one";

@@ -20,7 +20,7 @@ function TableOfContents({ headings }: TableOfContentsProps) {
     [headings],
   );
   const ids = useMemo(() => entries.map((h) => h.id), [entries]);
-  const activeId = useActiveHeading(ids);
+  const [activeId, setPinnedId] = useActiveHeading(ids);
 
   if (entries.length === 0) return null;
 
@@ -35,6 +35,7 @@ function TableOfContents({ headings }: TableOfContentsProps) {
               <a
                 href={`#${heading.id}`}
                 aria-current={active ? "location" : undefined}
+                onClick={() => setPinnedId(heading.id)}
                 className={cn(
                   "transition-colors",
                   active
