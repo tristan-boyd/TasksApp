@@ -1,15 +1,19 @@
 import type { ComponentProps } from "react";
 import ReactMarkdown, {
+  defaultUrlTransform,
   type Components,
   type ExtraProps,
+  type UrlTransform,
 } from "react-markdown";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
+import { toArticleRoute } from "./content";
 import { remarkHeadingIds } from "./headings";
 import MermaidDiagram from "./MermaidDiagram";
 
 interface ArticleProps {
   markdownContent: string;
+  articlePath?: string;
 }
 
 // In-page links: use a router Link to a hash, never a plain <a href="#…">.
@@ -74,6 +78,14 @@ const articleComponents: Components = {
     if (href?.startsWith("#")) {
       return (
         <Link to={{ hash: href }} className={className} {...props}>
+          {children}
+        </Link>
+      );
+    }
+    // Links to other articles, already resolved by urlTransform: navigate without a reload
+    if (href?.startsWith("/articles/")) {
+      return (
+        <Link to={href} className={className} {...props}>
           {children}
         </Link>
       );
@@ -182,13 +194,23 @@ const articleComponents: Components = {
 
 const remarkPlugins = [remarkHeadingIds];
 
-function Article({ markdownContent }: ArticleProps) {
+function Article({ markdownContent, articlePath }: ArticleProps) {
+  // Rewrites links to other articles' .md files (the form GitHub follows) to app routes
+  const urlTransform: UrlTransform = (url, key) => {
+    const route =
+      key === "href" && articlePath
+        ? toArticleRoute(url, articlePath)
+        : undefined;
+    return defaultUrlTransform(route ?? url);
+  };
+
   return (
     <>
       <article className="max-w-2xl mx-auto p-6 rounded-lg border border-border bg-card shadow-sm my-8 text-left">
         <ReactMarkdown
           remarkPlugins={remarkPlugins}
           components={articleComponents}
+          urlTransform={urlTransform}
         >
           {markdownContent}
         </ReactMarkdown>

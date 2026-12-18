@@ -61,6 +61,50 @@ describe("Article heading links", () => {
     );
   });
 
+  it.each([
+    ["./ai-use.md", "/articles/ai-use"],
+    ["./ai-use.md#key-lessons", "/articles/ai-use#key-lessons"],
+    ["./12-Backend/Auth.md", "/articles/backend/auth"],
+    ["./13-Infrastructure/README.md", "/articles/infrastructure"],
+  ])(
+    "turns the GitHub-style article link %j into the app route %j",
+    (link, expected) => {
+      render(
+        <MemoryRouter initialEntries={["/articles/retrospective"]}>
+          <Article
+            markdownContent={`[Other](${link})`}
+            articlePath="/src/content/articles/retrospective.md"
+          />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByRole("link", { name: "Other" })).toHaveAttribute(
+        "href",
+        expected,
+      );
+    },
+  );
+
+  it("resolves article links relative to an article in a section folder", () => {
+    render(
+      <MemoryRouter initialEntries={["/articles/backend"]}>
+        <Article
+          markdownContent="[Auth](./Auth.md) and [Roadmap](../roadmap.md)"
+          articlePath="/src/content/articles/12-Backend/README.md"
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("link", { name: "Auth" })).toHaveAttribute(
+      "href",
+      "/articles/backend/auth",
+    );
+    expect(screen.getByRole("link", { name: "Roadmap" })).toHaveAttribute(
+      "href",
+      "/articles/roadmap",
+    );
+  });
+
   it("gives repeated sub-headings unique ids", () => {
     renderArticle("## Setup\n\n## Setup");
 

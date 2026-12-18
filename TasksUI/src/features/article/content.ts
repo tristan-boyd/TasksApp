@@ -7,11 +7,7 @@
   README.md becomes the section's first child, titled from its first #
  */
 
-import type {
-  ArticleFile,
-  ArticleHeading,
-  ArticleNode,
-} from "./article.types";
+import type { ArticleFile, ArticleHeading, ArticleNode } from "./article.types";
 import { extractHeadings } from "./headings";
 
 // Discovery - Vite runs at build time
@@ -154,6 +150,33 @@ export const articleTree = buildTree();
 
 export function getArticle(slug: string): string | undefined {
   return articleFilesBySlug.get(normaliseSlug(slug))?.markdown;
+}
+
+export function getArticlePath(slug: string): string | undefined {
+  return articleFilesBySlug.get(normaliseSlug(slug))?.path;
+}
+
+// By default articles link to each other by relative .md path, e.g. "../12-Backend/Auth.md#tokens",
+// for use in GitHub. In app this needs to be transformed into the article's route,
+// e.g. "/articles/backend/auth#tokens". Returns undefined for any other link.
+export function toArticleRoute(
+  href: string,
+  fromPath: string,
+): string | undefined {
+  // Skip external (has a scheme), root-relative and in-page links
+  if (/^[a-z][a-z\d+.-]*:/i.test(href) || /^[/#]/.test(href)) return undefined;
+
+  const hashIndex = href.indexOf("#");
+  const target = hashIndex === -1 ? href : href.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? "" : href.slice(hashIndex);
+  if (!target.endsWith(".md")) return undefined;
+
+  const resolvedPath = decodeURI(
+    new URL(target, `https://articles.invalid${fromPath}`).pathname,
+  );
+  if (!resolvedPath.startsWith(CONTENT_ROOT)) return undefined;
+
+  return `/articles/${toSlug(resolvedPath)}${hash}`;
 }
 
 // Parsed on first request, then cached
